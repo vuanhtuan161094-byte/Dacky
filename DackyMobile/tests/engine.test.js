@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { activeQuest, advance, armyPower, createNewGame as createProductionGame, doAction, foodUpkeepPerHour, heroBaseRating, heroPower, marchTroopCapacity, migrateSave, productionPerHour, questProgress, quoteArtifactPurchase, quoteBuilding, quoteGearEnhancement, quoteGearGemSocket, quoteItemSale, quoteResearch, quoteScouting, quoteTraining, quoteTrainingOrder, SAVE_VERSION, storageCapacity, unlockedChapter, MOBILE_UPKEEP_RUNTIME_SCALE } from '../src/engine.js';
 import { HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, LEGACY_REFERENCE_COUNTS, QUESTS, TECHNOLOGIES, TROOPS, TOWER_FLOORS, WORLD_NODES } from '../src/catalog.js';
 import {D07_CHAPTERS,D07_TASKS,d07ChapterOpen,recordD07} from '../src/d07-runtime.js';
-import {quoteHeroSummon,quoteHeroHunt,quoteHeroRecruitment,quoteEarnedHero} from '../src/engine.js';
+import {quoteHeroSummon,quoteHeroHunt,quoteHeroRecruitment,quoteEarnedHero,quoteStarterHero} from '../src/engine.js';
 import {heroSummonSource} from '../src/d08-hero-runtime.js';
+import {D08_HERO_ROWS} from '../src/d08-content-data.js';
 import {satelliteCapacity,satelliteProduction} from '../src/d05-runtime.js';
 import { LEGACY_TROOP_REQUIREMENT_SOURCE } from '../src/legacy-troop-requirement-catalog.js';
 
@@ -1026,12 +1027,27 @@ test('legendary recruitment R2 source item admission and persistent draw',()=>{
  assert.equal(quoteEarnedHero(s,strong.id,now).available,false);
  assert.equal(heroSummonSource('6080').entries.length,0);assert.equal(heroSummonSource('6503').entries.length,0);
  assert.equal(heroSummonSource('6304').entries.length,12);
+ const links=D08_HERO_ROWS.filter(h=>h.recruitment?.sourceItemLinks?.length),ids=[...new Set(links.flatMap(h=>h.recruitment.sourceItemLinks.map(x=>x.itemId)))];
+ assert.equal(links.length,114);assert.equal(ids.length,55);
+ assert.equal(ids.filter(id=>heroSummonSource(id)?.entries.length===1).length,47);
+ assert.equal(ids.filter(id=>heroSummonSource(id)?.entries.length>1).length,6);
+ assert.equal(ids.filter(id=>heroSummonSource(id)?.hold).length,2);
+ assert.equal(quoteStarterHero(s,strong.id,now).available,false);
+ const choice=structuredClone(s);choice.gameplay.liveProduct={...choice.gameplay.liveProduct,choice:'hero'};
+ assert.throws(()=>act(choice,'chooseEventReward',{choiceId:strong.id}));
+ assert.equal(choice.gameplay.liveProduct.choice,'hero');
  const before=s.heroes.find(x=>x.id===common.id)?.shards||0,owned=s.heroes.some(x=>x.id===common.id);
  s=act(s,'useItem',{itemId:commonSeal.id});assert.ok(s.heroes.some(x=>x.id===common.id));assert.ok(!s.items.includes(commonSeal.id));
  if(owned)assert.equal(s.heroes.find(x=>x.id===common.id).shards,before+10);
+ const shards=s.heroes.find(x=>x.id===common.id).shards||0,roster=s.heroes.length;
+ s.items.push(commonSeal.id);s=act(s,'useItem',{itemId:commonSeal.id});
+ assert.equal(s.heroes.length,roster);assert.equal(s.heroes.find(x=>x.id===common.id).shards,shards+10);
  s=act(s,'useItem',{itemId:random.id});const pending=s.d08Runtime.heroSummons['6304'].pending;assert.ok(pending);assert.ok(s.items.includes(random.id));
  s=migrateSave(JSON.parse(JSON.stringify(s)),now);assert.equal(s.d08Runtime.heroSummons['6304'].pending,pending);
  assert.equal(String(quoteHeroSummon(s,random.id,now).hero.mobileSourceId),pending);
+ assert.equal(quoteHeroSummon(s,random.id,now).available,false);
+ assert.throws(()=>act(s,'useItem',{itemId:random.id}));assert.equal(s.d08Runtime.heroSummons['6304'].pending,pending);
+ assert.ok(s.items.includes(random.id));
  s.heroes[0].highestLevel=100;s=act(s,'selectHeroHunt',{heroId:strong.id});
  let q=quoteHeroHunt(s,strong.id,now);assert.equal(q.routeReady,false);
  for(const g of q.goals.filter(g=>g.event))for(let i=0;i<g.need;i++)recordD07(s,g.event,{at:now,target:'fixture-'+g.event+'-'+i,level:Math.max(10,g.min||0)});
@@ -1039,4 +1055,22 @@ test('legendary recruitment R2 source item admission and persistent draw',()=>{
  const material=item('4713');assert.ok(material);s.items.push(material.id);
  assert.equal(quoteHeroHunt(s,strong.id,now).challengeReady,true);
  s=act(s,'useItem',{itemId:seal.id});assert.ok(s.heroes.some(h=>h.id===strong.id));assert.ok(!s.items.includes(seal.id));assert.ok(s.items.includes(material.id));assert.equal(s.version,4);
+});
+
+test('legendary recruitment R2 native starter and summon capacity',()=>{
+ const now=1_800_000_000_000,act=(s,type,data={})=>doAction(s,{type,...data},now);
+ let s=createProductionGame('Tân thủ R2',now);Object.assign(s.levels,{altar:1,manor:1,market:1,hostel:1});
+ const fill=s=>{s.resources.gold=storageCapacity(s,'gold');s.resources.jade=100;};
+ fill(s);assert.equal(s.settings.combatV13,true);
+ const tutorial=HEROES.find(x=>x.id==='hero-02');assert.equal(quoteHeroRecruitment(s,tutorial,now).available,true);
+ s=act(s,'recruit',{heroId:tutorial.id});assert.ok(s.heroes.some(h=>h.id===tutorial.id));
+ const common=HEROES.find(x=>String(x.mobileSourceId)==='loi-chan-tu'),seal=ITEMS.find(x=>String(x.mobileSourceId)==='6156');
+ while(s.heroes.length<10){
+  fill(s);
+  const h=HEROES.find(x=>x.id!==common.id&&x.mobileSourceId&&!s.heroes.some(y=>y.id===x.id)&&quoteHeroRecruitment(s,x,now).available);
+  assert.ok(h,'native eligible recruit before capacity');s=act(s,'recruit',{heroId:h.id});
+ }
+ s.items.push(seal.id);assert.match(quoteHeroSummon(s,seal.id,now).reason,/đầy/);
+ assert.throws(()=>act(s,'useItem',{itemId:seal.id}),/đầy/);
+ s=migrateSave(JSON.parse(JSON.stringify(s)),now);assert.equal(s.version,4);assert.equal(s.heroes.length,10);assert.ok(s.items.includes(seal.id));
 });
