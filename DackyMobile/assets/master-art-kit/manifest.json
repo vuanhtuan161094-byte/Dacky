@@ -999,5 +999,36 @@
       "buildCount": 0,
       "limitations": "Actual visual samples only; direct file URL prohibited by local environment, screenshot via isolated native session; no fresh package, no new forge transaction, no claim of global Beauty LOCK."
     }
+  },
+  "targetedCommercialArtPolish": {
+    "status": "native-overlay-sampled-PASS-packaged-native-HOLD",
+    "base": "4d5de7beca43d2a4121ca66b19394a2b4ca8631f",
+    "nativeArtifact": 18166918786,
+    "nativeSha256": "534bc68d5b77bfcc1b0d18eacbf8ba54d73be4e980d80dfbc6bb46b277784077",
+    "priorPolishSha256": "08e183bc4697b18765ae59258fb63b87e3f4f7eaa90d6d2f71b4b28fb9cc36c4",
+    "preset": "tools/ui-studio/hybrid-native/presets/targeted-art-polish.css",
+    "presetBlob": "cc18f5cd0683dedbf1b4ff2a64d5f91cbe10c67a",
+    "cssSha256": "19e5edea77964974a68adccb16731203c920f86f61e0ece40b64af9effc8ff61",
+    "scope": "equipped artifacts and bag tiles only; same native renderer, previous polish CSS retained",
+    "evidence": {
+      "viewports": [
+        "1280x720",
+        "1024x768"
+      ],
+      "screenshots": 4,
+      "artifactSlots": 4,
+      "bagTiles": 24,
+      "fit1024": true,
+      "loadedOriginalArt": true,
+      "artifactTextEqual": true,
+      "artifactActionsEqual": true,
+      "bagTextEqual": true,
+      "bagActionsEqual": true,
+      "bagIDsTierRankStarsEqual": true,
+      "saveByteEqual": true,
+      "pageErrors": [],
+      "method": "reuse existing isolated direct Chromium session on exact native and verified prior overlay; A/B CSS only",
+      "limitations": "Max Data equipped artifact and first bag page sample only; no fresh package, new transaction, or global beauty lock; original opaque item backdrops retained"
+    }
   }
 }
