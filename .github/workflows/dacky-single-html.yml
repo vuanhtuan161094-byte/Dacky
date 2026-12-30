@@ -1,10 +1,13 @@
 name: Dacky single HTML build
 on:
   workflow_dispatch:
+  push:
+    branches: [review/dacky-premium-visual-rebuild]
 permissions:
   contents: read
 jobs:
   web:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[recruitment-merit-r2]')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     defaults:
@@ -12,10 +15,27 @@ jobs:
         working-directory: DackyMobile
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Verify exact recruitment scope and targeted engine regression
+        if: github.event_name == 'push'
+        run: |
+          git merge-base --is-ancestor 52e7a04b3c58edc0b074108084f6a82046625a58 HEAD
+          git -C .. diff --exit-code 52e7a04b3c58edc0b074108084f6a82046625a58 HEAD -- . ':(exclude)DackyMobile/src/d08-hero-runtime.js' ':(exclude)DackyMobile/src/d07-flex-runtime.js' ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/qa/hero01-chromium.py' ':(exclude)DackyMobile/tests/engine.test.js' ':(exclude)DackyMobile/docs/HERO_RECRUITMENT_MERIT_R1_20261230.md' ':(exclude)DackyMobile/docs/HERO_LEGENDARY_RECRUITMENT_R2_20261230.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-premium-runtime-sync.yml' ':(exclude).github/workflows/dacky-single-html.yml'
+          git -C .. diff --exit-code e2d878a62344e3f1c446d8bdedcb4578c2cd66aa HEAD -- . ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-premium-runtime-sync.yml' ':(exclude).github/workflows/dacky-single-html.yml'
+          node --check src/d08-hero-runtime.js
+          node --check src/d07-flex-runtime.js
+          node --check src/engine.js
+          node --check src/ui.js
+          python -m py_compile qa/hero01-chromium.py
+          node --test --test-name-pattern="legendary recruitment R2|new hero recruitment|recruitment, gear, campaign battle" tests/engine.test.js
       - run: python -m pip install Pillow
+      - name: Install existing Chromium test dependencies
+        if: github.event_name == 'push'
+        run: python -m pip install playwright fonttools
       - run: npm ci
       - run: npm run build
       - name: Verify exact standalone output
@@ -23,6 +43,20 @@ jobs:
           test -s dist/offline.html
           git rev-parse HEAD
           sha256sum dist/offline.html
+      - name: Existing HERO01 recruitment browser acceptance
+        if: github.event_name == 'push'
+        run: |
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE=07.02 "$(command -v python)" qa/hero01-chromium.py
+      - name: Preserve scoped recruitment evidence
+        if: always() && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-recruitment-r2-${{ github.sha }}
+          path: |
+            DackyMobile/qa/hero01-evidence/07.02-*.png
+            DackyMobile/qa/hero01-evidence/07.03-*.png
+            DackyMobile/qa/hero01-evidence/07.02-receipt.json
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: dacky-single-html-${{ github.sha }}
