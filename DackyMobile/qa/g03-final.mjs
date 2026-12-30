@@ -5,7 +5,8 @@ import {g03Ledger,g03Orders,g03Busy,g03Station} from '../src/g03-ledger.js';
 import {g03Consume,g03Cell} from '../src/g03-armies.js';
 import {g02Conservation,g02Owner} from '../src/g02-factions.js';
 import {revokeCity} from '../src/d06-city-services.js';
-import {territorySite} from '../src/territory-r5.js';
+import {territorySite,territoryAt,territoryView,validateTerritoryOrder,TERRITORY_HOME} from '../src/territory-r5.js';
+import {landReach} from '../src/d06-geography.js';
 import {D07_CHAPTERS,d07TaskQuote} from '../src/d07-runtime.js';
 import {WORLD_NODES,HEROES,TROOPS} from '../src/catalog.js';
 import {storageCapacity} from '../src/engine.js';
@@ -19,6 +20,43 @@ const make=(name='G03 final fixture')=>{let s=createNewGame(name,t);s.levels.cit
 const reload=s=>migrateSave(JSON.parse(JSON.stringify(s)),s.lastTickAt);
 const command=(s,q,type,more={})=>doAction(s,{type,armyId:q.armyId,armyVersion:q.version,...more},s.lastTickAt);
 const legacy=(s,q)=>{const raw=JSON.parse(JSON.stringify(s)),order=structuredClone(q);for(const k of ['armyId','version','originCityId','returnCityId','originOwnerVersion','returnOwnerVersion','targetOwnerVersion','targetNpcVersion','foodCarried','foodClock','foodSpent','shortageHours','legDuration','legRemaining','legClock','routeClock','boundBattleBuffs','carriedFood'])delete order[k];delete raw.d08Runtime.g03;raw.queues.march=order;const x=migrateSave(raw,s.lastTickAt);assert.equal(g03Orders(x).length,1);const y=g03Orders(x)[0];assert.equal(y.battleId,q.battleId);assert.equal(y.finishAt,q.finishAt);assert.deepEqual(y.battleCommands,q.battleCommands);assert.deepEqual(y.returnPayload,q.returnPayload);assert.deepEqual(y.battleInput,q.battleInput);assert.equal(y.legacyPrepaid,true);assert.deepEqual(x.army,s.army);assert.deepEqual(x.resources,s.resources);assert.equal(g03Orders(reload(x)).length,1);return x;};
+if(process.env.DACKY_WILDERNESS_FLOW==='1'){
+ const out='qa/g03-evidence';await mkdir(out,{recursive:true});const receipts=[];
+ for(const mode of ['raid','capture']){
+  let s=make('G03 generated wilderness '+mode);
+  const reach=landReach(s,TERRITORY_HOME,territorySite);
+  const candidates=[...reach.keys()].map(id=>territoryAt(id%512,id>>9,s)).filter(n=>n?.territoryGenerated&&n.kind==='Dã địa'&&n.level>=1&&!n.landmarkReserved&&n.mapTerrain!=='water').sort((a,b)=>a.level-b.level||a.id.localeCompare(b.id));
+  const valid=n=>{try{return !!validateTerritoryOrder(s,n.id,mode,t,1);}catch{return false;}};
+  const site=mode==='raid'&&valid(territorySite('land-59-280',s))?territorySite('land-59-280',s):candidates.find(valid);assert.ok(site?.territoryGenerated);
+  s=doAction(s,{type:'territoryScout',nodeId:site.id},t);
+  s=doAction(s,{type:'march',nodeId:site.id,territoryOrder:mode,commanderIds:[HEROES[0].id],troops:{[unit]:1000},combatMode:'squad-auto'},t);
+  const first=s.queues.march,id=first.armyId,bid=first.battleId,arrival=first.finishAt,stock=territoryView(s,site).stock;
+  const reports=x=>x.reports.filter(r=>r.combatBattleId===bid),owned=x=>territoryView(x,territorySite(site.id,x)).owned;
+  await writeFile(out+'/wilderness-'+mode+'-save.json',JSON.stringify(s));
+  s=advance(s,arrival).state;let prep=s.queues.march;
+  assert.equal(prep.phase,'PREPARING');assert.equal(prep.finishAt-prep.arrivedAt,10000);assert.equal(reports(s).length,0);assert.equal(owned(s),false);
+  assert.deepEqual(g03Cell(prep,s.lastTickAt),{col:site.mapCol,row:site.mapRow});
+  assert.equal(territoryView(s,territorySite(site.id,s)).stock,stock);
+  const prepEnd=prep.finishAt,durations=[...prep.autoBattle.durations],end=prepEnd+sum(durations);
+  s=advance(reload(s),prepEnd).state;assert.equal(s.queues.march.phase,'FIGHTING');assert.equal(inspectManualBattle(s).result.rounds.length,1);assert.equal(reports(s).length,0);
+  s=advance(s,end-1).state;assert.equal(reports(s).length,0);assert.equal(owned(s),false);
+  s=advance(reload(s),end).state;const report=reports(s)[0];assert.equal(reports(s).length,1);assert.equal(report.territoryId,site.id);assert.equal(report.territoryOrder,mode);assert.equal(report.victory,true);assert.equal(report.rounds.length,durations.length);
+  assert.equal(s.combatReceipts.filter(x=>x===bid).length,1);
+  const settled=s.queues.march;assert.equal(owned(s),false);
+  const record={mode,nodeId:site.id,terrain:site.mapTerrain,level:site.level,armyId:id,battleId:bid,arrivedAt:arrival,prepEnd,durations,end,reportId:report.id,loot:report.loot,unit,initialStock:stock,afterStock:territoryView(s,territorySite(site.id,s)).stock,settledPhase:settled.phase};
+  if(mode==='raid'){
+   assert.equal(settled.phase,'RETURNING');assert.ok(sum(report.loot)>0);assert.deepEqual(settled.returnPayload.cargo,report.loot);assert.equal(report.lootDelivery,'IN_TRANSIT');record.returnAt=settled.finishAt;
+  }else{
+   assert.equal(settled.phase,'OCCUPYING');assert.equal(settled.occupation.status,'SELECT_GARRISON');assert.equal(sum(report.loot),0);
+   s=command(s,settled,'confirmOccupation',{troopId:unit,count:1});record.occupationEnd=s.queues.march.finishAt;assert.equal(owned(s),false);
+   s=advance(reload(s),record.occupationEnd-1).state;assert.equal(owned(s),false);
+   s=advance(s,record.occupationEnd).state;assert.equal(owned(s),true);assert.equal(territoryView(s,territorySite(site.id,s)).garrison[unit],1);assert.equal(s.queues.march.phase,'RETURNING');record.returnAt=s.queues.march.finishAt;
+  }
+  s=advance(reload(s),record.returnAt).state;assert.equal(g03Orders(s).length,0);assert.equal(reports(s).length,1);assert.equal(s.combatReceipts.filter(x=>x===bid).length,1);assert.equal(reports(s)[0].returnStatus,'ARRIVED');assert.equal(s.version,4);record.returnStatus=reports(s)[0].returnStatus;record.lootDelivery=reports(s)[0].lootDelivery;record.occupationStatus=reports(s)[0].occupationStatus;record.owned=owned(s);record.exactlyOnce=true;receipts.push(record);
+  await writeFile(out+'/wilderness-'+mode+'.json',JSON.stringify(record,null,2));console.log('G03_WILDERNESS '+JSON.stringify(record));
+ }
+ await writeFile(out+'/wilderness-receipt.json',JSON.stringify({status:'PASS',cases:receipts},null,2));process.exit(0);
+}
 let s=make();const empty=cities[0],c=s.world.g02.cities[empty.id];s.world.g02.dead+=sum(c.army);c.army={};
 const targets=[...fields.slice(0,3),empty,cities[1]],initial=s.army[unit],orders=[];
 for(const [i,node] of targets.entries()){s=doAction(s,{type:'march',nodeId:node.id,commanderIds:[HEROES[i].id],troops:{[unit]:i===2?1:1000},combatMode:'squad'},t);orders.push(s.queues.march.armyId);}
@@ -72,7 +110,7 @@ assert.equal(g03Orders(refreshSave).length,2);assert.ok(g03Orders(refreshSave).e
 const landBattles=g03Orders(refreshSave).map(q=>q.battleId);
 refreshSave=reload(advance(refreshSave,refresh+1000).state);
 assert.deepEqual(landIds.map(id=>landInfo(refreshSave,id)),original);
-for(let i=0;i<12;i++){const moving=g03Orders(refreshSave).filter(q=>landIds.includes(q.nodeId)&&q.phase==='MOVING');if(!moving.length)break;refreshSave=advance(refreshSave,Math.ceil(Math.min(...moving.map(q=>q.finishAt)))+10).state;}
+for(let i=0;i<64;i++){const moving=g03Orders(refreshSave).filter(q=>landIds.includes(q.nodeId)&&['MOVING','PREPARING','FIGHTING'].includes(q.phase));if(!moving.length)break;refreshSave=advance(refreshSave,Math.ceil(Math.min(...moving.map(q=>q.finishAt)))+10).state;}
 const landReports=landBattles.map(id=>refreshSave.reports.find(r=>r.combatBattleId===id));
 assert.ok(landReports.every((r,i)=>r?.victory&&r.enemyFormation[0].count===original[i].guards));
 const landEvents=refreshSave.d08Runtime.events.filter(x=>x.event==='landRaidWon'&&landIds.includes(x.target));

@@ -63,7 +63,7 @@ jobs:
       - name: Verify exact checkout Harness without network or game rebuild
         run: sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" node .agents/harness/selftest.mjs
   chromium:
-    if: ${{ (github.event_name != 'push' || !contains(github.event.head_commit.message, '[harness-only]')) && !((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[max-endgame]')) && !contains(github.event.head_commit.message, '[release-candidate-pack]') && !contains(github.event.head_commit.message, '[concept-competition]') && !contains(github.event.head_commit.message, '[battle-flow]') }}
+    if: ${{ (github.event_name != 'push' || !contains(github.event.head_commit.message, '[harness-only]')) && !((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[max-endgame]')) && !contains(github.event.head_commit.message, '[release-candidate-pack]') && !contains(github.event.head_commit.message, '[concept-competition]') && !contains(github.event.head_commit.message, '[battle-flow]') && !contains(github.event.head_commit.message, '[wilderness-flow]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -923,7 +923,7 @@ jobs:
 
   # Reuse the existing AMD-R2 browser assertions only; independent of long route.
   mountain-auto:
-    if: ${{ (((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]'))) && !contains(github.event.head_commit.message, '[intelligent-player]') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release-candidate-pack]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[concept-competition]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[battle-flow]')) }}
+    if: ${{ (((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]'))) && !contains(github.event.head_commit.message, '[intelligent-player]') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release-candidate-pack]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[concept-competition]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[battle-flow]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[wilderness-flow]')) }}
     permissions:
       contents: read
       actions: read
@@ -985,7 +985,7 @@ jobs:
           PY
           (cd dist && sha256sum --check offline.sha256)
       - name: Build existing offline product for AMD-R2
-        if: ${{ !contains(github.event.head_commit.message, '[total-native-art-reuse]') && (!contains(github.event.head_commit.message, '[concept-competition]') || (contains(github.event.head_commit.message, '[master-art-kit]') && !contains(github.event.head_commit.message, '[master-art-preview]'))) }}
+        if: ${{ !contains(github.event.head_commit.message, '[wilderness-flow]') && !contains(github.event.head_commit.message, '[total-native-art-reuse]') && (!contains(github.event.head_commit.message, '[concept-competition]') || (contains(github.event.head_commit.message, '[master-art-kit]') && !contains(github.event.head_commit.message, '[master-art-preview]'))) }}
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           npm run build
@@ -1172,6 +1172,37 @@ jobs:
           name: dacky-offline-candidate-${{ github.sha }}
           path: DackyMobile/dist/offline.html
           if-no-files-found: error
+      - name: Reuse exact passing wilderness native candidate
+        if: ${{ contains(github.event.head_commit.message, '[wilderness-flow]') }}
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '52711432938'
+          pattern: dacky-field-flow-native-535c69304967909ad2f2737048ea5d241c830139
+          path: DackyMobile/dist
+          merge-multiple: true
+      - name: Existing G03 generated raid and capture delta
+        if: ${{ contains(github.event.head_commit.message, '[wilderness-flow]') }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --check offline.sha256)
+          DACKY_WILDERNESS_FLOW=1 node qa/g03-final.mjs
+          python -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/dacky-wilderness-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          rc=0
+          DACKY_WILDERNESS_CASE=raid python qa/g03-chromium.py || rc=1
+          DACKY_WILDERNESS_CASE=capture python qa/g03-chromium.py || rc=1
+          exit "$rc"
+      - name: Preserve generated wilderness evidence
+        if: ${{ always() && contains(github.event.head_commit.message, '[wilderness-flow]') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-wilderness-flow-${{ github.sha }}
+          path: |
+            DackyMobile/qa/g03-evidence/wilderness-*.json
+            DackyMobile/qa/g03-evidence/wilderness-*.png
+          if-no-files-found: warn
       - name: Reuse verified G03 engine receipt for presentation delta
         if: ${{ contains(github.event.head_commit.message, '[battle-flow-delta]') }}
         uses: actions/download-artifact@v4
@@ -1219,7 +1250,7 @@ jobs:
             DackyMobile/qa/g03-evidence/chromium.json
           if-no-files-found: warn
       - name: AMD-R2 existing mountain dispatch, stop, reset and reload
-        if: ${{ !contains(github.event.head_commit.message, '[density-final]') && !contains(github.event.head_commit.message, '[combat-world-remaining]') && !contains(github.event.head_commit.message, '[release-candidate-pack]') && !contains(github.event.head_commit.message, '[concept-competition]') && !contains(github.event.head_commit.message, '[battle-flow]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[density-final]') && !contains(github.event.head_commit.message, '[combat-world-remaining]') && !contains(github.event.head_commit.message, '[release-candidate-pack]') && !contains(github.event.head_commit.message, '[concept-competition]') && !contains(github.event.head_commit.message, '[battle-flow]') && !contains(github.event.head_commit.message, '[wilderness-flow]') }}
         run: |
           python -m py_compile qa/world-command-chromium.py
           node qa/world-command-fixture.mjs

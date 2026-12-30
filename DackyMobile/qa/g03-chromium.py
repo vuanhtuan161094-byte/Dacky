@@ -4,7 +4,8 @@ from pathlib import Path
 from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/g03-evidence');OUT.mkdir(exist_ok=True,parents=True)
-data=json.loads((OUT/'two-armies.json').read_text());at=data['lastTickAt'];ids=list(data['d08Runtime']['g03']['active'])
+mode=os.getenv('DACKY_WILDERNESS_CASE')
+data=json.loads((OUT/('wilderness-'+mode+'-save.json' if mode else 'two-armies.json')).read_text());at=data['lastTickAt'];ids=list(data['d08Runtime']['g03']['active'])
 result={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[]}
 try:
  with sync_playwright() as pw:
@@ -13,7 +14,47 @@ try:
   page.on('pageerror',lambda e:result['errors'].append(str(e)))
   page.clock.install(time=datetime.fromtimestamp(at/1000,tz=timezone.utc))
   page.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(data,ensure_ascii=False))+");")
-  if os.getenv('DACKY_BATTLE_FLOW')=='1':
+  if mode:
+   flow=json.loads((OUT/('wilderness-'+mode+'.json')).read_text());army=flow['armyId'];bid=flow['battleId']
+   def saved():return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+   def count():return sum(r.get('combatBattleId')==bid for r in saved()['reports'])
+   def clock(ms):
+    page.clock.set_system_time(datetime.fromtimestamp(ms/1000,tz=timezone.utc))
+    page.wait_for_timeout(1200)
+   def shot(name):page.screenshot(path=str(OUT/('wilderness-'+mode+'-'+name+'.png')))
+   page.goto('http://127.0.0.1:4173/offline.html#world',wait_until='domcontentloaded',timeout=90000)
+   page.locator('#primary-nav').wait_for(timeout=90000)
+   clock(flow['arrivedAt']+300)
+   notice=page.locator('[data-march13-arrived="'+army+'"]');notice.wait_for(timeout=20000)
+   assert 'Chuẩn bị giao chiến' in notice.inner_text();assert count()==0
+   notice.locator('[data-action="opsBattle"]').click()
+   stage=page.locator('.manual-battle-panel[data-auto-field="PREPARING"]');stage.wait_for(timeout=15000)
+   assert 'CHUẨN BỊ GIAO CHIẾN' in stage.locator('[data-live-round]').inner_text();shot('01-preparation')
+   clock(flow['prepEnd']+300)
+   stage=page.locator('.manual-battle-panel[data-auto-field="FIGHTING"]');stage.wait_for(timeout=15000)
+   assert count()==0;shot('02-live')
+   stage.locator('[data-action="opsLeaveBattle"]').click()
+   clock(flow['end']+500)
+   page.wait_for_function("""id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).reports.some(r=>r.combatBattleId===id)""",arg=bid,timeout=20000)
+   assert count()==1
+   report=next(r for r in saved()['reports'] if r.get('combatBattleId')==bid);rid=str(report['id'])
+   row=page.locator('#ops-center [data-ops-completed="'+rid+'"]');row.wait_for(timeout=15000);shot('03-report')
+   if mode=='capture':
+    page.locator('#ops-center [data-action="opsOccupation"][data-army-id="'+army+'"]').click()
+    confirm=page.locator('[data-action="confirmOccupation"][data-army-id="'+army+'"]');confirm.wait_for(timeout=15000)
+    shot('04-garrison')
+    page.locator('#occupation-unit').select_option(flow['unit']);page.locator('#occupation-count').fill('1');confirm.click()
+    page.wait_for_function("""id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.occupation?.status==='OCCUPYING'""",arg=army,timeout=15000)
+    actual=saved()['d08Runtime']['g03']['active'][army]['finishAt'];assert not saved()['world']['territory'][flow['nodeId']]['owned'];shot('05-occupying')
+    clock(actual+500)
+    page.wait_for_function("""id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).world.territory[id].owned===true""",arg=flow['nodeId'],timeout=15000)
+   order=saved()['d08Runtime']['g03']['active'][army];assert order['phase']=='RETURNING'
+   shot('06-returning');clock(order['finishAt']+1500)
+   page.wait_for_function("""id=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]""",arg=army,timeout=15000)
+   assert count()==1;assert saved()['combatReceipts'].count(bid)==1
+   assert not result['errors'],result['errors'];result.update(status='PASS',mode=mode,node=flow['nodeId'],reportCount=1,returnComplete=True)
+   browser.close()
+  elif os.getenv('DACKY_BATTLE_FLOW')=='1':
    flow=json.loads((OUT/'field-flow.json').read_text());army=flow['armyId'];bid=flow['battleId']
    def saved():return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
    def report_count():return sum(r.get('combatBattleId')==bid for r in saved()['reports'])
@@ -101,6 +142,6 @@ try:
 except Exception as ex:
  result['errors'].append(str(ex));result['trace']=traceback.format_exc()
 finally:
- (OUT/'chromium.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+ (OUT/('wilderness-'+mode+'-chromium.json' if mode else 'chromium.json')).write_text(json.dumps(result,ensure_ascii=False,indent=2))
  print('G03 CHROMIUM '+json.dumps(result,ensure_ascii=False))
 if result['status']!='PASS':raise SystemExit(1)
