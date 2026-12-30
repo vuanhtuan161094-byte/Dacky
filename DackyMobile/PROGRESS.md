@@ -290,3 +290,6 @@ CI52733147249 success, native 07.02–07.03 receipt PASS; inherit four engine/G0
 
 ### 2026-12-30 — Total functional closure audit
 Inherit 129/138 formal rows, R2 exact LOCK and artifact18232074183. Recovered earned day127 checkpoint CI51772538166: hero107, clinic1, 571 recovered, 1090 reserve, 108 tech levels, c4q6 mountain floor3 sole required gate. Correct existing runner canonical dependency parsing and supportObjective priority only, no simulation or production changes. Reuse existing G01 read-only quote audit on exact current product, pending CI. No new Harness, no main merge. See docs/TOTAL_FUNCTIONAL_CLOSURE_20261230.md.
+
+### 2026-12-30 — Item consumer closure candidate
+Inherit G01 PASS CI52735794112/artifact18235230828. 2036 identities, 534 gear, 151 mapped artifacts; 488 earned quotes before delta. Restore 4961/8957 existing typed tonic quotes and 4679–4683 exact deterministic key offers, only when corresponding unopened chest owned. Effective audit classification and new focused tests pending. No economy/price/probability/formula changes, no build or new Harness, main merge. See docs/TOTAL_ITEM_CONSUMER_CLOSURE_20261230.md.

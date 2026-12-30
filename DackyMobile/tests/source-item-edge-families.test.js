@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, storageCapacity } from '../src/engine.js';
+import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, quoteEarnedItem, storageCapacity } from '../src/engine.js';
 import {officialRank} from '../src/official-rank.js';
 import { HEROES, IMMORTAL_MOUNTAINS, ITEMS, TROOPS, WORLD_NODES } from '../src/catalog.js';
 import { cityEffects, claimSourceQuest, gameplayQuestList, itemBuff, itemUseRule, reservedQuestItemCount, sourceGearGemRule } from '../src/gameplay-p15.js';
@@ -326,4 +326,47 @@ test('source XP books use exact one-hero amounts and reject missing targets with
   const state=createNewGame('Thử sách EXP',now),item=sourceItem('4301');state.items.push(item.id);
   assert.throws(()=>doAction(state,{type:'useItem',itemId:item.id},now),/Chọn một thần tiên/);
   assert.ok(state.items.includes(item.id));
+});
+
+test('item closure exact deterministic key offers and atomic source chest quantities',()=>{
+ const cases=[['4679','6185',{'4001':5,'4002':1}],['4680','6186',{'4002':5,'4003':1}],['4681','6187',{'4011':10,'4012':2}],['4682','6188',{'4003':5}],['4683','6189',{'4004':2,'4014':2}]];
+ for(const [keyId,chestId,rewards] of cases){
+  const s=createNewGame('Source key '+keyId,now),key=sourceItem(keyId),chest=sourceItem(chestId);
+  s.levels.market=1;s.heroes[0].level=50;s.heroes[0].highestLevel=50;s.gameplay.questVouchers=500;
+  assert.ok(key&&chest);assert.equal(quoteEarnedItem(s,keyId,now)?.available,false);assert.match(quoteEarnedItem(s,keyId,now).reason,/chưa mở/);
+  s.items.push(chest.id);
+  assert.throws(()=>doAction(s,{type:'useItem',itemId:chest.id},now),/Cần/);
+  assert.ok(s.items.includes(chest.id));
+  const q=quoteEarnedItem(s,keyId,now);assert.equal(q.available,true,keyId);
+  const bought=doAction(s,{type:'buyEarnedItem',sourceId:keyId},now);
+  assert.equal(bought.gameplay.questVouchers,500-q.row.offer.vouchers);
+  assert.equal(bought.items.filter(id=>id===key.id).length,1);assert.equal(quoteEarnedItem(bought,keyId,now).available,false);
+  const opened=doAction(bought,{type:'useItem',itemId:chest.id},now);
+  assert.ok(!opened.items.includes(chest.id)&&!opened.items.includes(key.id));
+  for(const [id,n] of Object.entries(rewards)){const i=sourceItem(id);assert.equal(opened.items.filter(x=>x===i.id).length-bought.items.filter(x=>x===i.id).length,n,id);}
+  assert.equal(opened.items.length-bought.items.length,Object.values(rewards).reduce((a,b)=>a+b,0)-2);
+  const restored=migrateSave(JSON.parse(JSON.stringify(opened)),now);assert.deepEqual(restored.items,opened.items);assert.equal(restored.version,4);
+  assert.throws(()=>doAction(restored,{type:'useItem',itemId:chest.id},now));
+ }
+ // No new entry into ambiguous multi-roll or conflicting royal chests.
+ for(const id of ['4667','4668','4669','4671','4672','4673','4674','4675','4676','4677','4678'])assert.equal(quoteEarnedItem(createNewGame('Hold',now),id,now),null);
+});
+test('item closure existing source hero tonic offers preserve price and actual effects',()=>{
+ let s=createNewGame('Source tonic',now);s.levels.market=1;s.heroes[0].level=50;s.heroes[0].highestLevel=50;s.gameplay.questVouchers=500;
+ const root=sourceItem('4961'),potential=sourceItem('8957'),ly=HEROES.find(h=>String(h.mobileSourceId)==='ly-tinh');
+ assert.ok(root&&potential&&ly);
+ for(const [id,price] of [['4961',95],['8957',39]]){
+  const q=quoteEarnedItem(s,id,now);assert.equal(q?.available,true,id);assert.equal(q.row.offer.vouchers,price);
+  s=doAction(s,{type:'buyEarnedItem',sourceId:id},now);assert.equal(quoteEarnedItem(s,id,now).available,false);
+ }
+ assert.equal(s.gameplay.questVouchers,366);
+ if(!s.heroes.some(h=>h.id===ly.id)){
+  assert.throws(()=>doAction(s,{type:'useItem',itemId:root.id},now),/Lý Tịnh/);assert.ok(s.items.includes(root.id));
+  // Prepared ownership for effect verification only; never a recruitment path.
+  s.heroes.push({id:ly.id,level:50,highestLevel:50,xp:0,assigned:false,equipment:{},skillLevel:1,affinity:0});s=migrateSave(s,now);
+ }
+ s=doAction(s,{type:'useItem',itemId:root.id},now);assert.equal(s.heroes.find(h=>h.id===ly.id).sourceRootBonus,21);assert.ok(!s.items.includes(root.id));
+ const id=s.heroes[0].id,before=s.heroes[0].mobilePotentialBonuses?.length||0;
+ s=doAction(s,{type:'useItem',itemId:potential.id,heroId:id},now);const gifts=s.heroes.find(h=>h.id===id).mobilePotentialBonuses;
+ assert.equal(gifts.length,before+1);assert.ok(gifts.at(-1).points>=1&&gifts.at(-1).points<=3);assert.ok(!s.items.includes(potential.id));
 });
