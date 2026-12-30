@@ -204,9 +204,10 @@ test('new hero recruitment is limited to the verified Mobile roster and keeps le
   assert.equal(state.heroes.length,initialHeroCount,'a rejected recruit leaves the current save unchanged');
   assert.ok(!state.heroes.some(hero=>hero.id===simulatedHero.id));
   assert.ok(HEROES.some(hero=>hero.id===simulatedHero.id),'the old definition remains available for migrated saves');
-  const recruited=doAction(state,{type:'recruit',heroId:mobileHeroes.at(-1).id},now+2);
+  const common=mobileHeroes.find(h=>h.name==='Lôi Chấn Tử'&&!state.heroes.some(x=>x.id===h.id));assert.ok(common);
+  const recruited=doAction(state,{type:'recruit',heroId:common.id},now+2);
   assert.equal(recruited.heroes.length,initialHeroCount+1);
-  assert.ok(recruited.heroes.some(hero=>hero.id===mobileHeroes.at(-1).id));
+  assert.ok(recruited.heroes.some(hero=>hero.id===common.id));
 });
 
 test('new training uses Mobile troops while retaining simulated definitions for existing saves and NPCs', () => {

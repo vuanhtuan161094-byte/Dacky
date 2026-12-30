@@ -166,14 +166,23 @@ const blocked=defs.find(h=>{const q=E.quoteHeroRecruitment(full,h,now);return !q
 const owned=defs.find(h=>{const q=E.quoteHeroRecruitment(full,h,now);return q.owned&&q.available;});
 if(!blocked||!owned||E.quoteHeroRecruitment(full,blocked,now).available)throw Error('Full roster fixture invalid');
 let hunt=fresh('QA Săn thần tiên');
-const target=defs.find(h=>!hunt.heroes.some(x=>x.id===h.id)&&E.quoteEarnedHero(hunt,h.id,now)?.available&&E.quoteHeroHunt(hunt,h.id,now)?.row.sourceOccupation==='Giáp sĩ');
+const target=defs.find(h=>!hunt.heroes.some(x=>x.id===h.id)&&E.quoteHeroHunt(hunt,h.id,now)?.mandatory&&E.quoteHeroHunt(hunt,h.id,now)?.earned.available&&E.quoteHeroHunt(hunt,h.id,now)?.row.sourceOccupation==='Giáp sĩ');
 if(!target)throw Error('No hunt fixture candidate');
+const highHeroes=defs.filter(h=>['Tát Cường','Tát Kiên','Tiểu Tài Thần'].includes(h.name));
+if(highHeroes.length!==3)throw Error('Missing high-level grade-2 records');
+const early=E.createNewGame('QA fresh gate',now);Object.assign(early.levels,{altar:1,manor:1,market:1,hostel:1});early.resources.gold=100000;early.resources.jade=100;early.gameplay.questVouchers=3000;
+for(const h of highHeroes){
+ if(E.quoteHeroRecruitment(early,h,now).available||E.quoteEarnedHero(early,h.id,now).available||E.quoteStarterHero(early,h.id,now).available)throw Error('High-level fresh acquisition bypass '+h.name);
+ for(const type of ['recruit','recruitEarned','redeemHeroHunt']){let denied=false;try{act(structuredClone(early),type,{heroId:h.id});}catch{denied=true;}if(!denied)throw Error('Fresh transaction bypass '+type+' '+h.name);}
+}
+if(E.quoteEarnedHero(hunt,target.id,now).available)throw Error('Strong voucher bypass');
 hunt=act(hunt,'selectHeroHunt',{heroId:target.id});
 let hq=E.quoteHeroHunt(hunt,target.id,now);
+if(E.quoteEarnedHero(hunt,target.id,now).available||hq.challengeReady)throw Error('Selection bypass');
 for(let i=0;i<hq.challengeNeed;i++)recordD07(hunt,'landRaidWon',{level:9,target:'fixture-land-'+i,at:now});
 hq=E.quoteHeroHunt(hunt,target.id,now);
-if(!hq.routeReady)throw Error('Prepared hunt not ready');
-console.log(JSON.stringify({now,s,paid:identity(paid),first,repeat,earned:identity(earned),earnedCost:eQuote.offer.costVouchers,huntEntry:identity(huntEntry),offersBefore:recruitmentOffers(preview,HEROES,now),offersAfter:recruitmentOffers(afterRefresh,HEROES,now),full,cap:rosterCapacity(full),blocked:identity(blocked),owned:identity(owned),hunt,target:identity(target),huntCost:hq.need,huntCount:hq.challengeCount}));
+if(!hq.routeReady||!E.quoteEarnedHero(hunt,target.id,now).available)throw Error('Prepared hunt not ready');
+console.log(JSON.stringify({now,s,paid:identity(paid),first,repeat,earned:identity(earned),earnedCost:eQuote.offer.costVouchers,huntEntry:identity(huntEntry),offersBefore:recruitmentOffers(preview,HEROES,now),offersAfter:recruitmentOffers(afterRefresh,HEROES,now),full,cap:rosterCapacity(full),blocked:identity(blocked),owned:identity(owned),hunt,target:identity(target),huntCost:hq.need,huntCount:hq.challengeCount,highLevelFreshBlocked:highHeroes.map(identity)}));
 """
   f=json.loads(subprocess.check_output(['node','--input-type=module','-e',source],text=True).strip().splitlines()[-1])
   with sync_playwright() as pw:
@@ -328,6 +337,7 @@ console.log(JSON.stringify({now,s,paid:identity(paid),first,repeat,earned:identi
    need(len(after['heroes'])==len(before['heroes'])+1 and after['d08Runtime']['heroHunt']['targets'][f['target']['id']]['completedAt'],'Hunt receipt')
    need(p.locator('.p09-hunt-route [data-action="redeemHeroHunt"]').count()==0,'Hunt remains redeemable')
    snap07(p,'07.03-hunt-settled')
+   receipt['checks']['highLevelFreshBlocked']=f['highLevelFreshBlocked']
    receipt['checks']['huntRedeem']={'hero':f['target'],'cost':f['huntCost'],'preparedChallengeCount':f['huntCount'],'completed':True}
    need(after['version']==4,'Save schema')
    ctx.close()

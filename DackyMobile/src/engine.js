@@ -764,16 +764,36 @@ function mobileEquipmentRating(item) {
     +mobileItemStat(item,'Vũ lực')*0.3+mobileItemStat(item,'Đạo pháp')*0.3+mobileItemStat(item,'Mưu lược')*0.15;
 }
 
-export function quoteEarnedHero(state,heroId,now=state.lastTickAt){const def=HEROES.find(h=>h.id===heroId&&h.mobileSourceId);return earnedHeroQuote(state,def&&combat().runtime.index.heroes[String(def.mobileSourceId)],now);}
+// One first-acquisition gate across paid, vouchers, hunt and event choice.
+function heroRecruitBlock(s,heroId){
+ if(g03Busy(s,heroId))return 'Đang xuất chinh';
+ if(heroCultivating(s,heroId))return 'Đang ở Tiên cảnh';
+ if(s.heroes.some(h=>h.id===heroId)&&!s.cities.some(c=>c.id===g03Station(s,heroId)&&(c.isCapital||s.world.captures.includes(c.nodeId))))return 'Đang ở thành đã mất';
+ return '';
+}
+function firstRecruitGate(s,def,profile,now,allowTutorial=false){
+ const owned=s.heroes.some(h=>h.id===def?.id),earned=earnedHeroQuote(s,profile,now),p=earned.policy;
+ if(!def||!p)return {reason:'Chưa xác minh hồ sơ thần tiên',need:0,mandatory:false};
+ if(owned)return {reason:heroRecruitBlock(s,def.id),need:0,mandatory:false};
+ if(allowTutorial&&def.id==='hero-02'&&!s.stats?.heroesRecruited&&profile.baseLevel===1)return {reason:'',need:0,mandatory:false};
+ const high=Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0)),hunt=p.tier?heroHuntQuote(s,def.id,profile,now):null;
+ const need=high<p.level?p.level:0;
+ return {reason:need?'Cần thần tiên từng đạt cấp '+need:p.tier&&!hunt?.challengeReady?'Phải hoàn thành nhiệm vụ Săn thần tiên: '+p.challengeNeed+' dã địa khác nhau cấp '+p.landLevel+' trở lên':'',need,mandatory:p.tier>0};
+}
+export function quoteEarnedHero(state,heroId,now=state.lastTickAt){
+ const def=HEROES.find(h=>h.id===heroId&&h.mobileSourceId),profile=def&&combat().runtime.index.heroes[String(def.mobileSourceId)],q=earnedHeroQuote(state,profile,now),gate=firstRecruitGate(state,def,profile,now);
+ return {...q,available:q.available&&!gate.reason,blockReason:gate.reason,mandatory:gate.mandatory};
+}
 export function quoteHeroHunt(state,heroId,now=state.lastTickAt){const def=HEROES.find(h=>h.id===heroId&&h.mobileSourceId);return def?heroHuntQuote(state,heroId,combat().runtime.index.heroes[String(def.mobileSourceId)],now):null;}
 export function quoteHeroRecruitment(s,hero,now=s.lastTickAt){
  const q=recruitmentQuote(s,hero,HEROES,now),profile=hero?.mobileSourceId?combat().runtime.index.heroes[String(hero.mobileSourceId)]:null;
- const need=hero?.id==='hero-02'&&!s.stats?.heroesRecruited?0:rareRecruitGate(s,profile,earnedHeroQuote(s,profile,now),q);
- return {...q,levelGate:need,available:q.available&&!need};
+ const gate=firstRecruitGate(s,hero,profile,now,true);
+ return {...q,levelGate:gate.need,mandatory:gate.mandatory,blockReason:gate.reason,available:q.available&&!gate.reason};
 }
 export function quoteStarterHero(s,heroId,now=s.lastTickAt){
  const def=HEROES.find(h=>h.id===heroId&&h.mobileSourceId),profile=def?combat().runtime.index.heroes[String(def.mobileSourceId)]:null,q=starterHeroGate(s,profile,earnedHeroQuote(s,profile,now)),owned=s.heroes.some(h=>h.id===heroId);
- return {...q,baseLevel:profile?.baseLevel||1,available:q.available&&(owned||s.heroes.length<rosterCapacity(s))};
+ const gate=firstRecruitGate(s,def,profile,now);
+ return {...q,baseLevel:profile?.baseLevel||1,blockReason:gate.reason,mandatory:gate.mandatory,available:q.available&&!gate.reason&&(owned||s.heroes.length<rosterCapacity(s))};
 }
 
 export function quoteArtifactEvolution(state,hero,item,branch){return artifactEvolutionQuote(state,hero,item,branch,ITEMS,combat().runtime.index);}
@@ -2186,7 +2206,7 @@ export function doAction(state, action, now = Date.now()) {
  if(id&&Object.hasOwn(base.d08Runtime.receipts,id))return base;
  now=Math.max(now,base.lastTickAt);
  const next=migrateSave(doG03Action(base,action,now),now);
- if(['recruit','recruitEarned','redeemHeroHunt'].includes(action.type)&&next.stats.heroesRecruited>base.stats.heroesRecruited)recordD07(next,'heroRecruited',{target:action.heroId});
+ if(['recruit','recruitEarned','redeemHeroHunt','chooseEventReward'].includes(action.type)&&next.stats.heroesRecruited>base.stats.heroesRecruited)recordD07(next,'heroRecruited',{target:action.heroId||action.choiceId});
  completeHeroHunts(next,now,action.type);
  if(action.type==='ascendHero')recordD07(next,'heroAscended');
  if(action.type==='equip'&&ITEMS.find(i=>i.id===action.itemId)?.mobileSourceId)recordD07(next,'eligibleGearEquipped');
@@ -2285,7 +2305,7 @@ function doActionCore(state, action, now, prepared=false) {
       if(token)s.gameplay.liveProduct.tokens+=token;
       if(treasure){const pool=ITEMS.filter(i=>i.type==='pháp bảo'&&i.mobileSourceId);if(!pool.length||inventorySlots(s)>=500)throw Error('Túi đồ đầy hoặc chưa có bảo vật');s.items.push(pool[(Math.floor(now/86400000)+s.gameplay.liveProduct.totalSpins)%pool.length].id);}
     },grantChoice:(kind,id)=>{
-      if(kind==='hero'){const d=HEROES.find(x=>x.id===id&&x.mobileSourceId);if(!d)throw Error('Thần tiên không hợp lệ');const gate=quoteStarterHero(s,id,now);if(!gate.available)throw Error('Cần đủ chỗ Tiên Gia Phủ và thần tiên từng đạt cấp '+gate.need+'; quyền chọn vẫn được giữ');const existing=s.heroes.find(h=>h.id===id);if(existing){normalizeHeroProgress(existing);existing.shards+=10;return;}if(s.heroes.length>=rosterCapacity(s))throw Error('Tiên Gia Phủ đầy');s.heroes.push({id,level:clamp(combat().runtime.index.heroes[String(d.mobileSourceId)]?.baseLevel??1,1,HERO_LEVEL_CAP),xp:0,assigned:false,equipment:{weapon:null,armor:null,artifact:null},skillLevel:1,affinity:0});s.stats.heroesRecruited++;}
+      if(kind==='hero'){const d=HEROES.find(x=>x.id===id&&x.mobileSourceId);if(!d)throw Error('Thần tiên không hợp lệ');const gate=quoteStarterHero(s,id,now);if(!gate.available)throw Error((gate.blockReason||'Cần đủ chỗ Tiên Gia Phủ và thần tiên từng đạt cấp '+gate.need)+'; quyền chọn vẫn được giữ');const existing=s.heroes.find(h=>h.id===id);if(existing){normalizeHeroProgress(existing);existing.shards+=10;return;}if(s.heroes.length>=rosterCapacity(s))throw Error('Tiên Gia Phủ đầy');s.heroes.push({id,level:clamp(combat().runtime.index.heroes[String(d.mobileSourceId)]?.baseLevel??1,1,HERO_LEVEL_CAP),xp:0,assigned:false,equipment:{weapon:null,armor:null,artifact:null},skillLevel:1,affinity:0});s.stats.heroesRecruited++;}
       else {const d=ITEMS.find(x=>x.id===id&&x.type==='pháp bảo'&&x.mobileSourceId);if(!d||inventorySlots(s)>=500)throw Error('Bảo vật không hợp lệ hoặc túi đồ đầy');s.items.push(id);}
     }});
     note(s,'Đã cập nhật hoạt động sự kiện.');return finish();
@@ -2564,7 +2584,8 @@ function doActionCore(state, action, now, prepared=false) {
     case 'redeemHeroHunt':
     case 'recruitEarned': {
       const def=HEROES.find(h=>h.id===action.heroId&&h.mobileSourceId),profile=def&&combat().runtime.index.heroes[String(def.mobileSourceId)],q=earnedHeroQuote(s,profile,now);
-      if(!def||!q.available)throw Error('Chưa đạt điều kiện đổi thần tiên bằng thẻ nhiệm vụ');
+      const gate=firstRecruitGate(s,def,profile,now);
+      if(!def||!q.available||gate.reason)throw Error(gate.reason||'Chưa đạt điều kiện đổi thần tiên bằng thẻ nhiệm vụ');
       if(action.type==='redeemHeroHunt'&&!heroHuntQuote(s,def.id,profile,now)?.routeReady)throw Error('Chưa hoàn thành hành trình săn thần tiên');
       const existing=s.heroes.find(h=>h.id===def.id);if(!existing&&s.heroes.length>=rosterCapacity(s))throw Error('Tiên Gia Phủ đầy');
       s.gameplay.questVouchers-=q.offer.costVouchers;s.d08Runtime.earnedShop={...(s.d08Runtime.earnedShop?.day===q.day?s.d08Runtime.earnedShop:{}),day:q.day,used:q.used+1,heroUsed:true};
@@ -2578,7 +2599,7 @@ function doActionCore(state, action, now, prepared=false) {
       const existing=s.heroes.find(h=>h.id===def.id);
       if(!existing&&s.heroes.length>=rosterCapacity(s))throw Error('Tiên Gia Phủ chưa đủ chỗ an trí thêm thần tiên.');
       const quote=quoteHeroRecruitment(s,def,now);
-      if(!quote.available)throw Error(quote.levelGate?'Cần thần tiên từng đạt cấp '+quote.levelGate:'Chưa đủ điều kiện chiêu mộ hoặc thần tiên chưa ghé Dịch Quán.');
+      if(!quote.available)throw Error(quote.blockReason||'Chưa đủ điều kiện chiêu mộ hoặc thần tiên chưa ghé Dịch Quán.');
       debit(s,{gold:quote.gold,jade:quote.jade});
       if(existing){normalizeHeroProgress(existing);existing.shards+=10;note(s,def.name+' · nhận 10 mảnh');break;}
       s.heroes.push({ id: def.id, level: s.settings.combatV13?clamp(combat().runtime.index.heroes[String(def.mobileSourceId)]?.baseLevel??1,1,HERO_LEVEL_CAP):1, xp: 0, assigned: s.heroes.filter(h => h.assigned).length < (s.settings.combatV13?deploymentCapacity(s):Math.min(3,deploymentCapacity(s))), equipment: { weapon: null, armor: null, artifact: null }, skillLevel: 1, affinity: 0 });

@@ -91,14 +91,15 @@ export function heroHuntQuote(s,heroId,profile,now){
  const reqs=[['market','Chợ',offer.marketLevel],['altar','Phong Thần Đàn',offer.altarLevel],['manor','Tiên Gia Phủ',offer.manorLevel]];
  const gates=reqs.map(([id,label,need])=>({id,label,need,current:s.levels[id]||0}));
  const high=Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0)),balance=s.gameplay.questVouchers||0;
- const n=offer.costVouchers<=160?1:offer.costVouchers<=400?3:5,level=offer.costVouchers<=160?1:offer.costVouchers<=400?3:5;
+ const policy=earned.policy,mandatory=policy.tier>0,n=mandatory?policy.challengeNeed:offer.costVouchers<=160?1:offer.costVouchers<=400?3:5,level=mandatory?policy.landLevel:offer.costVouchers<=160?1:offer.costVouchers<=400?3:5;
  // Legacy records keep their already-earned history; future switches use bounded active intervals.
  const windows=record?(Array.isArray(record.windows)?record.windows:[{startSerial:record.startSerial,startedAt:record.startedAt}]):[];
  const events=record?(s.d08Runtime?.events||[]).filter(x=>Number.isFinite(x.id)&&Number.isFinite(x.at)&&windows.some(w=>x.id>w.startSerial&&x.at>=w.startedAt&&(w.endSerial==null||x.id<=w.endSerial))):[];
  const keys=new Set();
  let challenge='',view='world';
  for(const e of events){
-  if(row.sourceOccupation==='Giáp sĩ'&&e.event==='landRaidWon'&&e.level>=level&&e.target)keys.add('land:'+e.target);
+  if((mandatory||row.sourceOccupation==='Giáp sĩ')&&e.event==='landRaidWon'&&e.level>=level&&e.target)keys.add('land:'+e.target);
+   if(mandatory)continue;
   if(row.sourceOccupation==='Đạo sĩ'){
    if(e.event==='cultivationCompleted')keys.add('day:'+Math.floor(e.at/DAY_MS));
    if(e.event==='mountainFloorWon'&&e.target)keys.add('mountain:'+e.target);
@@ -109,12 +110,13 @@ export function heroHuntQuote(s,heroId,profile,now){
    if(e.event==='convoyDelivered'&&e.order)keys.add('convoy:'+e.order);
   }
  }
- if(row.sourceOccupation==='Giáp sĩ')challenge='Thắng '+n+' dã địa khác nhau cấp '+level+' trở lên';
+ if(mandatory||row.sourceOccupation==='Giáp sĩ')challenge='Thắng '+n+' dã địa khác nhau cấp '+level+' trở lên';
  else if(row.sourceOccupation==='Đạo sĩ'){challenge='Tu luyện vào các ngày khác nhau hoặc vượt các tầng Tiên Sơn / Phong Thần Tháp khác nhau ('+n+' mốc)';view='heroes';}
  else {challenge='Trinh sát dã địa khác nhau cấp '+level+' trở lên hoặc giao vận tải khác nhau ('+n+' mốc)';}
  const count=keys.size,done=owned||!!record?.completedAt;
- const routeReady=active&&!done&&count>=n&&earned.available;
- return {heroId,row,offer,earned,record,active,owned,done,gates,high,balance,need:offer.costVouchers,challenge,challengeCount:count,challengeNeed:n,view,routeReady};
+ const challengeReady=active&&!done&&count>=n&&high>=offer.minimumHighestOwnedHeroLevel&&gates.every(g=>g.current>=g.need);
+ const routeReady=challengeReady&&earned.available;
+ return {heroId,row,offer,earned,record,active,owned,done,gates,high,balance,need:offer.costVouchers,challenge,challengeCount:count,challengeNeed:n,view,mandatory,challengeReady,routeReady};
 }
 export function selectHeroHunt(s,heroId,profile,now){
  const q=heroHuntQuote(s,heroId,profile,now);
