@@ -287,8 +287,9 @@ export function quoteCityPlot(state,plotId,buildingId){
  if(!zone||!CITY_PLOT_TYPES[zone].includes(id)||existing&&buildingId&&buildingId!==existing.buildingId)return null;
  const uniqueLocked=!existing&&!CITY_REPEATABLE.includes(id)&&highestBuildingLevel(state,id)>0;
  const q=quoteBuilding(state,id,existing?.level||0);
- const landLocked=!cityPlotUnlocked(state,plotId),plotPending=Boolean(cityPlotReservation(state,plotId));
- return {...q,buildingId:id,plotId,primary:existing?existing.primary:!(state.levels[id]>0),uniqueLocked,landLocked,plotPending,locked:q.locked||landLocked||uniqueLocked||plotPending};
+ const landLocked=!cityPlotUnlocked(state,plotId),plotPending=Boolean(cityPlotReservation(state,plotId)),primary=existing?existing.primary:!(state.levels[id]>0);
+ const primaryPending=!plotPending&&primary&&allConstructionQueues(state).some(({queue:j})=>!j.cityId&&j.buildingId===id&&(!j.plotId||j.primary));
+ return {...q,buildingId:id,plotId,primary,uniqueLocked,landLocked,plotPending,primaryPending,locked:q.locked||landLocked||uniqueLocked||plotPending||primaryPending};
 }
 export function trainingSites(state){
  return [...(state.levels.barracks>0?[{id:'primary',site:state.cityPrimarySites?.barracks||'b-barracks',level:state.levels.barracks}]:[]),...Object.entries(state.cityPlots||{}).filter(([,p])=>p.buildingId==='barracks'&&p.level>0).map(([id,p])=>({id,site:id,level:p.level}))];
@@ -1484,7 +1485,7 @@ function hasXuDemand(s,id,now){
 }
 // Exact, deterministic source key/chest pairs; do not enable ambiguous
 // multi-roll chests or the conflicting royal chest chain by inference.
-const earnedDeterministicKeyChests=Object.freeze({'4679':'6185','4680':'6186','4681':'6187','4682':'6188','4683':'6189'});
+const earnedDeterministicKeyChests=Object.freeze({'4672':'6181','4673':'6180','4674':'6179','4675':'6178','4676':'6177','4677':'6176','4678':'6175','4679':'6185','4680':'6186','4681':'6187','4682':'6188','4683':'6189'});
 function earnedKeyChest(row,item){
  const chestId=earnedDeterministicKeyChests[String(row.id)];
  if(!chestId||row.consumer!=='chest.key'||!row.offer?.gate?.ownedAnyMatchingUnopenedChest?.includes(chestId))return null;
@@ -2513,6 +2514,7 @@ function doActionCore(state, action, now, prepared=false) {
       const quote=plotId?quoteCityPlot(s,plotId,b.id):action.type==='upgradePlot'?null:quoteBuilding(s,b.id);
       if(!quote)throw Error('Loại công trình không phù hợp với ô đất.');
       if(quote.plotPending)throw Error('Ô đất đã có lệnh xây dựng đang chờ.');
+      if(quote.primaryPending)throw Error('Công trình chính đang thi công tại ô khác; chờ hoàn thành trước.');
       if(quote.uniqueLocked)throw Error('Mỗi thành chỉ có một công trình loại này.');
       if(quote.landLocked)throw Error('Không còn đất trống hoặc ô đất chưa mở; hãy nâng cấp thành hoặc phá dỡ.');
       const nextLevel=quote.level;
@@ -3014,16 +3016,16 @@ function doActionCore(state, action, now, prepared=false) {
       if(effect?.kind==='timedBuff'){const list=s.gameplay.itemBuffs,previous=list.find(x=>x.key===effect.key&&x.levelCap===effect.levelCap);if(previous)previous.expiresAt=Math.max(previous.expiresAt,now)+effect.seconds*1000;else list.push({key:effect.key,ratio:effect.ratio,levelCap:effect.levelCap,expiresAt:now+effect.seconds*1000});s.items.splice(itemIndex,1);break;}
       if(effect?.kind==='resourcePack'){credit(s,Object.fromEntries(['food','timber','stone','iron'].map(k=>[k,effect.amount])));s.items.splice(itemIndex,1);break;}
       if(effect?.kind==='resourcePackFixed'){
-        const capped=Object.fromEntries(Object.entries(effect.resources).map(([key,value])=>[key,Math.min(value,Math.max(0,storageCapacity(s)-(s.resources[key]||0)))]));
+        const capped=Object.fromEntries(Object.entries(effect.resources).map(([key,value])=>[key,Math.min(value,Math.max(0,storageCapacity(s,key)-(s.resources[key]||0)))]));
         if(!Object.values(capped).some(value=>value>0))throw Error('Kho tài nguyên đã đầy; gói quà chưa bị tiêu hao.');
         credit(s,capped);s.items.splice(itemIndex,1);note(s,`Mở ${item.name}: nhận ${Object.entries(capped).filter(([,value])=>value>0).map(([key,value])=>`${formatNumber(value)} ${RESOURCE_INFO[key].short}`).join(', ')} · VERIFIED_MOBILE.`);break;
       }
       if(effect?.kind==='resourcePackChoice'){
-        const candidates=effect.resources.filter(key=>(s.resources[key]||0)<storageCapacity(s));
+        const candidates=effect.resources.filter(key=>(s.resources[key]||0)<storageCapacity(s,key));
         if(!candidates.length)throw Error('Kho tài nguyên đã đầy; gói quà chưa bị tiêu hao.');
         const uses=Math.max(0,Math.floor(Number(s.gameplay.actions[`useItem:${item.id}`])||0));let hash=2166136261;
         for(const ch of `${s.profile.createdAt}|${effect.sourceId}|${uses}`){hash^=ch.charCodeAt(0);hash=Math.imul(hash,16777619);}
-        const resource=candidates[(hash>>>0)%candidates.length],roll=effect.minimum+((hash>>>8)%(effect.maximum-effect.minimum+1)),amount=Math.min(roll,storageCapacity(s)-s.resources[resource]);
+        const resource=candidates[(hash>>>0)%candidates.length],roll=effect.minimum+((hash>>>8)%(effect.maximum-effect.minimum+1)),amount=Math.min(roll,storageCapacity(s,resource)-s.resources[resource]);
         credit(s,{[resource]:amount});s.items.splice(itemIndex,1);note(s,`Mở ${item.name}: nhận ${formatNumber(amount)} ${RESOURCE_INFO[resource].short} · loại và số lượng SIMULATED trong giới hạn nguồn.`);break;
       }
       if(effect?.kind==='matrix'){const h=s.heroes.find(x=>x.id===action.heroId)||s.heroes.find(x=>x.assigned);if(!h||s.queues.march)throw Error('Chọn thần tiên đang nghỉ');h.matrices=[...new Set(h.matrices??[])];if(h.matrices.includes(item.id))throw Error('Ma trận đã mở');const rule=matrixRule(item),tier=MATRIX_TIERS.find(t=>t.name===rule?.tier);if(!tier)throw Error('Không phải Ảo Hóa Ma Trận');if((matrixStats(h,ITEMS).counts[tier.name]||0)>=tier.count)throw Error('Đã đủ Ma Trận phẩm chất này');h.matrices.push(item.id);h.activeMatrix=item.id;s.items.splice(itemIndex,1);note(s,'Đã mở Ma trận '+item.name);break;}

@@ -349,7 +349,7 @@ test('item closure exact deterministic key offers and atomic source chest quanti
   assert.throws(()=>doAction(restored,{type:'useItem',itemId:chest.id},now));
  }
  // No new entry into ambiguous multi-roll or conflicting royal chests.
- for(const id of ['4667','4668','4669','4671','4672','4673','4674','4675','4676','4677','4678'])assert.equal(quoteEarnedItem(createNewGame('Hold',now),id,now),null);
+ for(const id of ['4667','4668','4669','4671'])assert.equal(quoteEarnedItem(createNewGame('Hold',now),id,now),null);
 });
 test('item closure existing source hero tonic offers preserve price and actual effects',()=>{
  let s=createNewGame('Source tonic',now);s.levels.market=1;s.heroes[0].level=50;s.heroes[0].highestLevel=50;s.gameplay.questVouchers=500;
@@ -373,4 +373,27 @@ test('item closure existing source hero tonic offers preserve price and actual e
  }
  s=doAction(s,{type:'useItem',itemId:potential.id,heroId:id},now);const gifts=s.heroes.find(h=>h.id===id).mobilePotentialBonuses;
  assert.equal(gifts.length,before+1);assert.ok(gifts.at(-1).points>=1&&gifts.at(-1).points<=3);assert.ok(!s.items.includes(potential.id));
+});
+
+test('item practical royal key chain exact matching unopened source chest',()=>{
+ const cases=[['4672','6181',{'4901':1,'4142':1,'6180':1}],['4673','6180',{'7080':2,'4712':20,'6179':1}],['4674','6179',{'4604':1,'4608':2,'6178':1}],['4675','6178',{'4713':20,'4932':1,'6177':1}],['4676','6177',{'7081':1,'4953':5,'6176':1}],['4677','6176',{'4620':2,'6175':1}],['4678','6175',{'7082':1,'4954':3}]];
+ for(const [keyId,chestId,rewards] of cases){
+  let s=createNewGame('Royal key',now);s.levels.market=1;s.heroes[0].level=50;s.heroes[0].highestLevel=50;s.gameplay.questVouchers=500;
+  const key=sourceItem(keyId),chest=sourceItem(chestId);const q=quoteEarnedItem(s,keyId,now);
+  assert.ok(q,keyId);assert.equal(q.available,false);s.items.push(chest.id);
+  const before=s.items.slice();s=doAction(s,{type:'buyEarnedItem',sourceId:keyId},now);
+  assert.equal(s.gameplay.questVouchers,500-q.row.offer.vouchers);
+  s=doAction(s,{type:'useItem',itemId:chest.id},now);
+  assert.ok(!s.items.includes(key.id)&&!s.items.includes(chest.id));
+  for(const [id,n] of Object.entries(rewards)){const item=sourceItem(id);assert.equal(s.items.filter(x=>x===item.id).length-before.filter(x=>x===item.id).length,n,id);}
+ }
+ assert.equal(quoteEarnedItem(createNewGame('Hold',now),'4671',now),null);
+});
+test('item practical food pack exact source ceiling and real food storage',()=>{
+ let s=createNewGame('Food source',now);s.levels.market=1;s.levels.granary=10;s.heroes[0].level=50;s.heroes[0].highestLevel=50;s.gameplay.questVouchers=500;s=migrateSave(s,now);
+ const food=sourceItem('6315');assert.equal(itemUseRule(food).resources.food,10_000_000);
+ const q=quoteEarnedItem(s,'6315',now);assert.ok(q?.available);s=doAction(s,{type:'buyEarnedItem',sourceId:'6315'},now);
+ const cap=storageCapacity(s,'food');assert.notEqual(cap,storageCapacity(s,'gold'));s.resources.food=cap-1000;
+ s=doAction(s,{type:'useItem',itemId:food.id},now);assert.equal(s.resources.food,cap);assert.ok(!s.items.includes(food.id));
+ s.items.push(food.id);assert.throws(()=>doAction(s,{type:'useItem',itemId:food.id},now),/Kho tài nguyên đã đầy/);assert.ok(s.items.includes(food.id));
 });

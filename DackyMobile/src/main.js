@@ -57,8 +57,8 @@ const freshPlayerUi=()=>({fg:freshGrowthUi(),amd:freshMountainUi(),worldFocus:fa
 const uiState=freshPlayerUi();
 const HUD_KEYS=['top','nav','heading','status','cityToolbar','cityCommands','cityQueue','cityTools','cityLabels','battleHeader','battleControls'];
 const HUD_STORAGE=(nativePreview?'dacky-native-hud-v1:':'dacky-hud-v1:')+location.pathname.replace(/index\.html$/,'').replace(/offline\.html$/,'');
-let hudPrefs=Object.fromEntries(HUD_KEYS.map(k=>[k,true])),hudFocus=false,hudMenuOpen=false;
-try{const saved=JSON.parse(localStorage.getItem(HUD_STORAGE)||'{}');for(const k of HUD_KEYS)if(typeof saved[k]==='boolean')hudPrefs[k]=saved[k];}catch{}
+let hudPrefs=Object.fromEntries(HUD_KEYS.map(k=>[k,k!=='cityQueue'])),hudFocus=false,hudMenuOpen=false;
+try{const saved=JSON.parse(localStorage.getItem(HUD_STORAGE)||'{}');for(const k of HUD_KEYS)if(typeof saved[k]==='boolean'&&(k!=='cityQueue'||saved.cityQueueNonBlocking===1))hudPrefs[k]=saved[k];}catch{}
 function applyHud(){
   document.body.classList.toggle('hud-ready',Boolean(game));
   const focus=Boolean(game&&activeView==='world'&&uiState.worldFocus);
@@ -81,9 +81,9 @@ function applyHud(){
 function setHud(action,key){
   if(action==='menu')hudMenuOpen=!hudMenuOpen;
   else if(action==='focus'){hudFocus=!hudFocus;hudMenuOpen=false;}
-  else if(action==='reset'){for(const k of HUD_KEYS)hudPrefs[k]=true;hudFocus=false;hudMenuOpen=false;}
+  else if(action==='reset'){for(const k of HUD_KEYS)hudPrefs[k]=k!=='cityQueue';hudFocus=false;hudMenuOpen=false;}
   else if(action==='toggle'&&HUD_KEYS.includes(key)){hudFocus=false;hudPrefs[key]=!hudPrefs[key];}
-  try{localStorage.setItem(HUD_STORAGE,JSON.stringify(hudPrefs));}catch{}
+  try{localStorage.setItem(HUD_STORAGE,JSON.stringify({...hudPrefs,cityQueueNonBlocking:1}));}catch{}
   applyHud();
 }
 

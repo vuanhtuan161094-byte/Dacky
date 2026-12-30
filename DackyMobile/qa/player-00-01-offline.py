@@ -898,6 +898,52 @@ console.log(JSON.stringify({low,max:prepared(),profiles:Object.fromEntries(ids.m
     report["status"]="PASS"
 
 
+def practical_building_resume(page,result):
+    from datetime import datetime, timezone
+    fixture=json.loads(Path('qa/player-00-01-evidence/practical-build-fixture.json').read_text())
+    report={"checks":[],"fixture":"prepared legal construction, not earned progression"}
+    result['practicalBuilding']=report
+    ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
+    try:
+        ctx.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(fixture['save'],ensure_ascii=False))+");")
+        p=ctx.new_page()
+        p.on("pageerror",lambda e:result["errors"].append(str(e)))
+        p.on("console",lambda msg:result["errors"].append(msg.text[:500]) if msg.type=="error" else None)
+        ctx.on("request",lambda req:result["networkAttempts"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme in ("http","https","ws","wss","ftp") else result["localDependencies"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme=="file" and req.url.split("#")[0]!=page.url.split("#")[0] else None)
+        p.clock.set_fixed_time(datetime.fromtimestamp(fixture['now']/1000,tz=timezone.utc))
+        p.goto(page.url.split("#")[0]+"#city",wait_until="domcontentloaded",timeout=90000)
+        p.locator('.city174-stage').wait_for(timeout=60000)
+        p.locator('[data-zone="outer"]').click()
+        toggle=p.locator('.city-queue-toggle[data-hud-key="cityQueue"]')
+        need(toggle.get_attribute('aria-pressed')=='false','queue defaults collapsed')
+        need(not p.locator('.city-queue-body').is_visible(),'queue does not cover lumber')
+        lumber=p.locator('.city-extra-plot[data-plot="'+fixture['save']['cityPrimarySites']['lumber']+'"]')
+        lumber.click(timeout=20000)
+        panel=p.locator('.art10-plot-inspector:visible')
+        benefit=panel.locator('[data-building-benefit="lumber"]')
+        need(benefit.is_visible() and 'Toàn thành dự kiến' in benefit.inner_text(),'lumber benefit and actual click')
+        capture(p,path=str(OUT/'practical-wood.png'),animations='disabled')
+        report['checks'].append('actual wood click without manual queue collapse; current/next output')
+        p.locator('[data-action="cityClose"]').click()
+        p.locator('[data-zone="inner"]').click()
+        p.locator('.city-extra-plot[data-plot="i1"]').click(timeout=20000)
+        panel=p.locator('.art10-plot-inspector:visible')
+        benefit=panel.locator('[data-building-benefit="housing"]')
+        need(benefit.is_visible() and all(x in benefit.inner_text() for x in ['lao động','thuế','luyện quân','Sức chứa toàn thành']),'house first-fold purpose and capacity')
+        benefit.scroll_into_view_if_needed()
+        capture(p,path=str(OUT/'practical-housing.png'),animations='disabled')
+        report['checks'].append('house benefit before build; visible exact city capacity delta')
+        before=p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+        panel.locator('[data-action="upgradePlot"][data-building="housing"]').click()
+        p.wait_for_function("()=>Object.values(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.extraConstruction||{}).some(q=>q.plotId==='i1'&&q.buildingId==='housing')||JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.construction?.plotId==='i1'",timeout=20000)
+        after=p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+        need(after['version']==4 and after['resources']['timber']<before['resources']['timber'],'paid actual housing order')
+        capture(p,path=str(OUT/'practical-housing-paid.png'),animations='disabled')
+        report['checks'].append('actual paid housing order; Save v4')
+        report['status']='PASS'
+    finally:
+        ctx.close()
+
 def outer_canonical_resume(page,result):
     """Resume only remaining 04.02/04.03 after CI292; use real existing HUD toggle."""
     from datetime import datetime, timezone
@@ -2573,6 +2619,10 @@ try:
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-management':
                     result['scope']='05-premium-ux-viewport'
                     city_management_resume(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'practical-building':
+                    result['scope']='practical-building'
+                    practical_building_resume(page,result)
                     result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-remaining':
                     result['scope']='04.04–04.06'

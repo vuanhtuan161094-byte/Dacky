@@ -268,6 +268,7 @@ export function itemUseRule(item){
  if(sid==='4224')return {kind:'heroRestore',resource:'vitality',full:true,evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description'};
  if(sid==='4225')return {kind:'heroRestore',resource:'mana',ratio:.50,evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description'};
  if(sid==='4903')return {kind:'populationPack',ratio:.20,minimum:100,evidence:'VERIFIED_MOBILE',sourceId:sid};
+ if(sid==='6315'&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')return {kind:'resourcePackFixed',resources:{food:10_000_000},evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description'};
  if(sid==='8721'&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')return {kind:'resourcePackFixed',resources:{gold:50_000},evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description'};
  if(sid==='4511'&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')return {kind:'resourcePackChoice',resources:['food','timber','stone','iron','gold'],minimum:10_000,maximum:100_000,evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description',runtimeFormula:'SIMULATED_SEEDED_RESOURCE_AND_AMOUNT'};
  if(sid==='4918'&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')return {kind:'demolishPlot',evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description',refund:false};

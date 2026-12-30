@@ -293,3 +293,6 @@ Inherit 129/138 formal rows, R2 exact LOCK and artifact18232074183. Recovered ea
 
 ### 2026-12-30 — Item consumer closure candidate
 Inherit G01 PASS CI52735794112/artifact18235230828. 2036 identities, 534 gear, 151 mapped artifacts; 488 earned quotes before delta. Restore 4961/8957 existing typed tonic quotes and 4679–4683 exact deterministic key offers, only when corresponding unopened chest owned. Effective audit classification and new focused tests pending. No economy/price/probability/formula changes, no build or new Harness, main merge. See docs/TOTAL_ITEM_CONSUMER_CLOSURE_20261230.md.
+
+### 2026-12-30 — Practical item + construction candidate
+Inherit CI52775936001 PASS 495 quotes. Owner reports wood/house issues. Fix obstructing default queue HUD, first-primary pending quote parity and first-fold purpose/live wood and house capacity. Seven exact royal keys plus 6315 bounded source pack; resource-specific storage correction. Focused new engine and existing native player runner; pending acceptance. No balance, source, artwork or Save version change. See docs/PRACTICAL_ITEM_AND_CONSTRUCTION_20261230.md.

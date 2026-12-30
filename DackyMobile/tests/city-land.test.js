@@ -1,4 +1,5 @@
 import { TROOPS } from '../src/catalog.js';
+import { d08Level } from '../src/d08-runtime.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, migrateSave, doAction, advance, quoteCityPlot, outerLandCapacity, cityPlotUnlocked, productionPerHour, storageCapacity, extraBuildingLevels, cityPlotRecord, cityPrimarySite, cityPlotChoices, cityPlotIds, cityInnerPage, cityInnerRequiredLevel, innerLandCapacity, trainingSites, trainingQueue, allTrainingQueues } from '../src/engine.js';
@@ -67,4 +68,18 @@ test('second inner page uses real independent slots with progressive unlock and 
  restored.levels.citadel=30;
  assert.equal(innerLandCapacity(restored),56);
  assert.equal(cityPlotUnlocked(restored,'i37'),true);
+});
+
+test('construction practical wood and housing exact paid placement and pending quote',()=>{
+ let s=state();s.population=1000;s=migrateSave(s,T);
+ const base=productionPerHour(s).timber,baseCap=populationCapacity(s),q=quoteCityPlot(s,'o1','lumber');
+ assert.ok(q&&!q.locked);s=doAction(s,{type:'upgradePlot',plotId:'o1',buildingId:'lumber'},T);
+ const other=quoteCityPlot(s,'o2','lumber');assert.equal(other.primaryPending,true);assert.equal(other.locked,true);
+ assert.throws(()=>doAction(s,{type:'upgradePlot',plotId:'o2',buildingId:'lumber'},T),/đang thi công tại ô khác/);
+ s=advance(s,s.queues.construction.finishAt).state;assert.equal(cityPlotRecord(s,'o1').buildingId,'lumber');assert.equal(s.levels.lumber,1);assert.ok(productionPerHour(s).timber>base);
+ const wood=productionPerHour(s).timber;s=build(s,'o2','grove');assert.ok(productionPerHour(s).timber>wood);
+ const beforePop=s.population;s=build(s,'i1','housing');assert.equal(populationCapacity(s),baseCap+d08Level('building','housing',1).effects.populationCapacity);
+ assert.ok(s.population<beforePop+900,'capacity does not grant population immediately');
+ s=build(s,'i1','housing');assert.equal(populationCapacity(s),baseCap+d08Level('building','housing',2).effects.populationCapacity);
+ s=migrateSave(JSON.parse(JSON.stringify(s)),s.lastTickAt);assert.equal(cityPlotRecord(s,'i1').level,2);assert.equal(cityPlotRecord(s,'o1').level,1);assert.equal(s.version,4);
 });

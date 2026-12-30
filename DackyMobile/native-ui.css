@@ -6050,7 +6050,8 @@ body.startup-mode .game-login-card>small{margin-top:14px;color:#d2c9b5;font-size
 
 /* Construction queue: independent HUD overlay; no asset changes. */
 body.native-ui .city-tcr01 .art07-map{position:relative}
-body.native-ui .city-tcr01 .city-queue-hud{position:absolute;top:6px;left:6px;z-index:30;width:min(300px,50%);pointer-events:auto}
+body.native-ui .city-tcr01 .city-queue-hud{position:absolute;top:6px;left:6px;z-index:30;width:min(300px,50%);pointer-events:none}
+body.native-ui .city-tcr01 .city-queue-hud .city-queue-toggle,body.native-ui .city-tcr01 .city-queue-body{pointer-events:auto}
 body.native-ui .city-tcr01 .city-queue-body{display:grid;gap:4px;max-height:min(52vh,390px);overflow:auto;padding:5px;background:#132b34ed;border:1px solid #a7b49c77;border-radius:5px}
 body.native-ui .city-tcr01 .city-queue-job{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:4px;border-bottom:1px solid #a7b49c44;font-size:12px}
 body.native-ui .city-tcr01 .city-queue-job .p01-build-progress{position:relative;inset:auto;width:100%;height:5px;grid-column:1/-1;display:block;background:linear-gradient(90deg,#b5c896 var(--p01-progress),#233a40 var(--p01-progress));}
@@ -8082,3 +8083,7 @@ body.native-ui #scene[data-native-view="pve"] .ch17-overview .ch17-metrics .farm
 body.native-ui #battle-notice .march13-arrival .battle-notice-line{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip}
 body.native-ui #battle-notice .march13-arrival .battle-notice-line>[data-g03-eta]{display:inline-block;color:#f2d694;margin-left:4px;font-variant-numeric:tabular-nums}
 body.native-ui .ops-center [data-ops-completed]{border-left-color:#d5b477}
+
+body.native-ui .city-build-benefit{display:grid;gap:3px;line-height:1.3;color:inherit;white-space:normal;overflow-wrap:anywhere;margin:5px 0}
+body.native-ui .city-build-benefit b,body.native-ui .city-build-benefit span{font-size:inherit}
+body.native-ui .city-build-benefit span{display:block}
