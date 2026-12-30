@@ -179,7 +179,7 @@ if(E.quoteEarnedHero(hunt,target.id,now).available)throw Error('Strong voucher b
 hunt=act(hunt,'selectHeroHunt',{heroId:target.id});
 let hq=E.quoteHeroHunt(hunt,target.id,now);
 if(E.quoteEarnedHero(hunt,target.id,now).available||hq.challengeReady)throw Error('Selection bypass');
-for(let i=0;i<hq.challengeNeed;i++)recordD07(hunt,'landRaidWon',{level:9,target:'fixture-land-'+i,at:now});
+for(const g of hq.goals)for(let i=0;i<g.need;i++)recordD07(hunt,g.event,{level:Math.max(9,g.min||0),target:'fixture-'+g.event+'-'+i,at:now});
 hq=E.quoteHeroHunt(hunt,target.id,now);
 if(!hq.routeReady||!E.quoteEarnedHero(hunt,target.id,now).available)throw Error('Prepared hunt not ready');
 console.log(JSON.stringify({now,s,paid:identity(paid),first,repeat,earned:identity(earned),earnedCost:eQuote.offer.costVouchers,huntEntry:identity(huntEntry),offersBefore:recruitmentOffers(preview,HEROES,now),offersAfter:recruitmentOffers(afterRefresh,HEROES,now),full,cap:rosterCapacity(full),blocked:identity(blocked),owned:identity(owned),hunt,target:identity(target),huntCost:hq.need,huntCount:hq.challengeCount,highLevelFreshBlocked:highHeroes.map(identity)}));

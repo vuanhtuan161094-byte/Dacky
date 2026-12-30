@@ -2,6 +2,7 @@ import {D07_DAILY,D07_WEEKLY,D07_ACHIEVEMENTS} from './d08-content-data.js';
 import {exactHero,earnedHeroQuote} from './d08-hero-runtime.js';
 import {getPveEncounter} from './pve-campaign.js';
 import {D06_CITIES} from './d06-world-data.js';
+import {ITEMS} from './catalog.js';
 const namedCityIds=new Set(D06_CITIES.map(c=>String(c.id)));
 // Owner C (2026-12-09): one bounded daily/weekly voucher budget. Original source IDs and non-voucher rewards stay intact.
 const DAY_MS=86400000;
@@ -113,10 +114,16 @@ export function heroHuntQuote(s,heroId,profile,now){
  if(mandatory||row.sourceOccupation==='Giáp sĩ')challenge='Thắng '+n+' dã địa khác nhau cấp '+level+' trở lên';
  else if(row.sourceOccupation==='Đạo sĩ'){challenge='Tu luyện vào các ngày khác nhau hoặc vượt các tầng Tiên Sơn / Phong Thần Tháp khác nhau ('+n+' mốc)';view='heroes';}
  else {challenge='Trinh sát dã địa khác nhau cấp '+level+' trở lên hoặc giao vận tải khác nhau ('+n+' mốc)';}
- const count=keys.size,done=owned||!!record?.completedAt;
- const challengeReady=active&&!done&&count>=n&&high>=offer.minimumHighestOwnedHeroLevel&&gates.every(g=>g.current>=g.need);
+ const progress=mandatory?policy.goals.map(g=>{
+  const history=g.standing?(s.d08Runtime?.events||[]):events;
+  const unique=new Set(history.filter(e=>e.event===g.event&&e.at<=now&&(!g.min||Number(e.level)>=g.min)&&e.target).map(e=>String(e.target)));
+  return {...g,count:unique.size};
+ }):[{label:challenge,count:keys.size,need:n,view}];
+ if(policy.material){const item=ITEMS.find(i=>String(i.mobileSourceId)===policy.material.sourceId),count=item?(s.items||[]).filter(id=>id===item.id).length:0;progress.push({label:'Sở hữu '+policy.material.name+' (không tiêu hao)',count,need:policy.material.need,view:'inventory',standing:true});}
+ const count=progress.reduce((v,g)=>v+Math.min(g.count,g.need),0),total=progress.reduce((v,g)=>v+g.need,0),done=owned||!!record?.completedAt,missing=progress.find(g=>g.count<g.need);
+ const challengeReady=active&&!done&&!missing&&high>=offer.minimumHighestOwnedHeroLevel&&gates.every(g=>g.current>=g.need);
  const routeReady=challengeReady&&earned.available;
- return {heroId,row,offer,earned,record,active,owned,done,gates,high,balance,need:offer.costVouchers,challenge,challengeCount:count,challengeNeed:n,view,mandatory,challengeReady,routeReady};
+ return {heroId,row,offer,earned,record,active,owned,done,gates,high,balance,need:offer.costVouchers,challenge:policy.title,goals:progress,challengeCount:count,challengeNeed:total,view:missing?.view||view,mandatory,challengeReady,routeReady};
 }
 export function selectHeroHunt(s,heroId,profile,now){
  const q=heroHuntQuote(s,heroId,profile,now);

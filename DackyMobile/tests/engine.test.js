@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { activeQuest, advance, armyPower, createNewGame as createProductionGame, doAction, foodUpkeepPerHour, heroBaseRating, heroPower, marchTroopCapacity, migrateSave, productionPerHour, questProgress, quoteArtifactPurchase, quoteBuilding, quoteGearEnhancement, quoteGearGemSocket, quoteItemSale, quoteResearch, quoteScouting, quoteTraining, quoteTrainingOrder, SAVE_VERSION, storageCapacity, unlockedChapter, MOBILE_UPKEEP_RUNTIME_SCALE } from '../src/engine.js';
 import { HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, LEGACY_REFERENCE_COUNTS, QUESTS, TECHNOLOGIES, TROOPS, TOWER_FLOORS, WORLD_NODES } from '../src/catalog.js';
-import {D07_CHAPTERS,D07_TASKS,d07ChapterOpen} from '../src/d07-runtime.js';
+import {D07_CHAPTERS,D07_TASKS,d07ChapterOpen,recordD07} from '../src/d07-runtime.js';
+import {quoteHeroSummon,quoteHeroHunt,quoteHeroRecruitment,quoteEarnedHero} from '../src/engine.js';
+import {heroSummonSource} from '../src/d08-hero-runtime.js';
 import {satelliteCapacity,satelliteProduction} from '../src/d05-runtime.js';
 import { LEGACY_TROOP_REQUIREMENT_SOURCE } from '../src/legacy-troop-requirement-catalog.js';
 
@@ -1008,4 +1010,33 @@ test('Barracks quote equals actual training cost, duration and site; maximum is 
  const poor=structuredClone(s);for(const k of Object.keys(poor.resources))poor.resources[k]=0;
  assert.equal(quoteTrainingOrder(poor,troop.id,1).maxCount,0);
  assert.equal(quoteTrainingOrder(poor,troop.id,1).ready,false);
+});
+
+test('legendary recruitment R2 source item admission and persistent draw',()=>{
+ const now=1_800_000_000_000,act=(s,type,data={})=>doAction(s,{type,...data},now);
+ let s=createProductionGame('Legendary R2',now);Object.assign(s.levels,{altar:1,manor:4,market:1,hostel:1});
+ s.gameplay.questVouchers=5000;
+ const item=id=>ITEMS.find(x=>String(x.mobileSourceId)===id),hero=id=>HEROES.find(x=>String(x.mobileSourceId)===id);
+ const strong=hero('thai-thuong-lao-quan'),seal=item('8993'),common=hero('loi-chan-tu'),commonSeal=item('6156'),random=item('6304');
+ assert.ok(strong&&seal&&common&&commonSeal&&random);
+ s.items.push(seal.id,commonSeal.id,random.id);
+ assert.equal(quoteHeroSummon(s,seal.id,now).available,false);
+ assert.throws(()=>act(s,'useItem',{itemId:seal.id}));assert.ok(s.items.includes(seal.id));
+ assert.equal(quoteHeroRecruitment(s,strong,now).available,false);
+ assert.equal(quoteEarnedHero(s,strong.id,now).available,false);
+ assert.equal(heroSummonSource('6080').entries.length,0);assert.equal(heroSummonSource('6503').entries.length,0);
+ assert.equal(heroSummonSource('6304').entries.length,12);
+ const before=s.heroes.find(x=>x.id===common.id)?.shards||0,owned=s.heroes.some(x=>x.id===common.id);
+ s=act(s,'useItem',{itemId:commonSeal.id});assert.ok(s.heroes.some(x=>x.id===common.id));assert.ok(!s.items.includes(commonSeal.id));
+ if(owned)assert.equal(s.heroes.find(x=>x.id===common.id).shards,before+10);
+ s=act(s,'useItem',{itemId:random.id});const pending=s.d08Runtime.heroSummons['6304'].pending;assert.ok(pending);assert.ok(s.items.includes(random.id));
+ s=migrateSave(JSON.parse(JSON.stringify(s)),now);assert.equal(s.d08Runtime.heroSummons['6304'].pending,pending);
+ assert.equal(String(quoteHeroSummon(s,random.id,now).hero.mobileSourceId),pending);
+ s.heroes[0].highestLevel=100;s=act(s,'selectHeroHunt',{heroId:strong.id});
+ let q=quoteHeroHunt(s,strong.id,now);assert.equal(q.routeReady,false);
+ for(const g of q.goals.filter(g=>g.event))for(let i=0;i<g.need;i++)recordD07(s,g.event,{at:now,target:'fixture-'+g.event+'-'+i,level:Math.max(10,g.min||0)});
+ assert.equal(quoteHeroSummon(s,seal.id,now).available,false,'rare material must still be present');
+ const material=item('4713');assert.ok(material);s.items.push(material.id);
+ assert.equal(quoteHeroHunt(s,strong.id,now).challengeReady,true);
+ s=act(s,'useItem',{itemId:seal.id});assert.ok(s.heroes.some(h=>h.id===strong.id));assert.ok(!s.items.includes(seal.id));assert.ok(s.items.includes(material.id));assert.equal(s.version,4);
 });
