@@ -1030,5 +1030,57 @@
       "method": "reuse existing isolated direct Chromium session on exact native and verified prior overlay; A/B CSS only",
       "limitations": "Max Data equipped artifact and first bag page sample only; no fresh package, new transaction, or global beauty lock; original opaque item backdrops retained"
     }
+  },
+  "finalCommercialNativeDelivery": {
+    "status": "packaged-native-sampled-PASS",
+    "sourceHead": "ac3724d454e2e69addd12475f4a6f3a62c1ce6ad",
+    "originalNativeArtifact": 18166918786,
+    "originalNativeSha256": "534bc68d5b77bfcc1b0d18eacbf8ba54d73be4e980d80dfbc6bb46b277784077",
+    "file": "Dacky-Final-Commercial.html",
+    "sha256": "dcae364ecf62a9934a1de0012580a4d72a53e8a80ccbcd047ea8cb25b4f56602",
+    "bytes": 131534847,
+    "cssDeltaBytes": 29513,
+    "method": "Insert exactly two verified presets into existing dacky-master-art-style before closing tag in order commercial-polish then targeted-art-polish, with newline separators. Removing inserted bytes recovers exact verified artifact. No new build or CI.",
+    "presets": [
+      "08e183bc4697b18765ae59258fb63b87e3f4f7eaa90d6d2f71b4b28fb9cc36c4",
+      "19e5edea77964974a68adccb16731203c920f86f61e0ece40b64af9effc8ff61"
+    ],
+    "receipt": {
+      "mode": "Actual packaged file loaded in Chromium via local file input with isolated clock/storage adapter, no CSS overlay",
+      "screens": [
+        {
+          "name": "hero-1024",
+          "metricFit": true,
+          "metrics": [
+            "300.000",
+            "+6.233,61%",
+            "+1.442,2%"
+          ]
+        },
+        {
+          "name": "gear-1024",
+          "gear": 9,
+          "actions": 4
+        },
+        {
+          "name": "artifact-1280",
+          "cards": 4
+        },
+        {
+          "name": "bag-1280",
+          "tiles": 24
+        }
+      ],
+      "artAndBoundsPass": true,
+      "saveByteEqual": true,
+      "pageErrors": [],
+      "externalRequests": [],
+      "directFileUrlNotRetested": true,
+      "warning": "IndexedDB deliberately disabled in isolated verification; native fallback warning visible in sandbox only. Delivered original storage code unchanged."
+    },
+    "limitations": "Sampled functional/packaging PASS, not global commercial Beauty lock. Prior native and overlay evidence retained; no duplicate full QA.",
+    "noGameplayChanges": true,
+    "noSaveChanges": true,
+    "noMainMerge": true
   }
 }
