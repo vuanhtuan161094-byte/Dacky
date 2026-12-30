@@ -104,7 +104,7 @@ jobs:
           git -C .. diff --exit-code 16710d42581cd4e1c9fc73619584a4d42e561c26 HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude)DackyMobile/qa/g01-consumer-audit.mjs' ':(exclude)DackyMobile/docs/TOTAL_ITEM_CONSUMER_CLOSURE_20261230.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
           node --check scripts/check-one-game-progression.mjs
       - name: Only new source-item transaction regressions
-        run: node --test --test-name-pattern="item closure" tests/source-item-edge-families.test.js
+        run: node --test --test-name-pattern="item closure existing source hero tonic" tests/source-item-edge-families.test.js
       - name: Existing G01 full read-only consumer quote audit
         run: node qa/g01-consumer-audit.mjs
       - uses: actions/upload-artifact@v4

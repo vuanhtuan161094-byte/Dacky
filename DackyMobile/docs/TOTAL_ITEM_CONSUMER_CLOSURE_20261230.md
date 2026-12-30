@@ -9,3 +9,5 @@ Baseline 16710d42581cd4e1c9fc73619584a4d42e561c26; actual CI52735794112 PASS, ar
  
 ## Acceptance
 Pending focused CI. No full 2036 transaction claim; original G01 was read from verified run log, complete JSON artifact linked, not independently extracted locally. Preserve 53 summon consumers, 2 source conflicts, existing save version and all source/artwork/combat. Only engine quote admission changes; no owner final release. 
+
+CI52775647109 frozen-tree PASS; five deterministic key cases PASS. Tonic fixture failed at potential gift because starter still assigned, legal existing restriction. Fix fixture by actual unassign action after asserting rejection; no production changes. Reuse five-key PASS, run only remaining tonic and updated G01 audit. Raw no-quote category totals sum 629, not simple 1103−488=615 because effective quote set includes owner-overridden raw HOLD/no-offer records.

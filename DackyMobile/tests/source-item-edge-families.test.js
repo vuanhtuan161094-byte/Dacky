@@ -367,6 +367,10 @@ test('item closure existing source hero tonic offers preserve price and actual e
  }
  s=doAction(s,{type:'useItem',itemId:root.id},now);assert.equal(s.heroes.find(h=>h.id===ly.id).sourceRootBonus,21);assert.ok(!s.items.includes(root.id));
  const id=s.heroes[0].id,before=s.heroes[0].mobilePotentialBonuses?.length||0;
+ if(s.heroes[0].assigned){
+  assert.throws(()=>doAction(s,{type:'useItem',itemId:potential.id,heroId:id},now),/Rời đội hình/);
+  s=doAction(s,{type:'assignHero',heroId:id},now);
+ }
  s=doAction(s,{type:'useItem',itemId:potential.id,heroId:id},now);const gifts=s.heroes.find(h=>h.id===id).mobilePotentialBonuses;
  assert.equal(gifts.length,before+1);assert.ok(gifts.at(-1).points>=1&&gifts.at(-1).points<=3);assert.ok(!s.items.includes(potential.id));
 });
