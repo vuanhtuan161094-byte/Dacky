@@ -45,14 +45,22 @@ function run(policy){
    while(low<high){const mid=Math.ceil((low+high)/2),food=Math.max(1,Math.floor(mid*8*foodFactor)),gold=Math.max(1,Math.floor(mid*2*goldFactor));if(food<=(state.resources.food||0)&&gold<=(state.resources.gold||0))low=mid;else high=mid-1;}
    return low;
  };
+ // The D08 quote emits canonical building IDs ("academy cấp 3"), not
+ // localized catalog names. Never silently discard those prerequisites.
+ const researchBuildingDependency=message=>{
+   const match=String(message).match(/^([a-z][a-z0-9-]*) cấp (\d+)$/);
+   const building=match&&BUILDINGS.find(row=>row.id===match[1]);
+   return building?{building,level:Number(match[2])}:null;
+ };
  const researchBuildingNeeds=()=>{
    const required=[];
    for(const tech of TECHNOLOGIES){
      const quote=quoteResearch(state,tech.id);if(!quote||quote.maxed)continue;
      for(const text of quote.unmetRequirements){
-       const match=text.match(/^(.+?)\s+(\d+)$/);if(!match)continue;
-       const building=BUILDINGS.find(row=>row.name===match[1]);
-       if(building&&(state.levels[building.id]||0)<Number(match[2])&&!required.includes(building.id))required.push(building.id);
+       const dep=researchBuildingDependency(text);if(!dep)continue;
+       const {building,level}=dep;
+       const actual=Math.max(state.levels[building.id]||0,...Object.values(state.cityPlots||{}).filter(p=>p.buildingId===building.id).map(p=>p.level||0));
+       if(actual<level&&!required.includes(building.id))required.push(building.id);
      }
    }
    return required;
@@ -282,7 +290,7 @@ function run(policy){
      let target=quote.requirementSatisfied?quote.cost:null;
      if(!target){
        for(const requirement of quote.unmetRequirements){
-         const match=requirement.match(/^(.+?)\s+(\d+)$/),building=match&&BUILDINGS.find(row=>row.name===match[1]);
+         const dep=researchBuildingDependency(requirement),building=dep?.building;
          if(!building)continue;
          const buildingQuote=quoteBuilding(state,building.id);
          if(buildingQuote&&!buildingQuote.maxed&&!buildingQuote.locked&&!affordable(buildingQuote.cost)){target=buildingQuote.cost;break;}
@@ -324,7 +332,7 @@ function run(policy){
  // realm. Let this policy finish three legal quotes per day so cheap troop
  // queues cannot starve the real high-tier technology prerequisites.
  const balanceForTraining=()=>{for(let trade=0;trade<3;trade++)if(!balanceForTrainingOnce())break;};
- const guideObjective=()=>{const g=newPlayerGuide(state);if(g.objective)return g.objective;
+ const guideObjective=()=>{const g=newPlayerGuide(state);if(g.supportObjective)return g.supportObjective;if(g.objective)return g.objective;
    if(g.action==='upgrade')return {kind:'building',id:g.data.buildingId};
    for(let i=1;i<D07_CHAPTERS.length;i++){if(!d07ChapterOpen(state,i))break;for(const task of D07_CHAPTERS[i].tasks.filter(t=>t.required)){const o=d07TaskQuote(state,task).objectives.find(o=>o.current<o.goal);if(o)return o;}}return null;};
  const chooseArmy=()=>{

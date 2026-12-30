@@ -81,3 +81,32 @@ jobs:
           name: dacky-single-html-unaccepted-${{ github.sha }}
           path: DackyMobile/dist/offline.html
           if-no-files-found: error
+  # Read-only reuse of the existing G01 quote audit; never rebuild or replay
+  # recruitment, combat or the owner-stopped long earned progression.
+  functional-audit:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[functional-audit]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Preserve exact production and inherited acceptance
+        run: |
+          git merge-base --is-ancestor c08654af1bcbe8be00b6245d1ce404313a627834 HEAD
+          git -C .. diff --exit-code c08654af1bcbe8be00b6245d1ce404313a627834 HEAD -- . ':(exclude)DackyMobile/scripts/check-one-game-progression.mjs' ':(exclude)DackyMobile/docs/TOTAL_FUNCTIONAL_CLOSURE_20261230.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude).github/workflows/dacky-premium-runtime-sync.yml'
+          node --check scripts/check-one-game-progression.mjs
+      - name: Existing G01 full read-only consumer quote audit
+        run: node qa/g01-consumer-audit.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dacky-functional-consumer-audit-${{ github.sha }}
+          path: DackyMobile/qa/g01-evidence/item-consumer-audit.json
+          if-no-files-found: error

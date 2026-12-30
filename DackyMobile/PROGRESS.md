@@ -287,3 +287,6 @@ R2 gameplay e2d878a62344e3f1c446d8bdedcb4578c2cd66aa inherits R1. 15 named merit
 
 ### 2026-12-30 — Recruitment R2 scoped LOCK
 CI52733147249 success, native 07.02–07.03 receipt PASS; inherit four engine/G03 PASS and five native checks from CI52732388212. Exact product e2d878a, acceptance 372af368afd810f5a53f348ffa12b6b4a37f85ab, artifact18232074183 HTML SHA256 5f8052ec7c65bd81c66924fd9096ae71acaba1b6fc491cc1930255fefbaa2347; evidence18232708062. 53 source-supported summons, 6080/6503 HOLD. All 15 merit goals source-audited; natural balance remains HOLD, especially level101 low-utility quartet. No new product delta, no repeated QA, no main merge. See docs/HERO_LEGENDARY_RECRUITMENT_R2_20261230.md.
+
+### 2026-12-30 — Total functional closure audit
+Inherit 129/138 formal rows, R2 exact LOCK and artifact18232074183. Recovered earned day127 checkpoint CI51772538166: hero107, clinic1, 571 recovered, 1090 reserve, 108 tech levels, c4q6 mountain floor3 sole required gate. Correct existing runner canonical dependency parsing and supportObjective priority only, no simulation or production changes. Reuse existing G01 read-only quote audit on exact current product, pending CI. No new Harness, no main merge. See docs/TOTAL_FUNCTIONAL_CLOSURE_20261230.md.
