@@ -17,10 +17,10 @@ export function stageMarchReturn(s,q,battle,loot,now){
   if(!Number.isFinite(n)||n<0||(s.resources[key]||0)+1e-7<n)throw Error('RETURN_CARGO_MISMATCH');
   if(n){cargo[key]=n;s.resources[key]-=n;}
  }
- const duration=Math.max(1000,q.finishAt-q.startAt);
+ const duration=Math.max(1000,q.outboundDuration??(q.finishAt-q.startAt));
  const squads=(battle.sides?.[0]?.squads||[]).map(x=>({id:x.id,instanceId:x.instanceId,squadId:x.squadId,stacks:(x.stacks||[]).map(t=>({id:t.id,count:t.count}))}));
  s.queues.march={...q,phase:'RETURNING',combatMode:'auto',arrivedAt:null,battleCommands:[],startAt:now,finishAt:now+duration,returnPayload:{remaining,wounded,cargo,squads}};
- delete s.queues.march.battleInput;
+ delete s.queues.march.battleInput;delete s.queues.march.autoBattle;delete s.queues.march.outboundDuration;
  const report=s.reports?.find(x=>x.combatBattleId===q.battleId);
  if(report){report.returnAt=now+duration;report.returnStatus='RETURNING';if(entries(cargo).length)report.lootDelivery='IN_TRANSIT';}
 }

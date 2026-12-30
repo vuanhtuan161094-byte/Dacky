@@ -63,7 +63,7 @@ jobs:
       - name: Verify exact checkout Harness without network or game rebuild
         run: sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" node .agents/harness/selftest.mjs
   chromium:
-    if: ${{ (github.event_name != 'push' || !contains(github.event.head_commit.message, '[harness-only]')) && !((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[max-endgame]')) && !contains(github.event.head_commit.message, '[release-candidate-pack]') && !contains(github.event.head_commit.message, '[concept-competition]') }}
+    if: ${{ (github.event_name != 'push' || !contains(github.event.head_commit.message, '[harness-only]')) && !((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[max-endgame]')) && !contains(github.event.head_commit.message, '[release-candidate-pack]') && !contains(github.event.head_commit.message, '[concept-competition]') && !contains(github.event.head_commit.message, '[battle-flow]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -923,7 +923,7 @@ jobs:
 
   # Reuse the existing AMD-R2 browser assertions only; independent of long route.
   mountain-auto:
-    if: ${{ (((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]'))) && !contains(github.event.head_commit.message, '[intelligent-player]') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release-candidate-pack]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[concept-competition]')) }}
+    if: ${{ (((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]'))) && !contains(github.event.head_commit.message, '[intelligent-player]') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release-candidate-pack]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[concept-competition]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[battle-flow]')) }}
     permissions:
       contents: read
       actions: read
@@ -990,7 +990,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           npm run build
           test -s dist/offline.html
-          if [[ "${{ contains(github.event.head_commit.message, '[total-native-art]') }}" == true ]]; then
+          if [[ "${{ contains(github.event.head_commit.message, '[total-native-art]') || contains(github.event.head_commit.message, '[battle-flow]') }}" == true ]]; then
             python - <<'PY'
           from pathlib import Path
           p=Path("dist/offline.html")
@@ -1172,8 +1172,30 @@ jobs:
           name: dacky-offline-candidate-${{ github.sha }}
           path: DackyMobile/dist/offline.html
           if-no-files-found: error
+      - name: Existing G03 multi-army and native field battle flow
+        if: ${{ contains(github.event.head_commit.message, '[battle-flow]') }}
+        run: |
+          set -euo pipefail
+          node --check src/engine.js
+          node --check src/ui.js
+          node --check src/main.js
+          node qa/g03-multi-army.mjs
+          python -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/dacky-field-flow-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          DACKY_BATTLE_FLOW=1 python qa/g03-chromium.py
+      - name: Preserve targeted field flow evidence
+        if: ${{ always() && contains(github.event.head_commit.message, '[battle-flow]') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-field-flow-${{ github.sha }}
+          path: |
+            DackyMobile/qa/g03-evidence/field-*.png
+            DackyMobile/qa/g03-evidence/field-flow.json
+            DackyMobile/qa/g03-evidence/chromium.json
+          if-no-files-found: warn
       - name: AMD-R2 existing mountain dispatch, stop, reset and reload
-        if: ${{ !contains(github.event.head_commit.message, '[density-final]') && !contains(github.event.head_commit.message, '[combat-world-remaining]') && !contains(github.event.head_commit.message, '[release-candidate-pack]') && !contains(github.event.head_commit.message, '[concept-competition]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[density-final]') && !contains(github.event.head_commit.message, '[combat-world-remaining]') && !contains(github.event.head_commit.message, '[release-candidate-pack]') && !contains(github.event.head_commit.message, '[concept-competition]') && !contains(github.event.head_commit.message, '[battle-flow]') }}
         run: |
           python -m py_compile qa/world-command-chromium.py
           node qa/world-command-fixture.mjs

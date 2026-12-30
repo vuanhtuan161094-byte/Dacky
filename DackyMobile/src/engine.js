@@ -14,6 +14,7 @@ import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,
 import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
 import {freezeManualBattle} from './combat/manual-snapshot.js';
+import {battlePlaybackMs} from './battle-presentation.js';
 import {beginOccupation,orderOccupation,settleOccupation} from './d06-occupation.js';
 import {landReach,landReachable,namedCityCap,namedCityCount} from './d06-geography.js';
 import {registerWounds,tickTreatment,cancelTreatment,treatmentSummary,quoteTreatmentAdmission} from './d06-treatment.js';
@@ -1620,6 +1621,31 @@ function finishProductMarch(state,now,commands=null){
   return result;
 }
 
+// Dã địa auto: use the original auto combat resolver, no settlement before playback ends.
+export const FIELD_PREPARATION_MS=10000;
+const fieldAuto=(s,q)=>q.combatMode==='auto'&&((territorySite(q.nodeId,s)??WORLD_NODES.find(n=>n.id===q.nodeId))?.kind==='Dã địa');
+function autoFieldProjection(state,q){
+ const {input}=combat().marchInput(state,q);
+ return {input,battle:combat().runtime.army(input)};
+}
+function startFieldPreparation(state,q,at){
+ q.arrivedAt=at;q.outboundDuration=Math.max(1000,q.finishAt-q.startAt);
+ g03Freeze(state,q,combat().marchInput);
+ const {battle}=autoFieldProjection(state,q);
+ const durations=battle.rounds.map(r=>Math.max(2000,Math.ceil(battlePlaybackMs(r.events||[]))+500));
+ if(!durations.length)throw Error('FIELD_AUTO_NO_ROUNDS');
+ q.autoBattle={round:0,durations,roundStartedAt:at};
+ q.phase='PREPARING';q.finishAt=at+FIELD_PREPARATION_MS;
+ note(state,'Đội quân đã đến dã địa · chuẩn bị giao chiến 10 giây.');
+}
+function advanceFieldBattle(state,q,at){
+ const flow=q.autoBattle;
+ if(!flow||!Array.isArray(flow.durations)||!flow.durations.length||!Number.isInteger(flow.round)||flow.round<0||flow.round>flow.durations.length)throw Error('INVALID_FIELD_AUTO_FLOW');
+ if(flow.round<flow.durations.length){
+  flow.round++;flow.roundStartedAt=at;q.phase='FIGHTING';q.finishAt=at+flow.durations[flow.round-1];return;
+ }
+ Object.assign(state,finishProductMarch(state,at).state);
+}
 function stepManualBattle(state, now, command=null, automatic=false) {
   const q=state.queues?.march;
   if(!q||q.combatMode!=='manual'||!q.combatV13)throw new Error('Không có trận thủ công đang chờ mệnh lệnh.');
@@ -1638,7 +1664,12 @@ function stepManualBattle(state, now, command=null, automatic=false) {
 // command prefix creates no settlement, receipt, casualties, or rewards.
 export function inspectManualBattle(state) {
   const q=state.queues?.march;
-  if(!q||q.combatMode!=='manual'||!q.combatV13||!q.arrivedAt)return null;
+  if(!q||!q.combatV13||!q.arrivedAt)return null;
+  if(q.combatMode==='auto'&&['PREPARING','FIGHTING'].includes(q.phase)){
+    const {input,battle}=autoFieldProjection(state,q),count=q.autoBattle.round;
+    return {round:count,maxRounds:q.autoBattle.durations.length,finished:false,commands:[],result:count?{rounds:battle.rounds.slice(0,count)}:null,initialSides:input.sides};
+  }
+  if(q.combatMode!=='manual'||q.phase)return null;
   const input=combat().marchInput(state,q).input,session=combat().runtime.session(input);
   for(const command of q.battleCommands??[])session.step(command);
   return {...session.snapshot(),initialSides:input.sides};
@@ -1657,6 +1688,7 @@ function completeQueue(state, key, now, extraConstructionId=null) {
     return;
   }
   if(key==='march'&&q.combatV13===true){
+    if(q.phase==='PREPARING'||q.phase==='FIGHTING'){advanceFieldBattle(state,q,now);return;}
     if(q.phase==='MOVING')delete q.phase;
     if(g02Empty(state,q.nodeId)&&!q.battleInput&&q.territoryOrder!=='raid'){
       const duration=Math.max(1000,q.finishAt-q.startAt),site=territorySite(q.nodeId,state);
@@ -1671,6 +1703,7 @@ function completeQueue(state, key, now, extraConstructionId=null) {
       else if(!q.battleInput)freezeManualBattle(state,q,combat().marchInput);
       return;
     }
+    if(fieldAuto(state,q)){startFieldPreparation(state,q,now);return;}
     // Resolve from pending queue; only replace state on successful atomic settlement.
     if(!q.battleInput)g03Freeze(state,q,combat().marchInput);
     const result=finishProductMarch(state,now);
@@ -2177,7 +2210,7 @@ function advanceG03(s,now){
   if(g03CancelStaleOccupation(s,q,at,p03ReturnLeg))continue;
   if(g03OriginLost(s,q,at,p03ReturnLeg)){g03View(s);continue;}
   const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId)))){q.phase='STRANDED';continue;}
-  if(q.phase==='MOVING'&&g03TargetChanged(s,q)){g03Recall(s,q,at,null,p03ReturnLeg);continue;}
+  if(['MOVING','PREPARING'].includes(q.phase)&&g03TargetChanged(s,q)){g03Recall(s,q,at,null,p03ReturnLeg);continue;}
   const before={...q},out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>completeQueue(x,'march',at));g03Finish(s,before,out,at,p03ReturnLeg);
  }
  for(const q of g03Orders(s)){g03Consume(q,now);if(!g03CancelStaleOccupation(s,q,now,p03ReturnLeg))g03OriginLost(s,q,now,p03ReturnLeg);}return g03View(s);

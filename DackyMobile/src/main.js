@@ -157,7 +157,7 @@ function playChime() {
 }
 
 function syncBattleMusic() {
-  const battle = Boolean(!document.hidden && game?.settings?.sound && game.queues?.march?.combatMode === 'manual' && game.queues?.march?.combatV13 && game.queues?.march?.arrivedAt);
+  const battle = Boolean(!document.hidden && game?.settings?.sound && awaitingBattle(game.queues?.march));
   try {
     if ((!game?.settings?.sound||document.hidden||battle)&&marchSound&&!marchSound.paused){marchSound.pause();marchSound.currentTime=0;}
     if ((!game?.settings?.sound||document.hidden)&&uiSound&&!uiSound.paused)uiSound.pause();
@@ -474,7 +474,7 @@ function restoreFocusedDraft(draft){
  function turnContext(){
   const stage=document.querySelector('.manual-battle-panel');
   const q=game?.queues?.march;
-  if(!stage||!q||!awaitingBattle(q)||uiState.battleSuppressed||document.hidden||campaignSwitching||document.querySelector('.replay-theater'))return null;
+  if(!stage||!q||q.combatMode!=='manual'||!awaitingBattle(q)||uiState.battleSuppressed||document.hidden||campaignSwitching||document.querySelector('.replay-theater'))return null;
   const round=(q.battleCommands?.length??0)+1;
   if(stage.dataset.turnRound!==String(round)||stage.dataset.turnBattle!==String(q.battleId))return null;
   const canvas=stage.querySelector('.r10-battle-canvas'),field=stage.querySelector('.p5-premium-field');
@@ -1024,9 +1024,9 @@ async function tickMountainFarm(now){
 }
 async function tickFarmSchedulers(now){await tickFreeGrowth(now);await tickMountainFarm(now);}
 function launchCommand(request){return openMilitaryCommand({getState:()=>game,perform:async(action,data)=>{
- const manual=action==='march'&&data.combatMode==='squad',prior=uiState.battleSuppressed;
- if(manual)uiState.battleSuppressed=true; // Standard sortie waits for the actual arrival notice; tutorial unchanged.
- const ok=await perform(action,data);if(manual&&!ok)uiState.battleSuppressed=prior;return ok;
+ const sortie=action==='march',prior=uiState.battleSuppressed;
+ if(sortie)uiState.battleSuppressed=true; // Both modes wait for arrival; player may open the native battlefield.
+ const ok=await perform(action,data);if(sortie&&!ok)uiState.battleSuppressed=prior;return ok;
 },toast:showToast,request});}
 
 function resetPlayerSession(){gs01Clear();clearStudioAccents();resetPlayerNavigation();for(const key of Object.keys(uiState))delete uiState[key];Object.assign(uiState,freshPlayerUi());document.querySelector('[data-replay-close]')?.click();}
@@ -1061,7 +1061,7 @@ async function initialize() {
     activeView = location.hash.slice(1);
     if (!validViews.has(activeView)) activeView = 'city';
     // Restore world navigation, not automatic battle entry, for manual orders.
-    if (activeView==='world' && g03Orders(game).some(q=>q.combatMode==='manual')) uiState.battleSuppressed=true;
+    if (activeView==='world' && g03Orders(game).some(q=>awaitingBattle(q)||q.combatMode==='manual')) uiState.battleSuppressed=true;
     document.body.classList.remove('startup-mode');
     if (result.elapsedSeconds > 1) {
       dirty = true;
@@ -1824,7 +1824,7 @@ function checkpointOnExit(){
 window.addEventListener('beforeunload',checkpointOnExit);
 window.addEventListener('pagehide',checkpointOnExit);
 // G04: blueprint orders live outside s.queues, but completion must refresh and persist just like construction.
-const queueStamp=s=>JSON.stringify([s.queues,Object.values(s.d08Runtime?.heroProgressionR2?.rooms||{}).map(q=>[q.heroId,q.finishAt]),Object.values(s.d08Runtime?.convoys||{}).map(q=>[q.id,q.status,q.arriveAt,q.returnAt]),Object.values(s.d08Runtime?.landMoves||{}).map(q=>[q.id,q.status,q.finishAt]),s.cities.map(c=>[c.id,c.trainingJobs]),s.d08Runtime?.blueprintCraft?.job||null,Object.entries(s.d08Runtime?.cityBlueprintCraft||{}).filter(([,c])=>c.job).map(([id,c])=>[id,c.job]),g03Ledger(s)?.selected,g03Orders(s).map(q=>[q.armyId,q.version,q.phase,q.arrivedAt,q.occupation?.status,q.battleCommands?.length,q.returnCityId])]);
+const queueStamp=s=>JSON.stringify([s.queues,Object.values(s.d08Runtime?.heroProgressionR2?.rooms||{}).map(q=>[q.heroId,q.finishAt]),Object.values(s.d08Runtime?.convoys||{}).map(q=>[q.id,q.status,q.arriveAt,q.returnAt]),Object.values(s.d08Runtime?.landMoves||{}).map(q=>[q.id,q.status,q.finishAt]),s.cities.map(c=>[c.id,c.trainingJobs]),s.d08Runtime?.blueprintCraft?.job||null,Object.entries(s.d08Runtime?.cityBlueprintCraft||{}).filter(([,c])=>c.job).map(([id,c])=>[id,c.job]),g03Ledger(s)?.selected,g03Orders(s).map(q=>[q.armyId,q.version,q.phase,q.arrivedAt,q.occupation?.status,q.battleCommands?.length,q.autoBattle?.round,q.returnCityId])]);
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='visible'){silenceCombat();gs01Clear();checkpointOnExit();syncBattleMusic();return;}
   exitCheckpoint=null;
@@ -1862,7 +1862,7 @@ setInterval(()=>{
   if(treatmentChanged){dirty=true;if(activeView==='army')refresh=true;}
   updateClock(game,Date.now());updateOperationsBadge(game,uiState.opsOpen);refreshHeroMilitaryVital();
   const newlyReady=g03Orders(game).filter(q=>(awaitingBattle(q)||awaitingGarrison(q))&&!readyBefore.has(q.armyId));if(newlyReady.length)playChime();
-  if(newlyReady.length)showToast(newlyReady.length+' đạo quân chờ lệnh · mở Quân lệnh (F3).');
+  if(newlyReady.length)showToast(newlyReady.length+' đạo quân đã đến · mở Quân lệnh (F3) để vào trận.');
   for(const q of g03Orders(game)){
    const id=CSS.escape(q.armyId),p=marchPosition(q,now);
    const marker=document.querySelector('[data-g03-route="'+id+'"] [data-g03-marker]');
