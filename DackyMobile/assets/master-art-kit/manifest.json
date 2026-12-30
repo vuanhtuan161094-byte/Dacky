@@ -966,5 +966,38 @@
     "noGameplayChanges": true,
     "noSaveSchemaChanges": true,
     "noMainMerge": true
+  },
+  "commercialVisualPolish": {
+    "status": "native-overlay-sampled-PASS-packaged-native-HOLD",
+    "base": "a51f753cb110d4d59839325faffe014a4abd320f",
+    "nativeArtifact": 18166918786,
+    "nativeSha256": "534bc68d5b77bfcc1b0d18eacbf8ba54d73be4e980d80dfbc6bb46b277784077",
+    "preset": "tools/ui-studio/hybrid-native/presets/commercial-polish.css",
+    "presetBlob": "8e501d5723728d319301531101b66599c21c5ecd",
+    "cssSha256": "08e183bc4697b18765ae59258fb63b87e3f4f7eaa90d6d2f71b4b28fb9cc36c4",
+    "scope": "hero overview command metrics and gear workspace, scoped Jade heroes only; no city or game changes",
+    "evidence": {
+      "method": "existing Studio repacked with exact native artifact booted but nested Chromium crashed; direct Chromium exact native loaded from local file input with Studio-style isolated storage/time adapter, exact CSS overlay",
+      "fixture": "existing prepared Max Data from Studio",
+      "metricValues": [
+        "300.000",
+        "+6.233,61%",
+        "+1.442,2%"
+      ],
+      "metricFit1024": true,
+      "forgeContentWidthBefore": 322,
+      "forgeContentWidthAfter": 493,
+      "gearSlots": 9,
+      "collapsedActions": 4,
+      "narrowFit": true,
+      "setTextWrap": true,
+      "scrollToBottom1024": true,
+      "scrollToBottom1280": true,
+      "openSocketDisclosure": true,
+      "saveEqual": true,
+      "pageErrors": [],
+      "buildCount": 0,
+      "limitations": "Actual visual samples only; direct file URL prohibited by local environment, screenshot via isolated native session; no fresh package, no new forge transaction, no claim of global Beauty LOCK."
+    }
   }
 }
