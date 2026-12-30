@@ -284,3 +284,6 @@ R5: owner requires full information inspection, not overview-only. CI51884046284
 
 ### 2026-12-30 — Hero legendary recruitment R2 candidate
 R2 gameplay e2d878a62344e3f1c446d8bdedcb4578c2cd66aa inherits R1. 15 named merit routes, 53 source-supported summon candidates, two source conflicts HOLD. Scoped existing single-HTML workflow replaces the failed historical 07.02 freeze for this explicit push only; exact baseline/candidate guards, engine tests, existing HERO01 07.02, no main merge. Pending CI, not release LOCK. See docs/HERO_LEGENDARY_RECRUITMENT_R2_20261230.md.
+
+### 2026-12-30 — Recruitment R2 scoped LOCK
+CI52733147249 success, native 07.02–07.03 receipt PASS; inherit four engine/G03 PASS and five native checks from CI52732388212. Exact product e2d878a, acceptance 372af368afd810f5a53f348ffa12b6b4a37f85ab, artifact18232074183 HTML SHA256 5f8052ec7c65bd81c66924fd9096ae71acaba1b6fc491cc1930255fefbaa2347; evidence18232708062. 53 source-supported summons, 6080/6503 HOLD. All 15 merit goals source-audited; natural balance remains HOLD, especially level101 low-utility quartet. No new product delta, no repeated QA, no main merge. See docs/HERO_LEGENDARY_RECRUITMENT_R2_20261230.md.
