@@ -1,0 +1,90 @@
+{
+  "observedDate": "2026-12-30",
+  "method": "Read-only bounded sample fetch, SHA-256 calculated on decoded bytes; header inspection only; raw bytes not saved or executed",
+  "results": [
+    {
+      "repo": "chipdien/DackyClient",
+      "path": "res/lib0.fla",
+      "git_blob": "715de7e06c3516c189575ebab07472d94d6612ef",
+      "bytes": 289280,
+      "sha256": "f3adeacaba373b6af4238efba2ec143133a079b1756119b7395e5ebd8443aa88",
+      "signature": "d0cf11e0a1b11ae10000000000000000",
+      "format": "OLE compound binary"
+    },
+    {
+      "repo": "chipdien/DackyClient",
+      "path": "res/challengeMotionEffect.swf",
+      "git_blob": "1cf244dcee9f748c508afdef430cd63c20eba94a",
+      "bytes": 205806,
+      "sha256": "25a1a3af4e43980f823f9de3a6cec0287aabb757071ec8a9f5a59da93373115f",
+      "signature": "435753098abd0300789cd47c773c95ef",
+      "format": "SWF",
+      "swfVersion": 9,
+      "declaredUncompressedSize": 245130
+    },
+    {
+      "repo": "chipdien/DackyClient",
+      "path": "res/icon/city/SpecialTerra.swf",
+      "git_blob": "fb3e8832868e491b977d1a5b79605bc2fbb30c87",
+      "bytes": 19086,
+      "sha256": "9d1f30244fdaf6b331a64e0ae5c24e5b72a85d07355fc9dfea7f8a952bae2334",
+      "signature": "4357530937710000789cb47c093854ed",
+      "format": "SWF",
+      "swfVersion": 9,
+      "declaredUncompressedSize": 28983
+    },
+    {
+      "repo": "chipdien/DackyClient",
+      "path": "res/icon/battle/battle_0_icon.png",
+      "git_blob": "26479359db14ab36022152171c4f3550dec2d4a9",
+      "bytes": 69838,
+      "sha256": "efe12da181b7a099f7fe9347d217531fbe695dd9e1bdf0a50c707a6210cf6605",
+      "signature": "89504e470d0a1a0a0000000d49484452",
+      "format": "PNG",
+      "width": 413,
+      "height": 92
+    },
+    {
+      "repo": "chipdien/DackyClient",
+      "path": "res/icon/hero/1/n_hero_227.png",
+      "git_blob": "e6cb7c986011c5713dfc4c50e5a348984f1c07d0",
+      "bytes": 20679,
+      "sha256": "ec74a682bf472bef9b8881a8248cb4305dbab4c6521cbe713428f8b5901ed719",
+      "signature": "89504e470d0a1a0a0000000d49484452",
+      "format": "PNG",
+      "width": 80,
+      "height": 108
+    },
+    {
+      "repo": "chipdien/DackyClient",
+      "path": "ArmyMod.swf",
+      "git_blob": "dd389bcf48821553a905c61904d9dfee9ead33ad",
+      "bytes": 572110,
+      "sha256": "a6907d40a72da2d3199f2045249e110b9bab007a6311719eb3d238a54dc76583",
+      "signature": "4357530961280f0078daacb8755c54d1",
+      "format": "SWF",
+      "swfVersion": 9,
+      "declaredUncompressedSize": 993377
+    },
+    {
+      "repo": "chipdien/DackyVanTien",
+      "path": "Client-147/ArmyMod.swf",
+      "git_blob": "12f6c75bf7476600d1c8e973fb0d96b1b384ebf9",
+      "bytes": 572254,
+      "sha256": "87d529601b687ffeba7b89fbbab042c03e07cfa88a6294c1b89073794cbe96df",
+      "signature": "435753096c340f0078daacb8755c54d1",
+      "format": "SWF",
+      "swfVersion": 9,
+      "declaredUncompressedSize": 996460
+    },
+    {
+      "repo": "chipdien/DackyVanTien",
+      "path": "Server/MySQL_Server_5.0/data/fswd-main/armyinfo.frm",
+      "git_blob": "3769855b835526a26b5a4ccad092b771c1f07b9e",
+      "bytes": 9840,
+      "sha256": "63a43fea55656dbec83a68781a2e36799066e2d5dea9ebb8a514b4909ebebacd",
+      "signature": "fe010a0903000010010000300000e900",
+      "format": "MySQL FRM signature"
+    }
+  ]
+}
