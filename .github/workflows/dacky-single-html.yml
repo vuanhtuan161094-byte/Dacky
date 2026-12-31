@@ -157,72 +157,61 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Preserve exact production, use only existing player policy and native test
+      - name: Verify exact production and inherited native training
         run: |
-          git -C .. diff --exit-code dc691f08c90d746a60a2e05a588813f851866607 HEAD -- . ':(exclude)DackyMobile/scripts/check-one-game-progression.mjs' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/PRACTICAL_CAMPAIGN_COMPLETION_20261231.md'
-          node --check scripts/check-one-game-progression.mjs
-          python -m py_compile qa/player-00-01-offline.py
+          git -C .. diff --exit-code 83ad85de674ebc3c4557742819071cbda3703601 HEAD -- . ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/MILITARY_ECONOMY_BOTTLENECK_20261231.md'
+          echo 'Inherit CI52928324303 both jobs PASS; no build, calendar run or repeated tests.'
       - uses: actions/download-artifact@v4
         with:
-          name: dacky-practical-campaign-b78db3e0c71daa321092d68d311857d670577b63
-          run-id: 52927432711
+          name: dacky-practical-campaign-2a37781f75ed252136d0470b61051375a862512e
+          run-id: 52928324303
           github-token: ${{ github.token }}
           path: DackyMobile/qa/current-earned
-      - name: Continue earned day169 with rested commanders and military upgrades
-        env:
-          DACKY_ENDGAME_ONLY: '1'
-          DACKY_PRACTICAL_CAMPAIGN: '1'
-          DACKY_ENDGAME_DAYS: '183,197'
-          DACKY_EARNED_CHECKPOINT: qa/product-completion/earned-checkpoint.json
+      - name: Read actual earned checkpoint and evaluate existing native quotes
         run: |
           mkdir -p qa/product-completion
           mapfile -t matches < <(find qa/current-earned -type f -name earned-checkpoint.json)
           test "${#matches[@]}" -eq 1
-          echo 'ba9189bc31aca56c6556621860f36ddfc9d9adbe882d8fba3a9cf835d908abb3  '"${matches[0]}" | sha256sum -c -
-          export DACKY_EARNED_RESUME="$PWD/${matches[0]}"
-          node scripts/check-one-game-progression.mjs > qa/product-completion/release-earned-route.json
-          node --input-type=module -e 'import {readFileSync} from "node:fs";const j=JSON.parse(readFileSync("qa/product-completion/release-earned-route.json","utf8")),s=j.strategies[0];if(JSON.stringify(s.history.map(x=>x.day))!=="[183,197]")throw Error("incomplete practical continuation");for(const h of s.history){const {day,chapter,maxHeroLevel,readyArmy,marchingArmy,population,populationCapacity,trained,trainedTypes,research,workshop,housing,governor,governorMode,tower,buzhou,pveWins,campaignComplete,guide,lastBattle,resources,armyRoster,mixedMarches}=h;console.log("PRACTICAL_DAY",JSON.stringify({day,chapter,maxHeroLevel,readyArmy,marchingArmy,population,populationCapacity,trained,trainedTypes,research,workshop,housing,governor,governorMode,tower,buzhou,pveWins,campaignComplete,guide,lastBattle,resources,armyRoster,mixedMarches}));}console.log("PRACTICAL_FAILURES",JSON.stringify(s.failures));'
-          sha256sum qa/product-completion/*.json
-      - name: Retain only earned checkpoint and route
-        if: always()
+          echo '05c60eed37246a29e362a86712eeb15c8f4bb960a1fc7b86ebf41dc81dcb8631  '"${matches[0]}" | sha256sum -c -
+          node --input-type=module - "${matches[0]}" <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {migrateSave,doAction,productionPerHour,capitalEconomyFlow,quoteCityLabor,quoteBuilding,constructionSupport,constructionQueueCapacity,allConstructionQueues,storageCapacity,quoteTrainingOrder,trainingSites,trainingQueue,quoteResearch,quoteGovernorImpact,heroCombatDetails,quoteGearEnhancement,quoteGearStar,quoteArtifactPurchase,earnedItemQuotes,quoteHeroCultivation,civicActionQuote,quoteDispatchTroops,unlockedChapter,newPlayerGuide} from './src/engine.js';
+          import {cityPopulationGrowthPerHour,capitalPopulationCapacity} from './src/d05-runtime.js';
+          import {deploymentCapacity} from './src/hero-rules-d01.js';
+          import {leadership,allocateCommandSquads} from './src/source-v4.js';
+          import {heroCultivating} from './src/hero-progression-r2.js';
+          import {g03Busy,g03Station} from './src/g03-ledger.js';
+          import {HEROES,TROOPS,ITEMS,BUILDINGS} from './src/catalog.js';
+          import {PVE_TROOPS,getPveEncounter,pveLock} from './src/pve-campaign.js';
+          import {counterPair} from './src/combat/tactics-v6.js';
+          const cp=JSON.parse(readFileSync(process.argv[2],'utf8')),s=migrateSave(cp.state,cp.now),before=JSON.stringify(s);assert.equal(cp.day,197);assert.equal(s.version,4);assert.equal(s.lastTickAt,cp.now);
+          const shortfall=cost=>Object.fromEntries(Object.entries(cost||{}).filter(([k,n])=>s.resources[k]<n).map(([k,n])=>[k,Math.ceil(n-s.resources[k])]));
+          const buildings=['government','housing','foundry','workshop','citadel','clinic','manor','hostel','barracks','training','granary','storehouse'].map(id=>{const q=quoteBuilding(s,id);return {id,name:BUILDINGS.find(b=>b.id===id)?.name,current:s.levels[id],next:q.level,locked:q.locked,unmet:q.unmetRequirements,cost:q.cost,seconds:q.seconds,shortfall:shortfall(q.cost),support:constructionSupport(s,q)};});
+          const flow=capitalEconomyFlow(s),labor=quoteCityLabor(s,'capital'),growth=cityPopulationGrowthPerHour(s),capacity=capitalPopulationCapacity(s);
+          const economy={population:s.population,capacity,growthPerHour:growth,staticDailyGrowth:growth*24,civic:civicActionQuote(s,'settlePopulation',cp.now),labor:{available:labor.available,demand:labor.demand,rows:labor.rows},stock:s.resources,storage:Object.fromEntries(Object.keys(s.resources).map(k=>[k,storageCapacity(s,k)])),gross:flow.gross,recurring:flow.recurring,net:flow.net,governor:quoteGovernorImpact(s,'capital','hero-01','industry').before,queues:allConstructionQueues(s).length,queueCap:constructionQueueCapacity(s,cp.now)};
+          const troopRows=TROOPS.filter(t=>['1000','1001','1002','1003','1010','1011','1012','1013'].includes(String(t.mobileSourceId))).map(t=>{const sites=trainingSites(s).map(b=>{const q=quoteTrainingOrder(s,t.id,1,b.id);return {id:b.id,level:b.level,busy:!!trainingQueue(s,b.id),locked:q.locked,ready:q.ready,max:q.maxCount,reason:q.reason,cost:q.cost,populationCost:q.populationCost,durationMs:q.durationMs};});return {id:t.id,source:t.mobileSourceId,name:t.name,reserve:s.army[t.id]||0,sites};});
+          const heroes=s.heroes.map(h=>{const d=heroCombatDetails(h,s),c=d.commander;return {id:h.id,name:HEROES.find(x=>x.id===h.id)?.name,level:h.level,assigned:h.assigned,governor:Object.values(s.d08Runtime.governors||{}).includes(h.id),cultivating:!!heroCultivating(s,h.id),busy:!!g03Busy(s,h.id),station:g03Station(s,h.id),H:leadership(h,HEROES,s,d.stats).value,mana:c.mana,maxMana:c.maxMana,hp:c.vitality,maxHp:c.maxVitality,commandAttack:c.commandAttack,commandDefense:c.commandDefense,artifacts:c.equippedArtifactIds,equipment:Object.entries(h.equipment||{}).filter(([,id])=>id).map(([slot,id])=>{const item=ITEMS.find(i=>i.id===id);return {slot,id,name:item?.name,source:item?.mobileSourceId,rank:h.gearEnhancements?.[id]?.rank||0,enhance:slot.startsWith('artifact')?null:quoteGearEnhancement(s,h.id,id),star:quoteGearStar(s,h.id,id)};})};});
+          const offers=earnedItemQuotes(s,cp.now),available=offers.filter(q=>q.available),gear=available.filter(q=>q.rare||q.item?.type!=='vật phẩm'),restore=available.filter(q=>q.item?.useEffect?.kind==='heroRestore'||q.row?.consumer==='activity.recovery');
+          const options={vouchers:s.gameplay.questVouchers,xu:s.d08Runtime.xu,availableOffers:available.length,gear:gear.map(q=>({name:q.item?.name,id:q.row?.id,target:q.rare?.target?.name,cost:q.row?.offer?.vouchers})).slice(0,30),restore:restore.map(q=>({name:q.item?.name,id:q.row?.id,cost:q.row?.offer?.vouchers})),artifactOffers:ITEMS.filter(i=>i.type==='pháp bảo'&&quoteArtifactPurchase(s,i.id)?.available).length};
+          const node=getPveEncounter('elfland:116:3'),r=s.reports.find(r=>r.targetNodeId===node.id&&!r.victory);assert.ok(r);const initial=r.rounds[0].initialSides,ev=r.events||[];
+          const battle={target:r.target,gate:pveLock(s,node,unlockedChapter(s)),sent:r.troopsSent,dead:r.dead,wounded:r.wounded,enemyCasualties:r.enemyCasualties,rounds:r.rounds.length,initial:initial.map(x=>x.squads.map(g=>({id:g.instanceId,level:g.level,troops:g.troops,mana:g.mana,maxMana:g.maxMana,hp:g.vitality,maxHp:g.maxVitality,artifacts:g.equippedArtifactIds,stacks:g.stacks}))),enemyFirst:ev.filter(e=>e.type==='initiative'&&e.side===1).length,casts:ev.filter(e=>e.type==='artifactCast').map(e=>({round:e.round,id:e.artifactId,side:e.side,mp:e.manaCost,hero:e.sideSquadId})),remainingEnemy:r.rounds.at(-1).sides[1].totalTroops,enemyTroops:[...new Set(node.enemy.formation.map(g=>g.unitId))].map(id=>PVE_TROOPS.find(t=>t.id===id)),counterCoverage:r.rounds[0].tactical.map(x=>x.sourceCoverage)};
+          const candidates=heroes.filter(h=>!h.governor&&!h.cultivating&&!h.busy&&h.station==='capital'&&h.hp>=h.maxHp*.9&&h.mana>=h.maxMana*.9).sort((a,b)=>b.level-a.level).slice(0,deploymentCapacity(s));
+          const roster=Object.fromEntries(Object.entries(s.army).filter(([,n])=>n>0)),caps=candidates.map(h=>h.H);
+          let allocation=null,allocationError=null;try{allocation=allocateCommandSquads(roster,caps,TROOPS,candidates.map(()=>50));}catch(e){allocationError=e.message;}
+          const formation={slots:deploymentCapacity(s),candidates:candidates.map(h=>h.id),caps,allocation,allocationError,perUnitCaps:Object.fromEntries(Object.keys(roster).map(id=>[id,quoteDispatchTroops(s,'capital',candidates.map(h=>h.id),id)]))};
+          // A disposable branch from the exact checkpoint: two paid concurrent construction orders, no calendar advance and no save export.
+          let branch=s;const payments=[];
+          for(const id of ['government','foundry']){const q=quoteBuilding(branch,id);assert.ok(!q.locked,id+' dependency unexpectedly locked');const old=branch.resources;branch=doAction(branch,{type:'upgrade',buildingId:id},cp.now);const job=allConstructionQueues(branch).find(x=>x.queue.buildingId===id)?.queue;assert.ok(job);for(const [k,n] of Object.entries(q.cost))assert.ok(Math.abs(branch.resources[k]-(old[k]-n))<.001,id+' '+k);payments.push({id,level:job.level,cost:q.cost,finishAt:job.finishAt});}
+          assert.equal(allConstructionQueues(branch).length,3);assert.equal(JSON.stringify(s),before,'canonical checkpoint mutated');
+          const research=['tech-09','tech-10','tech-11','tech-12','tech-13','tech-16','tech-19'].map(id=>{const q=quoteResearch(s,id);return {id,level:s.technologies[id],unmet:q.unmetRequirements,cost:q.cost,shortfall:shortfall(q.cost),ready:q.requirementSatisfied&&!q.maxed};});
+          const result={day:cp.day,chapter:unlockedChapter(s),economy,buildings,troopRows,heroes,options,battle,formation,research,payments,checkpointUnchanged:true};
+          writeFileSync('qa/product-completion/military-economy-bottleneck.json',JSON.stringify(result,null,2));
+          console.log('BOTTLENECK_ECONOMY',JSON.stringify(economy));console.log('BOTTLENECK_BUILDINGS',JSON.stringify(buildings));console.log('BOTTLENECK_TROOPS',JSON.stringify(troopRows.map(t=>({...t,sites:t.sites.filter(x=>x.id==='primary'||x.ready).slice(0,2)}))));console.log('BOTTLENECK_HEROES',JSON.stringify(heroes.map(h=>({...h,equipment:h.equipment.map(x=>({slot:x.slot,name:x.name,source:x.source,rank:x.rank,enhance:x.enhance?.reason,star:x.star?.reason}))}))));console.log('BOTTLENECK_OPTIONS',JSON.stringify(options));console.log('BOTTLENECK_FORMATION',JSON.stringify(formation));console.log('BOTTLENECK_RESEARCH',JSON.stringify(research));console.log('BOTTLENECK_PAID',JSON.stringify(payments));console.log('BOTTLENECK_BATTLE',JSON.stringify(battle));
+          JS
+      - name: Retain audit receipt only
         uses: actions/upload-artifact@v4
         with:
-          name: dacky-practical-campaign-${{ github.sha }}
-          path: |
-            DackyMobile/qa/product-completion/release-earned-route.json
-            DackyMobile/qa/product-completion/earned-checkpoint.json
-          if-no-files-found: warn
-  rare-training-ui:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[functional-audit]')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    defaults:
-      run:
-        working-directory: DackyMobile
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Build private test candidate
-        run: |
-          python -m pip install Pillow playwright fonttools
-          npm ci
-          npm run build
-          (cd dist && sha256sum offline.html > offline.sha256)
-      - name: Existing offline Chromium rare training scope
-        run: |
-          mkdir -p qa/player-00-01-evidence
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=rare-training-native "$(command -v python)" qa/player-00-01-offline.py
-      - name: Upload rare training receipt only
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dacky-rare-training-evidence-${{ github.sha }}
-          path: |
-            DackyMobile/qa/player-00-01-evidence/00.01-receipt.json
-            DackyMobile/qa/player-00-01-evidence/rare-training-controls.png
-          if-no-files-found: warn
+          name: dacky-military-economy-audit-${{ github.sha }}
+          path: DackyMobile/qa/product-completion/military-economy-bottleneck.json
+          if-no-files-found: error
