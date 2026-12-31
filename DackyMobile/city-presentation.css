@@ -151,3 +151,7 @@ body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city
 body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city-palace-zone{border-color:#ad9c6560!important;border-radius:5px!important;overflow:hidden}
 body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city-palace-zone:is(:hover,:focus-visible){border-color:#e3c780!important}
 @media(max-width:850px){body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city174-dock>.city174-action-group{grid-template-columns:minmax(0,1fr) 116px!important}body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city174-dock .city174-governor .governor-quick>span>small{font-size:10px!important}}
+
+/* Locked plot parent was transparent in ART12; show its small status seal, not a new panel. */
+body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city-extra-plot[data-occupied="false"][data-unlocked="false"][data-building-state="foundation"]{opacity:.8!important}
+body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city-extra-plot[data-occupied="false"][data-unlocked="false"][data-building-state="foundation"]:is(:hover,:focus-visible,[aria-pressed="true"]){opacity:1!important}

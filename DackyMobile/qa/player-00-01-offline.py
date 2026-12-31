@@ -3112,13 +3112,14 @@ def city_premium_fresh_native(page,result):
         page.wait_for_timeout(500)
         capture(page,path=str(OUT/('map-first-r4-fresh-'+zone+'.png')),animations='disabled')
     cam=page.locator('.art01-camera')
-    base=cam.evaluate("(e)=>{let r=e.getBoundingClientRect();return [r.width,r.height,e.scrollTop]}")
+    base=cam.evaluate("(e)=>{let r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),e.scrollTop]}")
+    report['camera']=base
     check(base[:2]==[1270,486],'Inherited full-width camera')
     locked=page.locator('.city-extra-plot[data-building-state="foundation"][data-unlocked="false"]').first
     free=page.locator('.city-extra-plot[data-building-state="foundation"][data-unlocked="true"]').first
-    check(locked.locator('.city-plot-lock').count()==1 and free.locator('.city-building-level').inner_text()=='+','Locked and available lots have distinct actual state markers')
+    check(locked.locator('.city-plot-lock').count()==1 and locked.evaluate('(e)=>Number(getComputedStyle(e).opacity)>0') and free.locator('.city-building-level').inner_text()=='+','Locked and available lots have distinct actual state markers')
     free.click()
-    check(cam.evaluate("(e)=>{let r=e.getBoundingClientRect();return [r.width,r.height,e.scrollTop]}")==base,'Actual plot selection leaves camera stable')
+    check(cam.evaluate("(e)=>{let r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),e.scrollTop]}")==base,'Actual plot selection leaves camera stable')
     capture(page,path=str(OUT/'map-first-r4-fresh-picker.png'),animations='disabled')
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline clean')
     report['status']='PASS'

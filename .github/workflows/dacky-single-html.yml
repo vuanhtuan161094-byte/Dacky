@@ -192,7 +192,7 @@ jobs:
           node-version: 24
       - name: Verify city presentation ownership only
         run: |
-          git -C .. diff --exit-code b4c557bfb6996383b3092a7400590f05bd3b7642 HEAD -- . ':(exclude)DackyMobile/docs/CITY_PREMIUM_ART_R4.md' ':(exclude)DackyMobile/docs/CITY_IMMERSIVE_R3.md' ':(exclude)DackyMobile/docs/CITY_COMMERCIAL_ART_DIRECTION_R2.md' ':(exclude)DackyMobile/src/city-components.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/native-ui.css' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/index.html' ':(exclude)DackyMobile/scripts/build.mjs' ':(exclude)DackyMobile/sw.js' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/city-presentation.css' ':(exclude)DackyMobile/docs/PRESENTATION_ARCHITECTURE_RESET_R1.md'
+          git -C .. diff --exit-code ebde4edb8e8bb0139915db12b81573a5dc086004 HEAD -- . ':(exclude)DackyMobile/docs/CITY_PREMIUM_ART_R4.md' ':(exclude)DackyMobile/docs/CITY_IMMERSIVE_R3.md' ':(exclude)DackyMobile/docs/CITY_COMMERCIAL_ART_DIRECTION_R2.md' ':(exclude)DackyMobile/src/city-components.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/native-ui.css' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/index.html' ':(exclude)DackyMobile/scripts/build.mjs' ':(exclude)DackyMobile/sw.js' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/city-presentation.css' ':(exclude)DackyMobile/docs/PRESENTATION_ARCHITECTURE_RESET_R1.md'
           node --check src/main.js
           node --check src/ui.js
           node --check scripts/build.mjs
