@@ -101,8 +101,8 @@ jobs:
           node-version: 24
       - name: Preserve R4.2 city and all unrelated production data
         run: |
-          git -C .. diff --exit-code 442f384fd2f7c26a7e4aa9734aec2ce1e8afc3d6 HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude)DackyMobile/docs/TOTAL_FORGE_FUNCTIONAL_20261231.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
-          for f in src/catalog.js src/gameplay-p15.js src/engine.js src/ui.js src/main.js; do node --check "$f"; done
+          git -C .. diff --exit-code fe0999600686367da0089c309a2609a4680567e8 HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/src/combat/army-battle.js' ':(exclude)DackyMobile/src/combat/product-v13.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude)DackyMobile/tests/artifact-absorb-r8.test.js' ':(exclude)DackyMobile/docs/ARTIFACT_TOTAL_FUNCTIONAL_20261231.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
+          for f in src/catalog.js src/gameplay-p15.js src/engine.js src/ui.js src/main.js src/combat/army-battle.js src/combat/product-v13.js; do node --check "$f"; done
       - uses: actions/download-artifact@v4
         with:
           name: dacky-practical-building-2fec84b3046814d259d4837487095aa5512d6d5a
@@ -120,5 +120,5 @@ jobs:
           assert len(r['practicalLayout']['checks'])==5 and r['practicalLayout']['status']=='PASS'
           print('LOCK scoped R4.2 inherited.')
           PY
-      - name: D04 exact identity census and new eligibility regression only
-        run: node --test --test-name-pattern="forge closure" tests/source-item-edge-families.test.js
+      - name: Artifact exact source census and new regressions only
+        run: node --test --test-name-pattern="artifact closure" tests/source-item-edge-families.test.js tests/artifact-absorb-r8.test.js

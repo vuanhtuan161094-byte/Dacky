@@ -314,3 +314,6 @@ Inherit CI52884086818 and HTML18295094519. Source 6115 exact 500 troops to owned
 
 ### 2026-12-31 — D04 forge closure candidate
 Inherit 442f384f CI52885570576 and city R4.2 LOCK. Verify 534/54 gear, 61 gems/17 recipes, 151 artifacts; source-gated paid forge quote parity and explicit reasons. 95604 remains HOLD, no new costs. Targeted tests only; pending receipt. See docs/TOTAL_FORGE_FUNCTIONAL_20261231.md.
+
+### 2026-12-31 — Artifact closure candidate
+Inherit fe099960 CI52887211859. Exact 151 source and 906 evolution-node census; eligibility parity and absorbed committed first-cast discount consumption on new frozen policy. Keep 95604 HOLD and all accepted designs, no repeated QA. Pending receipt.

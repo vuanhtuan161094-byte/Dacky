@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, quoteEarnedItem, storageCapacity, quoteGearStar, quoteTroopToken, quoteGearEnhancement, heroCombatDetails } from '../src/engine.js';
+import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, quoteEarnedItem, storageCapacity, quoteGearStar, quoteTroopToken, quoteGearEnhancement, heroCombatDetails, quoteArtifactEvolution, quoteArtifactPurchase } from '../src/engine.js';
 import {d04Gear,gearNeed} from '../src/d04-runtime.js';
 import {D04_GEAR,D04_GEM_RECIPES} from '../src/d04-runtime-data.js';
 import {GEM_ROWS} from '../src/combat/gem-d04-data.js';
 import {ARTIFACT_TREES} from '../src/combat/artifact-evolution-data.js';
+import {artifactEvolutionQuote,recordArtifactMastery} from '../src/combat/artifact-evolution.js';
+import {equippedCopy,syncArtifactCopies} from '../src/combat/artifact-copies.js';
+import {MOBILE_SOURCE_DATABASE} from '../src/mobile-source-catalog.js';
+import {canEquip} from '../src/combat/army-artifacts.js';
 import {mountMarchBonus} from '../src/combat/gem-d04.js';
 import {officialRank} from '../src/official-rank.js';
 import { HEROES, IMMORTAL_MOUNTAINS, ITEMS, TROOPS, WORLD_NODES } from '../src/catalog.js';
@@ -475,4 +479,36 @@ test('forge closure retained low-level gear blocks paid upgrades without loss; e
  assert.throws(()=>doAction(s,{type:'enhanceGear',heroId:id,itemId:gear.id},now),/Cần thần tiên cấp/);
  assert.throws(()=>doAction(s,{type:'starUpGear',heroId:id,itemId:gear.id},now),/Cần thần tiên cấp/);
  assert.equal(JSON.stringify(s),saved);assert.equal(s.version,4);
+});
+
+test('artifact closure actual source and progression census, acquisition dispositions',()=>{
+ const combat=createProductCombat({storageCapacity}),index=combat.runtime.index,source=MOBILE_SOURCE_DATABASE.categories['phap-bao'];
+ assert.equal(source.length,151);assert.equal(ARTIFACT_TREES.length,151);
+ const state=createNewGame('Artifact census',now),stats={mapped:0,sourceMana:0,localMana:0,marketQuotes:0,earnedQuotes:0,neither:0,nodes:0,supported:0,held:0,ops:{},blocked:[]};
+ for(const r of source){
+  const id=String(r.id),a=index.artifacts[id],item=ITEMS.find(x=>x.type==='pháp bảo'&&String(x.mobileSourceId)===id&&x.fieldProvenance?.mobileSourceId?.sourceTable==='phap-bao'),tree=ARTIFACT_TREES.find(t=>String(t.id)===id);
+  assert.ok(a&&item&&tree&&a.status==='MAPPED'&&a.name===r.name&&item.name===r.name,id);stats.mapped++;
+  assert.ok(a.ops.length>0,id);for(const op of a.ops)stats.ops[op.kind]=(stats.ops[op.kind]||0)+1;
+  const info=Object.fromEntries(r.details.find(d=>d.k==='cs').ds);
+  assert.equal(a.requiredLevel,Number(info['Cấp cần']),id);assert.equal(a.occupation,info['Nghề dùng'],id);
+  if(a.manaCost!=null){assert.equal(a.manaCost,Number(info['Pháp lực tiêu hao']),id);stats.sourceMana++;}else stats.localMana++;
+  const market=quoteArtifactPurchase(state,item.id),earned=quoteEarnedItem(state,id,now);if(market)stats.marketQuotes++;if(earned){assert.equal(earned.item.id,item.id,id);stats.earnedQuotes++;}if(!market&&!earned)stats.neither++;
+  const profile=Object.values(index.heroes).find(h=>canEquip(a,h,{level:150}).ok);assert.ok(profile,id);
+  const hero={id:profile.id,level:150,equipment:{artifact:item.id}},s={profile:{createdAt:0},lastTickAt:179*86400000,heroes:[hero],items:[],queues:{},gameplay:{questVouchers:99999},d08Runtime:{}};
+  syncArtifactCopies(s,[item]);const copy=equippedCopy(s,hero,item.id);copy.casts=180;
+  for(const b of tree.branches)for(const n of b.nodes){copy.branch=n.tier===1?null:b.key;copy.tier=n.tier-1;const q=artifactEvolutionQuote(s,hero,item,b.key,[item],index);stats.nodes++;assert.equal(q.node.tier,n.tier,id);if(q.effectSupported){stats.supported++;assert.ok(q.available,id);}else{stats.held++;stats.blocked.push(id+':'+b.key+':'+n.tier);assert.equal(q.available,false,id);}}
+ }
+ assert.equal(stats.nodes,906);assert.equal(stats.sourceMana+stats.localMana,151);assert.equal(stats.localMana,3);assert.equal(quoteEarnedItem(state,'95604',now),null);
+ console.log('ARTIFACT CENSUS '+JSON.stringify(stats));
+});
+test('artifact closure retained artifact below source level cannot pay evolution, exact copy preserved',()=>{
+ const item=sourceItem('5051');let s=createNewGame('Artifact eligibility',now);s.heroes[0].level=150;s.heroes[0].highestLevel=150;s.profile.createdAt=now-180*86400000;s.gameplay.questVouchers=1000;s.items.push(item.id);s=migrateSave(s,now);
+ const id=s.heroes[0].id;s=doAction(s,{type:'equip',heroId:id,itemId:item.id,slot:'artifact'},now);
+ let h=s.heroes[0],copy=equippedCopy(s,h,item.id);assert.ok(copy);copy.casts=30;const cid=copy.id;
+ const q=quoteArtifactEvolution(s,h,item,'insight');assert.ok(q.available,JSON.stringify(q));
+ h.level=1;s=migrateSave(s,now);h=s.heroes[0];copy=equippedCopy(s,h,item.id);assert.equal(copy.id,cid);assert.equal(copy.casts,30);
+ const blocked=quoteArtifactEvolution(s,h,item,'insight');assert.equal(blocked.available,false);assert.match(blocked.reason,/Cần thần tiên cấp 50/);
+ const old=JSON.stringify(s);assert.throws(()=>doAction(s,{type:'evolveArtifact',heroId:id,itemId:item.id,branch:'insight'},now),/Cần thần tiên cấp 50/);assert.equal(JSON.stringify(s),old);
+ h.level=50;s=migrateSave(s,now);h=s.heroes[0];const available=quoteArtifactEvolution(s,h,item,'insight');assert.ok(available.available,JSON.stringify(available));const vouchers=s.gameplay.questVouchers;
+ s=doAction(s,{type:'evolveArtifact',heroId:id,itemId:item.id,branch:'insight'},now);assert.equal(s.gameplay.questVouchers,vouchers-available.node.voucherCost);assert.equal(equippedCopy(s,s.heroes[0],item.id).tier,1);assert.equal(equippedCopy(s,s.heroes[0],item.id).id,cid);
 });

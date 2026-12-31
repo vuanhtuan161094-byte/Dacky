@@ -224,6 +224,10 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
      if(paid.events.some(e=>e.type==='artifactCast'&&e.side===i)){
       for(const ev of paid.events)roundEvents.push({...ev,castSlot:slot,artifactCopyId:army[i].artifactCopyIds?.[String(id)]??null});
       log('artifactCanceled',i,{artifactId:id,castSlot:slot,by:'8909'});
+      // A committed cast paid MP even when its effect was absorbed. The existing
+      // first-cast discount is consumed; mastery and successful effects are not.
+      // Old frozen inputs lack the marker and retain their original replay.
+      if(cfg.artifactPaidFirstCastV1===true)castMasteryUsed.add(key);
       const own=castInputs[j],enemy=castInputs[i],requested=evolved.ops.filter(o=>o.kind==='troopRecover'&&o.side==='own').reduce((n,o)=>n+Math.floor(enemy.initialTroops*o.ratio),0),recovery=Math.min(requested,enemy.initialTroops-enemy.troops,own.initialTroops-own.troops);
       if(recovery>0){paid.sides[j].troops+=recovery;log('absorbedRecovery',j,{amount:recovery,artifactId:'8909'});}
       flags.artifactAbsorb=false;mergeCast(paid);return false;

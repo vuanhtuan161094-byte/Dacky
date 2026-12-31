@@ -12,3 +12,12 @@ test('8909 absorbs first committed artifact only, second distinct cast remains l
  assert.ok(r.events.some(e=>e.type==='modifier'&&e.artifactId==='y'));
  assert.equal(r.sides[1].mana,80);
 });
+
+test('artifact closure absorbed paid first cast consumes discount only in new frozen policy',()=>{
+ const make=()=>{const a=side('a',['8909'],{artifactId:'8909',artifactId2:null}),b=side('b',['x'],{artifactId:'x',artifactId2:null});a.roundCommands[2]={artifactId:null,artifactId2:null};b.roundCommands[2]={artifactId:'x',artifactId2:null};b.artifactEvolution={x:{kind:'first_cast_mana_discount',localMana:7}};return [a,b];};
+ const run=flag=>resolveArmyBattle({index,troops,sides:make(),policy:{nativeHp:true,maxRounds:2,artifactCastsPerRound:2,...(flag?{artifactPaidFirstCastV1:true}:{})}});
+ const old=run(false),next=run(true);
+ const paid=r=>r.events.filter(e=>e.type==='artifactCast'&&e.side===1&&e.artifactId==='x').map(e=>e.manaCost);
+ assert.deepEqual(paid(old),[7,7]);assert.deepEqual(paid(next),[7,10]);assert.equal(next.events.filter(e=>e.type==='artifactCanceled'&&e.artifactId==='x').length,1);
+ assert.equal(next.events.filter(e=>e.type==='modifier'&&e.artifactId==='x').length,1);assert.equal(next.sides[1].mana,83);
+});

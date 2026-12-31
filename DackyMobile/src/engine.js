@@ -49,6 +49,7 @@ import { BUILDINGS, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUN
 
 import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot,equipmentSets,mountEligibilityReason } from './gameplay-p15.js';
 import {artifactEvolutionQuote,buyArtifactEvolution,normalizeArtifactProgress} from './combat/artifact-evolution.js';
+import {canEquip as canEquipArtifact} from './combat/army-artifacts.js';
 import {equipArtifactCopy,unequipArtifactCopy,sellArtifactCopy} from './combat/artifact-copies.js';
 import {specialtyMultiplier} from './combat/specialty-d02.js';
 import { createProductCombat } from './combat/product-v13.js';
@@ -830,7 +831,12 @@ function settleHeroSummon(s,item,now){
  s.items.splice(s.items.indexOf(item.id),1);rec.count=Math.max(0,Math.floor(Number(rec.count)||0))+1;delete rec.pending;
  note(s,q.hero.name+(h?' · nhận 10 mảnh':' · đã gia nhập qua Thần lệnh'));
 }
-export function quoteArtifactEvolution(state,hero,item,branch){return artifactEvolutionQuote(state,hero,item,branch,ITEMS,combat().runtime.index);}
+export function quoteArtifactEvolution(state,hero,item,branch){
+ const index=combat().runtime.index,q=artifactEvolutionQuote(state,hero,item,branch,ITEMS,index);
+ const definition=HEROES.find(h=>h.id===hero?.id),profile=index.heroes[String(definition?.mobileSourceId)],artifact=index.artifacts[String(item?.mobileSourceId)],eligible=canEquipArtifact(artifact,profile,{level:hero?.level});
+ const reason=!hero||!item?'Chưa chọn pháp bảo':heroRecruitBlock(state,hero.id)||(!eligible.ok?(eligible.reason==='LEVEL'?'Cần thần tiên cấp '+artifact.requiredLevel:eligible.reason==='OCCUPATION'?'Cần nghề '+artifact.occupation:'Chưa xác minh điều kiện trang bị'):d08Item(item.mobileSourceId)?.hold?'Pháp bảo đang bảo lưu':'');
+ return {...q,available:q.available&&!reason,reason};
+}
 export function heroPotentialRevision(hero,state){const {stats,commander}=heroCombatDetails(hero,state);return JSON.stringify([hero.id,hero.level,hero.highestLevel,hero.potential,hero.v2AllocationLedger,hero.equipment,hero.rootBonus,hero.sourceRootBonus,hero.mobileRootBonuses,hero.talentRank,stats,commander.vitality,commander.mana,leadership(hero,HEROES,state,stats).value]);}
 export function quotePotentialDraft(state,heroId,draft){const h=state.heroes.find(x=>x.id===heroId);if(!heroV2Active(h)||g03Busy(state,h.id)||heroCultivating(state,h.id))throw Error('Thần tiên đang bận hoặc chưa kích hoạt V2');const snapshot=hero=>{const {stats,commander}=heroCombatDetails(hero,state);return {...stats,leadership:leadership(hero,HEROES,state,stats).value,commandAttack:commander.commandAttack,commandDefense:commander.commandDefense,currentHP:commander.vitality,currentMP:commander.mana};};const revision=heroPotentialRevision(h,state),before=snapshot(h),trial=structuredClone(h);commitPotentialV2(trial,draft);v2ResourceDeficit(trial,before,combat().heroStats(trial,state));return {revision,before,after:snapshot(trial),remaining:potentialAvailable(trial)};}
 function applyHeroEvolutionV2(h,kind,q){
@@ -2681,7 +2687,7 @@ function doActionCore(state, action, now, prepared=false) {
       note(s, `${def.name} đã nhận lời tương trợ.`);
       break;
     }
-    case 'evolveArtifact': {const h=s.heroes.find(x=>x.id===action.heroId),item=ITEMS.find(x=>x.id===action.itemId);const q=buyArtifactEvolution(s,h,item,action.branch,ITEMS,combat().runtime.index);note(s,item.name+' · '+q.name+' bậc '+q.node.tier);break;}
+    case 'evolveArtifact': {const h=s.heroes.find(x=>x.id===action.heroId),item=ITEMS.find(x=>x.id===action.itemId);const preview=quoteArtifactEvolution(s,h,item,action.branch);if(!preview.available)throw Error(preview.reason||'Pháp bảo chưa đủ điều kiện tiến hóa');const q=buyArtifactEvolution(s,h,item,action.branch,ITEMS,combat().runtime.index);note(s,item.name+' · '+q.name+' bậc '+q.node.tier);break;}
     case 'equip': {
       if(s.queues.march?.combatV13)throw new Error('Không đổi trang bị khi đang hành quân.');
       const hero = s.heroes.find(h => h.id === action.heroId);
