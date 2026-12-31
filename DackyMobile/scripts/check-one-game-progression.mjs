@@ -17,7 +17,7 @@ import {LEGACY_ELFLAND_LOCATIONS} from '../src/legacy-elfland-catalog.js';
 import {worldOffer} from '../src/simulated-world.js';
 import {capitalPopulationCapacity} from '../src/d05-runtime.js';
 import {ARTIFACT_SLOTS,leadership,allocateCommandSquads} from '../src/source-v4.js';
-import {quoteTrainingOrder,quoteGovernorAppointment,quoteGovernorImpact,heroCombatDetails,civicActionQuote} from '../src/engine.js';
+import {quoteTrainingOrder,quoteGovernorAppointment,quoteGovernorImpact,heroCombatDetails,civicActionQuote,constructionQueueCapacity} from '../src/engine.js';
 import {governanceQuote,governorProfile} from '../src/d05-governance.js';
 import {d08Item} from '../src/d08-content-runtime.js';
 import {quoteTreatmentAdmission} from '../src/d06-treatment.js';
@@ -110,6 +110,8 @@ function run(policy){
  const idle=h=>!!h&&!g03Busy(state,h.id)&&!heroCultivating(state,h.id)&&g03Station(state,h.id)==='capital'&&!Object.values(state.d08Runtime?.governors||{}).includes(h.id);
  const ready=h=>idle(h)&&h.combatVitality!==0;
  const sortedHeroes=()=>state.heroes.slice().sort((a,b)=>b.level-a.level||a.id.localeCompare(b.id));
+ // Keep the intended battle party available; existing cultivation is never cancelled or credited by this policy.
+ const practicalCombatReserve=()=>new Set(sortedHeroes().filter(h=>g03Station(state,h.id)==='capital'&&!Object.values(state.d08Runtime?.governors||{}).includes(h.id)&&h.combatVitality!==0).slice(0,deploymentCapacity(state)).map(h=>h.id));
  const recruitNext=()=>{
    if(state.heroes.length>=Math.min(rosterCapacity(state),policy.heroTarget)||!state.levels.altar||!state.levels.manor)return;
    const occupations=new Set(state.heroes.map(h=>HEROES.find(x=>x.id===h.id)?.mobileOccupation));
@@ -140,7 +142,9 @@ function run(policy){
  const cultivate=()=>{
    // March first when needed; the best available hero then uses real empty room
    // capacity. Rotate idle heroes without a fake level or resource grant.
+   const reserved=practical&&guideObjective()?.event==='mountainFloorWon'?practicalCombatReserve():new Set();
    for(const h of sortedHeroes().filter(idle)){
+     if(reserved.has(h.id))continue;
      if(h.level>=300||Object.values(h.sourceSquad||{}).some(n=>n>0))continue;
      const wasAssigned=h.assigned;
      if(wasAssigned&&!act('assignHero',{heroId:h.id}))continue;
@@ -210,7 +214,33 @@ function run(policy){
      if(act('useItem',{itemId:item.id,index})){used++;buffsUsed.push({day:Math.max(1,Math.floor((now-start)/86400000)),sourceId:item.mobileSourceId??item.id,key});}
    }
  };
+ // Resolve the actual quoted building prerequisite or capacity dependency before falling back to unrelated upgrades.
+ const practicalInfrastructure=()=>{
+   const queued=id=>allConstructionQueues(state).some(({queue:q})=>!q.cityId&&q.buildingId===id);
+   const highest=id=>Math.max(state.levels[id]||0,...Object.values(state.cityPlots||{}).filter(p=>p.buildingId===id).map(p=>p.level||0));
+   const tryBuild=(id,goal,seen=new Set())=>{
+     if(seen.has(id)||highest(id)>=goal||queued(id))return false;
+     seen=new Set([...seen,id]);const q=quoteBuilding(state,id);if(!q||q.maxed)return false;
+     for(const req of q.unmetRequirements||[]){
+       const dep=researchBuildingDependency(req);
+       if(dep&&highest(dep.building.id)<dep.level&&tryBuild(dep.building.id,dep.level,seen))return true;
+     }
+     if(q.locked)return false;
+     const support=constructionSupport(state,q);
+     if(support?.kind==='technology'){
+       const z=quoteResearch(state,support.id);if(!state.queues.research&&z.requirementSatisfied&&!z.maxed&&affordable(z.cost))return act('research',{techId:support.id});
+       return false;
+     }
+     if(support)return tryBuild(support.id,(state.levels[support.id]||0)+1,seen);
+     return affordable(q.cost)&&act('upgrade',{buildingId:id});
+   };
+   const goals=[['housing',12],['workshop',5],['citadel',16],['clinic',6]];
+   for(let i=0;i<constructionQueueCapacity(state,now)&&allConstructionQueues(state).filter(x=>!x.queue.cityId).length<constructionQueueCapacity(state,now);i++){
+     if(!goals.some(([id,goal])=>tryBuild(id,goal)))break;
+   }
+ };
  const startBuild=()=>{
+   if(practical&&guideObjective()?.event==='mountainFloorWon'){practicalInfrastructure();return;}
    if(allConstructionQueues(state).length)return;
    const needsClinic=!state.levels.clinic&&(guideObjective()?.event==='mountainFloorWon'||state.d08Runtime?.treatment?.dead>0);
    if(needsClinic){const q=quoteBuilding(state,'clinic');if(q&&!q.maxed&&!q.locked&&affordable(q.cost)){act('upgrade',{buildingId:'clinic'});return;}}
@@ -225,16 +255,6 @@ function run(policy){
     const needs=Object.entries(q.cost).filter(([k,n])=>(state.resources[k]||0)<n).map(([k])=>({food:'farm',timber:'grove',stone:'quarry',iron:'foundryfield',gold:'market'}[k])).filter(Boolean);
     const id=[...needs,'market'].find(id=>{const sq=quoteBuilding(state,id);return sq&&!sq.locked&&!sq.maxed&&affordable(sq.cost)&&Object.entries(sq.cost).every(([k,n])=>n<=storageCapacity(state,k));});
     if(id)act('upgrade',{buildingId:id});return;
-   }
-   if(practical&&guideObjective()?.event==='mountainFloorWon'){
-     // Strengthen the actual roster and storage rather than indefinitely repeating low-tier training.
-     for(const [id,goal] of [['citadel',12],['clinic',5],['housing',12],['workshop',5]]){
-       if((state.levels[id]||0)>=goal)continue;
-       const q=quoteBuilding(state,id),support=constructionSupport(state,q);
-       if(support?.kind==='technology'){const z=quoteResearch(state,support.id);if(!state.queues.research&&z.requirementSatisfied&&!z.maxed&&affordable(z.cost)){act('research',{techId:support.id});return;}}
-       else if(support){const z=quoteBuilding(state,support.id);if(z&&!z.locked&&!z.maxed&&affordable(z.cost)){act('upgrade',{buildingId:support.id});return;}}
-       if(q&&!q.locked&&!q.maxed&&affordable(q.cost)){act('upgrade',{buildingId:id});return;}
-     }
    }
    const order=practical?[...buildingOrder().slice(0,3),...endgameEconomyNeeds(),...buildingOrder()]:[...endgameEconomyNeeds(),...buildingOrder()];
    const id=order.filter((x,i,a)=>a.indexOf(x)===i).find(id=>{const q=quoteBuilding(state,id);return !q.maxed&&!q.locked&&q.requirementStatus!=='LOCKED'&&affordable(q.cost);});
@@ -259,8 +279,7 @@ function run(policy){
  };
  const startResearch=()=>{
    if(state.queues.research)return;
-   if(practical&&guideObjective()?.kind!=='technology'&&armyCount(state)<6000)return;
-   const ids=techOrder.filter((x,i,a)=>a.indexOf(x)===i);
+   const ids=(practical&&guideObjective()?.event==='mountainFloorWon'?['tech-16','tech-19',...techOrder]:techOrder).filter((x,i,a)=>a.indexOf(x)===i);
    const id=ids.find(id=>{const q=quoteResearch(state,id);return !q.maxed&&q.requirementSatisfied&&affordable(q.cost);});
    if(id)act('research',{techId:id});
  };
@@ -470,6 +489,13 @@ function run(policy){
  const promoteOfficials=()=>{
    for(let n=0;n<19;n++){const q=officialPromotionQuote(state,ITEMS);if(!q.available||!act('officialPromote'))break;}
  };
+ if(process.env.DACKY_PRACTICAL_PLAN_ONLY==='1'){
+   if(!practical||!process.env.DACKY_EARNED_RESUME)throw Error('Requires actual earned practical checkpoint');
+   const before=state,oldJobs=allConstructionQueues(state).map(x=>x.key),reserved=[...practicalCombatReserve()];
+   startBuild();startResearch();
+   const added=allConstructionQueues(state).filter(x=>!oldJobs.includes(x.key)).map(x=>({id:x.queue.buildingId,level:x.queue.level,cost:x.queue.cost}));
+   return {strategy:policy.id,planOnly:true,day:startDay,now,clockUnchanged:state.lastTickAt===before.lastTickAt,added,paidResearch:state.queues.research||null,reserved,failures:localFailures};
+ }
  for(let day=startDay+1;day<=Math.max(...days);day++){
    // Preserve three legal eight-hour clock advances (the engine caps offline
    // production at eight hours), while making one deliberate strategy choice
