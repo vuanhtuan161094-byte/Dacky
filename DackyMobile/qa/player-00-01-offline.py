@@ -2963,12 +2963,31 @@ try:
                                 page.locator('[data-source-category]').select_option('cong-trinh')
                                 page.locator('#source-query').fill('Trại gỗ')
                                 page.locator('form[data-form="source-search"] button').click()
-                                need(page.locator('.lib22-entry h3').all_text_contents()==['Trại gỗ'],'Duplicate wood library entry')
+                                need(page.locator('.lib22-entry h3').all_text_contents().count('Trại gỗ')==1 and page.locator('.lib22-entry[data-p10-source-id="grove"]').count()==0,'Duplicate wood library entry')
                                 page.locator('#source-query').fill('Mỏ đá')
                                 page.locator('form[data-form="source-search"] button').click()
-                                need(page.locator('.lib22-entry h3').all_text_contents()==['Mỏ đá'],'Duplicate stone library entry')
+                                need(page.locator('.lib22-entry h3').all_text_contents().count('Mỏ đá')==1 and page.locator('.lib22-entry[data-p10-source-id="mine"]').count()==0,'Duplicate stone library entry')
                                 capture(page,path=str(OUT/'outer-family-library.png'),animations='disabled')
-                                creation["outerFamilyAudit"]={'status':'PASS','picker':4,'directory':4,'laborFamilies':6,'woodLibrary':1,'stoneLibrary':1}
+                                # Restore a deliberately prepared legacy save with both paid old and standard profiles.
+                                page.evaluate("""()=>{const key='dacky-mobile-save-v1',s=JSON.parse(localStorage.getItem(key));s.levels.lumber=2;s.levels.quarry=1;s.cityPrimarySites.lumber='b-lumber';s.cityPrimarySites.quarry='b-quarry';localStorage.setItem(key,JSON.stringify(s));}""")
+                                page.goto(page.url.split("#")[0]+"#city",wait_until="domcontentloaded",timeout=90000)
+                                page.locator('.city174-stage').wait_for(timeout=60000)
+                                page.locator('.art06-zone-tabs [data-zone="outer"]').click()
+                                for ids,family,label in [(['b-lumber','b-grove'],'grove','Trại gỗ'),(['b-quarry','b-mine'],'mine','Mỏ đá')]:
+                                    lots=[page.locator('.city-extra-plot[data-plot="'+id+'"]') for id in ids]
+                                    need(all(lot.get_attribute('data-type')==family and lot.locator('.city-building-info b').inner_text()==label for lot in lots),'Legacy visible type '+family)
+                                    need(lots[0].locator('img').get_attribute('src')==lots[1].locator('img').get_attribute('src'),'Legacy art split '+family)
+                                capture(page,path=str(OUT/'outer-family-legacy.png'),animations='disabled')
+                                page.locator('.city-management-drawer > summary').click()
+                                page.locator('#native-city-tab-production').click()
+                                budget=page.locator('[data-p01-budget-city="capital"]')
+                                budget.locator(':scope > summary').click()
+                                labor=budget.locator('[data-p03-labor-city="capital"]')
+                                labor.locator(':scope > summary').click()
+                                need(labor.locator('[data-p03-labor-family]').count()==6 and labor.locator('[data-p03-labor-family="grove"]').count()==1 and labor.locator('[data-p03-labor-family="mine"]').count()==1,'Legacy labor public family count')
+                                need(labor.locator('[data-p03-labor-row="lumber"]:visible,[data-p03-labor-row="quarry"]:visible').count()==0,'Legacy profiles visible outside expanded details')
+                                capture(page,path=str(OUT/'outer-family-legacy-labor.png'),animations='disabled')
+                                creation["outerFamilyAudit"]={'status':'PASS','picker':4,'directory':4,'laborFamilies':6,'woodLibrary':1,'stoneLibrary':1,'legacyMap':True,'legacyLaborFamilies':6}
                             need(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Starter outer errors')
                         if os.getenv("DACKY_PLAYER_SCOPE") == "city-resume":
                             city_and_resume(page, ctx, url, result, name)

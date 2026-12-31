@@ -29,7 +29,7 @@ assert.equal(state.tutorialStep,2);assert.equal(state.reports.length,0);
 assert.ok(['construction','training','research','march'].every(k=>state.queues[k]===null));
 const outerIds=['farm','grove','mine','foundryfield'];
 assert.deepEqual(CITY_PLOT_TYPES.outer,outerIds);assert.equal(cityPlotIds('outer').length,37);
-assert.deepEqual(PUBLIC_BUILDINGS.filter(b=>['food','timber','stone'].includes(b.effect)).map(b=>b.id).sort(),['farm','grove','mine']);
+assert.deepEqual(PUBLIC_BUILDINGS.filter(b=>CITY_PLOT_TYPES.outer.includes(b.id)).map(b=>b.id).sort(),[...outerIds].sort());assert.ok(!PUBLIC_BUILDINGS.some(b=>['lumber','quarry'].includes(b.id)));
 assert.equal(PUBLIC_BUILDINGS.filter(b=>publicBuildingSourceId(b)==='10').length,1);assert.equal(PUBLIC_BUILDINGS.filter(b=>publicBuildingSourceId(b)==='11').length,1);
 assert.ok(quoteBuilding(state,'lumber').locked&&quoteBuilding(state,'quarry').locked);
 const outer=cityPlotIds('outer').map(id=>cityPlotRecord(state,id)).filter(Boolean);
