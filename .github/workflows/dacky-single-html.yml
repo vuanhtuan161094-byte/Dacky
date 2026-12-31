@@ -98,29 +98,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Preserve exact production and inherited acceptance
+      - name: Preserve exact game code and inherited engine receipts
         run: |
-          git merge-base --is-ancestor c08654af1bcbe8be00b6245d1ce404313a627834 HEAD
-          git -C .. diff --exit-code d889435bb5ca3ca89e0702671cfe85195ef74481 HEAD -- . ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/catalog.js' ':(exclude)DackyMobile/native-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude)DackyMobile/docs/CITY_PURPOSE_FIRST_20261230.md' ':(exclude).github/workflows/dacky-single-html.yml'
-          node --check scripts/check-one-game-progression.mjs
-      - name: Only new source-item transaction regressions
+          git -C .. diff --exit-code 692dac89139a1f13bd25146fe9acf157dcf82865 HEAD -- . ':(exclude).github/workflows/dacky-single-html.yml'
+          echo 'Inherit CI52779852678 wood/housing + royal keys and CI52782815521 food pack + G01 audit PASS; no repeated engine QA.'
+      - name: Verify all building purpose labels against actual catalog
         run: |
-          node --check src/ui.js
-          node --check src/main.js
-          node --test --test-name-pattern="item practical food pack" tests/source-item-edge-families.test.js
-      - name: Existing G01 full read-only consumer quote audit
-        run: node qa/g01-consumer-audit.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dacky-functional-consumer-audit-${{ github.sha }}
-          path: DackyMobile/qa/g01-evidence/item-consumer-audit.json
-          if-no-files-found: error
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {BUILDINGS} from './src/catalog.js';
+          const src=readFileSync('src/ui.js','utf8'),body=src.match(/const P2_BUILDING_ROLES=\{([\s\S]*?)\n\};/)[1];
+          const labels=Object.fromEntries([...body.matchAll(/([a-z]+):'([^']+)'/g)].map(m=>[m[1],m[2]]));
+          const missing=BUILDINGS.filter(b=>!labels[b.id]);if(missing.length)throw Error(JSON.stringify(missing));
+          console.log('CITY PURPOSES '+JSON.stringify(BUILDINGS.map(b=>({id:b.id,name:b.name,purpose:labels[b.id]}))));
+          JS
       - name: Build exact scoped candidate
         run: |
           python -m pip install Pillow playwright fonttools
           npm ci
           npm run build
-          sha256sum dist/offline.html
+          sha256sum dist/offline.html | tee dist/offline.sha256
       - name: Existing native building runner — only new interactions
         run: |
           mkdir -p qa/player-00-01-evidence
@@ -153,3 +150,12 @@ jobs:
           name: dacky-practical-single-html-${{ github.sha }}
           path: DackyMobile/dist/offline.html
           if-no-files-found: error
+      - name: Preserve unaccepted HTML when native test fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-practical-unaccepted-${{ github.sha }}
+          path: |
+            DackyMobile/dist/offline.html
+            DackyMobile/dist/offline.sha256
+          if-no-files-found: warn
