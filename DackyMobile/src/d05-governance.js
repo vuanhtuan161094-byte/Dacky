@@ -78,7 +78,7 @@ export function governorProfile(h,mode=null){
 // GOV-D03: one selected mode per appointment. Old saves default to primary.
 // Explicit choice is legal only through the existing appointment transaction.
 export function governorModeAllowed(h,mode){return mode==null||mode===''||!!governorRosterRow(h?.id)&&Object.hasOwn(GOVERNOR_MODES,mode);}
-export function governorSelectedMode(s,cityId,h){const r=s.d08Runtime?.governorModes?.[cityId];return r?.heroId===h?.id&&governorModeAllowed(h,r.mode)?r.mode:null;}
+export function governorSelectedMode(s,cityId,h){const r=s.d08Runtime?.governorModes?.[cityId];return r&&h&&r.heroId===h.id&&governorModeAllowed(h,r.mode)?r.mode:null;}
 export function activeGovernorProfile(s,cityId){
  if((s.lastTickAt??0)<GOV_R3_EFFECTIVE_AT)return null;
  const h=activeGovernorHero(s,cityId);return governorProfile(h,governorSelectedMode(s,cityId,h));
