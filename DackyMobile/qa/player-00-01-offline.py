@@ -2866,7 +2866,7 @@ def city_management_final_native(page,result):
         report["checks"].append(label)
     at=int(datetime.now(timezone.utc).timestamp()*1000)
     fixture=json.loads(subprocess.check_output(["node","--input-type=module","-e","""import {createNewGame,migrateSave,quoteGovernorImpact} from './src/engine.js';
-const at=Number(process.argv[1]),s=createNewGame('Triều Ca nội chính',at);s.heroes[0].assigned=false;s.heroes[0].sourceSquad={};s.morale=82;s.resources.gold=500;s.resources.food=500;const v=migrateSave(s,at);console.log(JSON.stringify({save:v,quote:quoteGovernorImpact(v,'capital',v.heroes[0].id,'trade')}));""",str(at)],text=True))
+const at=Number(process.argv[1]),s=createNewGame('Triều Ca nội chính',at);s.heroes[0].assigned=false;s.heroes[0].sourceSquad={};s.morale=82;s.levels.market=1;s.resources.gold=500;s.resources.food=500;const v=migrateSave(s,at);console.log(JSON.stringify({save:v,quote:quoteGovernorImpact(v,'capital',v.heroes[0].id,'trade')}));""",str(at)],text=True))
     page.clock.set_fixed_time(datetime.fromtimestamp(at/1000,timezone.utc))
     page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",fixture["save"])
     page.reload(wait_until="domcontentloaded",timeout=90000)
