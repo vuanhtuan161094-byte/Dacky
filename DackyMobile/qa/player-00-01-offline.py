@@ -2856,6 +2856,76 @@ console.log(JSON.stringify({save:s,at:s.lastTickAt,end:s.world.territoryThreat.f
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'No offline runtime or network errors')
     report['status']='PASS'
 
+
+def city_management_final_native(page,result):
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[]}
+    result["cityManagementFinal"]=report
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    at=int(datetime.now(timezone.utc).timestamp()*1000)
+    fixture=json.loads(subprocess.check_output(["node","--input-type=module","-e","""import {createNewGame,migrateSave,quoteGovernorImpact} from './src/engine.js';
+const at=Number(process.argv[1]),s=createNewGame('Triều Ca nội chính',at);s.heroes[0].assigned=false;s.heroes[0].sourceSquad={};s.morale=82;s.resources.gold=500;s.resources.food=500;const v=migrateSave(s,at);console.log(JSON.stringify({save:v,quote:quoteGovernorImpact(v,'capital',v.heroes[0].id,'trade')}));""",str(at)],text=True))
+    page.clock.set_fixed_time(datetime.fromtimestamp(at/1000,timezone.utc))
+    page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",fixture["save"])
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    def saved():
+        return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    def open_panel():
+        card=page.locator('[data-governor-city="capital"]:visible')
+        if not card.count(): page.locator('[data-governor-quick]').click()
+        card.wait_for(state="visible",timeout=15000)
+        return card
+    card=open_panel()
+    candidate=card.locator('[data-governor-card="hero-01"]')
+    options=candidate.locator('[data-governor-mode-options]')
+    options.locator(':scope > summary').click()
+    check(options.locator('[data-governor-mode]').count()==6,'Six appointment modes visible')
+    choice=options.locator('[data-governor-mode="trade"]')
+    choice.locator(':scope > summary').click()
+    check('85%' in choice.inner_text(),'Secondary mode affinity displayed')
+    preview=choice.locator('[data-governor-metric="gold"] td').all_text_contents()
+    check(preview[-1].startswith('+'),'Actual signed trade preview')
+    capture(page,path=str(OUT/'city-management-modes.png'),animations='disabled')
+    choice.locator('[data-governor-mode-appoint="trade"]').click()
+    page.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.governorModes?.capital?.mode==='trade'",timeout=20000)
+    check(saved()['version']==4,'Selected mode persisted in Save v4')
+    card=open_panel()
+    check('Thương nghiệp' in card.locator('[data-governor-active="hero-01"]').inner_text(),'Active mode displayed correctly')
+    check(card.locator('[data-governor-mode-options="hero-01"]').count()==0,'No ungated mode switching')
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    card=open_panel()
+    check(saved()['d08Runtime']['governorModes']['capital']['mode']=='trade','Mode survives reload')
+    card.locator('[data-governor-dismiss="1"]').click()
+    page.wait_for_function("()=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.governorModes?.capital",timeout=20000)
+    card=open_panel()
+    card.locator('[data-governor-card="hero-01"] [data-governor-appoint="1"]').click()
+    page.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.governors.capital==='hero-01'",timeout=20000)
+    card=open_panel()
+    check('Công nghiệp' in card.locator('[data-governor-active="hero-01"]').inner_text(),'Default primary restored by lawful reappointment')
+    check(page.locator('[data-civic-action="sacrifice"]').is_disabled() and page.locator('[data-civic-action="disciplineLabor"]').is_disabled(),'Unproven civic actions remain disabled')
+    old=saved()
+    page.locator('[data-civic-action="bless"]').click()
+    page.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.civicReadyAt>Date.now()",timeout=20000)
+    s=saved()
+    check(s['morale']==old['morale']+5 and s['resources']['gold']==old['resources']['gold']-30,'Civic blessing exact paid effect')
+    open_panel()
+    check(page.locator('[data-civic-action="settlePopulation"]').is_disabled() and page.locator('[data-civic-action="relieveLabor"]').is_disabled(),'Shared cooldown displayed')
+    capture(page,path=str(OUT/'city-management-civic.png'),animations='disabled')
+    page.locator('#tax-rate').select_option('35')
+    page.locator('[data-action="setTaxRate"]').click()
+    page.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.taxRate===35",timeout=20000)
+    open_panel()
+    page.locator('#labor-rate').select_option('75')
+    page.locator('[data-action="setLaborRate"]').click()
+    page.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.laborRate===75",timeout=20000)
+    check(saved()['gameplay']['taxRate']==35 and saved()['gameplay']['laborRate']==75,'Actual tax and labor settings')
+    check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'No offline errors or external dependencies')
+    report['status']='PASS'
+
 try:
     result["interfaces"] = [name for _, name in socket.if_nameindex()]
     result["routes"] = Path("/proc/net/route").read_text().splitlines()
@@ -2901,7 +2971,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'defense-roster-native':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-management-final':
+                    result['scope']='city-management-final'
+                    city_management_final_native(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'defense-roster-native':
                     result['scope']='defense-roster-native'
                     defense_roster_native(page,result)
                     result['status']='PASS'
@@ -3155,7 +3229,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'defense-roster-native':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'city-management-final':
+    if result['status']!='PASS' or result.get('cityManagementFinal',{}).get('status')!='PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'defense-roster-native':
     if result['status']!='PASS' or result.get('defenseRosterNative',{}).get('status')!='PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'governance-native':
