@@ -320,3 +320,6 @@ Inherit fe099960 CI52887211859. Exact 151 source and 906 evolution-node census; 
 
 ### 2026-12-31 — Artifact acquisition closure candidate
 Inherit 9a01e0b3 CI52888141034 PASS. Restore 51 exact single-outcome existing D08 earned chest offers and exact 6634 all-rewards route. No new grant, cost, rate, evolution or save change. Five other missing direct quotes retain source quest/chest links; earned completion not yet proven. Scoped receipt pending.
+
+### 2026-12-31 — Final five artifact acquisition candidate
+Inherit d1fda2b7 CI52888959042 PASS and all 52 chest offers. Existing eight-day attendance treasure entitlement accepts all source artifact IDs, but UI only exposes first 30; expose exact 5063–5066 and 8901 in addition. No reward, economy, quest or settlement change. Exact historical routes retained as evidence/HOLD for unresolved gates and weights. Scoped regression pending.

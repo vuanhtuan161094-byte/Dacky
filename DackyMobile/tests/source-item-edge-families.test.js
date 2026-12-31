@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, quoteEarnedItem, storageCapacity, quoteGearStar, quoteTroopToken, quoteGearEnhancement, heroCombatDetails, quoteArtifactEvolution, quoteArtifactPurchase } from '../src/engine.js';
+import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, quoteEarnedItem, storageCapacity, quoteGearStar, quoteTroopToken, quoteGearEnhancement, heroCombatDetails, quoteArtifactEvolution, quoteArtifactPurchase, quoteStarterHero } from '../src/engine.js';
 import {d04Gear,gearNeed} from '../src/d04-runtime.js';
 import {D04_GEAR,D04_GEM_RECIPES} from '../src/d04-runtime-data.js';
 import {GEM_ROWS} from '../src/combat/gem-d04-data.js';
@@ -527,4 +527,20 @@ test('artifact acquisition closure exact paid chest offers and native opening',(
   s=doAction(s,{type:'useItem',itemId:q.item.id},now);assert.ok(!s.items.includes(q.item.id));assert.equal(s.items.filter(x=>x===target.id).length,count+1);assert.throws(()=>doAction(s,{type:'useItem',itemId:q.item.id},now));
  }
  const vip=quoteEarnedItem(s,'6634',now);assert.ok(vip?.available);assert.equal(vip.row.offer.vouchers,122);assert.equal(vip.row.offer.gate.minHighestOwnedHeroLevel,35);
+});
+
+import {eventArtifactChoices} from '../src/live-product-p2.js';
+test('final five acquisition closure real eight-day entitlement and visible exact choices',()=>{
+ const ids=['5063','5064','5065','5066','8901'],old=ITEMS.filter(x=>x.type==='pháp bảo'&&x.mobileSourceId).slice(0,30),visible=eventArtifactChoices(ITEMS);
+ assert.deepEqual(visible.filter(i=>old.includes(i)),old);assert.equal(new Set(visible.map(i=>i.id)).size,visible.length);
+ for(const id of ids){const item=sourceItem(id);assert.ok(item?.mobileOwner,id);assert.ok(visible.includes(item),id);assert.equal(item.fieldProvenance.mobileSourceId.sourceTable,'phap-bao');}
+ let s=createNewGame('Final five',now);s.heroes[0].level=50;s.heroes[0].highestLevel=50;s.levels.manor=5;s=migrateSave(s,now);
+ for(let d=0;d<8;d++){
+  const at=now+d*86400000;s=doAction(s,{type:'claimLiveEvent',eventId:'diem_danh_8'},at);
+  assert.equal(s.gameplay.liveEvents.progress.diem_danh_8.streak,d+1);
+  assert.throws(()=>doAction(s,{type:'claimLiveEvent',eventId:'diem_danh_8'},at));
+  if(d===6){assert.equal(s.gameplay.liveProduct.choice,'hero');const hero=HEROES.find(h=>h.mobileSourceId&&!s.heroes.some(x=>x.id===h.id)&&quoteStarterHero(s,h.id,at).available);assert.ok(hero,'legal seventh-day recruit');s=doAction(s,{type:'chooseEventReward',choiceId:hero.id},at);assert.equal(s.gameplay.liveProduct.choice,null);}
+ }
+ const at=now+7*86400000;assert.equal(s.gameplay.liveProduct.choice,'treasure');assert.equal(s.gameplay.liveEvents.receipts.filter(x=>x.startsWith('diem_danh_8:')).length,8);
+ for(const id of ids){const item=sourceItem(id),before=s.items.filter(x=>x===item.id).length;const claimed=doAction(s,{type:'chooseEventReward',choiceId:item.id},at);assert.equal(claimed.items.filter(x=>x===item.id).length,before+1,id);assert.equal(claimed.gameplay.liveProduct.choice,null);const saved=migrateSave(JSON.parse(JSON.stringify(claimed)),at);assert.equal(saved.items.filter(x=>x===item.id).length,before+1);assert.throws(()=>doAction(saved,{type:'chooseEventReward',choiceId:item.id},at));}
 });

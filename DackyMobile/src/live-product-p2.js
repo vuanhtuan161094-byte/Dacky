@@ -56,3 +56,11 @@ export function productAction(s,a,now,{items=[],grant,debit,grantChoice}){
  return p;
 }
 export const PRODUCT_ACTIONS=Object.freeze(['selectPrizePool','spinPrize','claimSpinMilestone','travelDice','claimTravel','claimFestival','festivalExchange','registerWar','claimWar','claimRank','claimCollection','chooseEventReward','claimStarterDay']);
+
+// Preserve the original visible choices; expose the five previously hidden
+// source-backed exclusive artifacts through the existing eight-day entitlement.
+// This is presentation only: no additional chest, reward or probability.
+export function eventArtifactChoices(items){
+ const finalFive=new Set(['5063','5064','5065','5066','8901']);
+ return items.filter(x=>x.type==='pháp bảo'&&x.mobileSourceId).filter((x,i)=>i<30||(finalFive.has(String(x.mobileSourceId))&&x.fieldProvenance?.mobileSourceId?.sourceTable==='phap-bao'));
+}
