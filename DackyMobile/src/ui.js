@@ -909,8 +909,14 @@ export function cityTerrainArtPath(zone,innerPage=1) {
 
 // New scene artwork is built from exact source masters. Keep the existing exported
 // terrain binding for legacy consumers and the developed-site foundation layer.
-const cityResetTerrain=(zone,page)=>cityTerrainArtPath(zone,page).replace('/city-refinement/','/city-reset/');
+const city3DPilot=()=>Boolean(globalThis.__DACKY_EMBEDDED_ASSETS__?.['./assets/city-3d-pilot/outer.png']);
+const cityResetTerrain=(zone,page)=>zone==='outer'&&city3DPilot()?'./assets/city-3d-pilot/outer.png':cityTerrainArtPath(zone,page).replace('/city-refinement/','/city-reset/');
+function citySceneBuildingArt(id,level,zone){
+ const family=outerConstructionFamily(id),tier=level>=10?2:1;
+ return zone==='outer'&&city3DPilot()&&['farm','grove','mine','foundryfield'].includes(family)?'./assets/city-3d-pilot/'+family+'-'+tier+'.png':cityBuildingArtPath(id,level);
+}
 function cityDevelopmentGround(state,zone,page,plots,constructionRows){
+ if(zone==='outer'&&city3DPilot())return ''; // site foundations are rendered in the genuine 3D pass
  const pads=plots.filter(id=>cityPlotRecord(state,id)||constructionRows.some(({queue:q})=>!q.cityId&&(q.plotId===id||q.primarySite===id)));
  if(!pads.length)return '';
  const rects=pads.map(id=>{
@@ -1147,7 +1153,7 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
       const noSite=!plan.fixed&&!site&&!pending;
       const status=pending?'Đang xây':noSite?'Không còn ô phù hợp':quote.maxed?'Tối đa':quote.locked?'Xem điều kiện':constructionFull?'Bận thợ xây':!isAffordable(state,quote.cost)?'Thiếu vật tư':lv?'Xem nâng cấp':'Xem xây mới';
       const tone=pending?'busy':quote.maxed?'max':noSite||quote.locked||constructionFull||!isAffordable(state,quote.cost)?'locked':'ready';
-      return cityCatalogueTile({id:esc(b.id),art:esc(assetUrl(cityBuildingArtPath(b.id,lv))),name:esc(b.name),level:esc(lv?'Cấp '+lv+'/'+b.maxLevel:'Chưa xây'),status:esc(status),tone});
+      return cityCatalogueTile({id:esc(b.id),art:esc(assetUrl(citySceneBuildingArt(b.id,lv,cityZone))),name:esc(b.name),level:esc(lv?'Cấp '+lv+'/'+b.maxLevel:'Chưa xây'),status:esc(status),tone});
     }).join('')}</div></section>`;
   }).join('');
   const directoryPane=uiState.cityDirectoryOpen?`<aside class="art01-directory" role="region" aria-label="Danh sách công trình"><header><b>Chọn công trình → chọn vị trí</b><button class="art01-close" data-action="cityDirectory" aria-label="Đóng danh sách">×</button></header><div class="art01-directory-body">${directory}</div></aside>`:'';
@@ -1236,7 +1242,7 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
   const regionRight='<aside class="city-region-rail city-region-right"><small>'+(cityZone==='outer'?'Sản lượng thực tế':'Công trình thiết yếu')+'</small>'+(cityZone==='outer'?['food','timber','stone','iron'].map(key=>'<div class="city-region-resource">'+premiumIcon(key)+'<span>'+esc(RESOURCE_INFO[key]?.name||key)+'</span><b>+'+fmt(regionProd[key])+'/h</b></div>').join(''):regionBuilding('housing')+regionBuilding('storehouse')+regionBuilding('barracks')+regionBuilding('academy'))+'</aside>';
 
 
-  return `<section class="city-board art01-city art07-city art09-city p01-living-city city-ux-r1 city-rebuild-r3 city-asset-r4 city-ai-r6 city-reset-r174 city-premium-r4 city-tcr01 commercial-city art06-${cityZone}" data-p01-zone="${cityZone}" data-inner-page="${innerPage}" data-palace="${palace}" data-city-art-reset="1" data-city-labels="${(uiState.cityLabelsAll??(pageBuilt<15))?'all':'compact'}">
+  return `<section class="city-board art01-city art07-city art09-city p01-living-city city-ux-r1 city-rebuild-r3 city-asset-r4 city-ai-r6 city-reset-r174 city-premium-r4 city-tcr01 commercial-city art06-${cityZone}" data-p01-zone="${cityZone}" data-inner-page="${innerPage}" data-palace="${palace}" data-city-art-reset="1" data-city-3d="${cityZone==='outer'&&city3DPilot()?'1':'0'}" data-city-labels="${(uiState.cityLabelsAll??(pageBuilt<15))?'all':'compact'}">
     <header class="art07-toolbar">
       <div class="art07-identity city174-heading"><img src="${esc(assetUrl(cityBuildingArtPath('citadel')))}" alt=""><div><small>KINH ĐÔ · ${esc(cityArea)}</small><b>${esc(state.profile.name)}</b><span>Cấp ${fmt(state.levels.citadel||0)} · ${pageBuilt}/${pageOpen} ô</span></div></div>
       <nav class="art06-zone-tabs" aria-label="Khu vực thành trì"><button data-action="cityZone" data-zone="palace" aria-pressed="${palace}">Cung điện</button><button data-action="cityZone" data-zone="inner" data-native-tip="Nội thành I · công trình trung tâm và các chức năng chính." aria-pressed="${!palace&&cityZone==='inner'&&innerPage===1}">Nội thành I</button><button data-action="cityZone" data-zone="inner2" data-native-tip="Nội thành II · các ô mở thêm theo cấp Tử Vi Thành." aria-pressed="${!palace&&cityZone==='inner'&&innerPage===2}">Nội thành II</button><button data-action="cityZone" data-zone="outer" data-native-tip="Ngoại thành · xây công trình sản xuất; xem điều kiện mở khi chọn ô." aria-pressed="${cityZone==='outer'}">Ngoại thành</button><button data-view="world">Bản đồ</button></nav>

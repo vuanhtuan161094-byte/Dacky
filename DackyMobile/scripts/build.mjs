@@ -104,6 +104,14 @@ for (const [name,url] of inlineImages) bundle = bundle.replaceAll(`./assets/${na
 for (const [name,url] of inlineImages) html = html.replaceAll(`./assets/${name}`,url);
 const sourceAssetManifests = await Promise.all(['mobile-source-manifest.json','visual-art-manifest.json','city-refinement/manifest.json','hero-refinement/manifest.json'].map(async file=>JSON.parse(await readFile(path.join(file==='city-refinement/manifest.json'?dist:root,'assets',file),'utf8'))));
 const sourceAssetUrls = new Map();
+if(process.env.DACKY_CITY_3D_PILOT==='1'){
+ for(const name of ['outer','farm-1','farm-2','grove-1','grove-2','mine-1','mine-2','foundryfield-1','foundryfield-2']){
+  const rel='assets/city-3d-pilot/'+name+'.png';
+  sourceAssetUrls.set('./'+rel,await dataUrlFile(path.join(root,'qa/city-3d-render',name+'.png')));
+  await mkdir(path.join(dist,'assets/city-3d-pilot'),{recursive:true});
+  await copyFile(path.join(root,'qa/city-3d-render',name+'.png'),path.join(dist,rel));
+ }
+}
 for(const name of ['outer-city-ground','inner-city-ground','inner-city-2-ground']){
  const rel='assets/city-reset/'+name+'.webp';
  sourceAssetUrls.set('./'+rel,await dataUrlFile(path.join(dist,rel)));

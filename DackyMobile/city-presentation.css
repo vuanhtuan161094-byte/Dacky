@@ -207,3 +207,10 @@ body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city
  body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city-palace-zones{grid-template-columns:1fr!important}
  body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city-palace-zone{height:95px!important}
 }
+
+/* Pilot only: matched render scale; keep existing button geometry and z-order. */
+body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-building .city-building-art>img:not(.p6-building-upgrade){
+ width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important;filter:none!important;transform:none!important;
+}
+body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-building[data-building-state="foundation"]::before{display:none!important}
+body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-building[data-building-state="built"] .city-building-info b{background:#1c241edb!important;border:0!important;font-size:11px!important;box-shadow:none!important}
