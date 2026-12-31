@@ -170,7 +170,10 @@ jobs:
       - name: Verify exact earned checkpoint and migration continuity
         run: |
           mkdir -p qa/product-completion
-          cp=qa/resume-source/qa/product-completion/earned-checkpoint.json
+          mapfile -t matches < <(find qa/resume-source -type f -name earned-checkpoint.json)
+          test "${#matches[@]}" -eq 1
+          cp="${matches[0]}"
+          echo "DACKY_EARNED_RESUME=$PWD/$cp" >> "$GITHUB_ENV"
           echo '927608742f3a6c0a82552db75f315250e2799eef3bba5341a544ee14ee7322ae  '"$cp" | sha256sum -c -
           node --input-type=module - "$cp" <<'JS'
           import assert from 'node:assert/strict';
@@ -196,7 +199,6 @@ jobs:
           DACKY_ENDGAME_DAYS: '134'
           DACKY_EARNED_CHECKPOINT: qa/product-completion/earned-checkpoint.json
         run: |
-          export DACKY_EARNED_RESUME="$PWD/qa/resume-source/qa/product-completion/earned-checkpoint.json"
           node scripts/check-one-game-progression.mjs > qa/product-completion/release-earned-route.json
           node --input-type=module -e 'import {readFileSync} from "node:fs";const j=JSON.parse(readFileSync("qa/product-completion/release-earned-route.json","utf8"));const s=j.strategies.find(s=>s.strategy==="endgame");if(s.history.length!==1||s.history[0].day!==134)throw Error("Incomplete bounded earned route");console.log("EARNED_DAY134",JSON.stringify({day:s.history[0],failures:s.failures}));'
           sha256sum qa/product-completion/*.json
