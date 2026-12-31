@@ -1074,3 +1074,25 @@ test('legendary recruitment R2 native starter and summon capacity',()=>{
  assert.throws(()=>act(s,'useItem',{itemId:seal.id}),/đầy/);
  s=migrateSave(JSON.parse(JSON.stringify(s)),now);assert.equal(s.version,4);assert.equal(s.heroes.length,10);assert.ok(s.items.includes(seal.id));
 });
+
+// Prepared late-game gate fixture, not an earned Buzhou claim.
+test('Special troop batch quote chooses a legal free barracks and preserves paid order',()=>{
+ const at=1_800_000_000_000,t=TROOPS.find(t=>String(t.mobileSourceId)==='1050'),material=ITEMS.find(i=>String(i.mobileSourceId)==='4713');
+ let s=createProductionGame('Rare batch legal site',at);Object.assign(s.levels,{citadel:30,barracks:1,storehouse:30,granary:30,housing:30});
+ s.cityPlots.i1={buildingId:'barracks',level:26};s.population=1000;
+ for(const k of ['food','timber','stone','iron','gold'])s.resources[k]=10000;
+ s.items.push(...Array(8).fill(material.id));s.d08Runtime.events.push({id:999,event:'buzhouFloorWon',count:1,floor:4,at});
+ s=migrateSave(s,at);
+ const invalid=quoteTrainingOrder(s,t.id,1),q=quoteTrainingOrder(s,t.id,20);
+ assert.equal(invalid.ready,false);assert.equal(invalid.siteId,'i1');assert.equal(invalid.maxCount,40);
+ assert.equal(q.ready,true);assert.equal(q.siteId,'i1');assert.equal(q.batchSize,20);assert.equal(q.maxCount,40);
+ assert.equal(quoteTrainingOrder(s,t.id,20,'primary').maxCount,0);
+ assert.throws(()=>doAction(s,{type:'train',troopId:t.id,count:10},at));
+ const next=doAction(s,{type:'train',troopId:t.id,count:20},at),job=next.queues.extraTraining.i1;
+ assert.equal(job.count,20);assert.equal(job.rareQty,4);assert.equal(job.finishAt,at+q.durationMs);
+ assert.equal(next.population,s.population-q.populationCost);assert.equal(next.items.filter(i=>i===material.id).length,s.items.filter(i=>i===material.id).length-4);
+ for(const [k,v] of Object.entries(q.cost))assert.equal(next.resources[k],s.resources[k]-v);
+ assert.equal(quoteTrainingOrder(next,t.id,20).maxCount,0);
+ const after=advance(next,job.finishAt).state;assert.equal(after.army[t.id],20);assert.equal(after.queues.extraTraining.i1,undefined);
+ const lost=structuredClone(s);lost.d08Runtime.events=lost.d08Runtime.events.filter(e=>e.event!=='buzhouFloorWon');assert.equal(quoteTrainingOrder(lost,t.id,20).maxCount,0);
+});

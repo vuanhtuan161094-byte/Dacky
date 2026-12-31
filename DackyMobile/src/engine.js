@@ -1410,9 +1410,10 @@ export function quoteTrainingOrder(state, troopId, requestedCount=1, requestedSi
   const troop=TROOPS.find(t=>t.id===troopId);
   if(!troop)return null;
   const count=clamp(Math.floor(Number(requestedCount)||1),1,500);
-  const sites=trainingSites(state),free=sites.filter(b=>!trainingQueue(state,b.id));
+  const sites=trainingSites(state),free=sites.filter(b=>!trainingQueue(state,b.id)),batch=d08Troop(troop.mobileSourceId)?.requirements?.rare?.batch||1;
   const eligible=free.filter(b=>!quoteTraining(state,troopId,count,b.id).locked);
-  const site=requestedSite?sites.find(b=>b.id===requestedSite):eligible[0]||free[0];
+  const minimumEligible=free.filter(b=>!quoteTraining(state,troopId,batch,b.id).locked);
+  const site=requestedSite?sites.find(b=>b.id===requestedSite):eligible[0]||minimumEligible[0]||free[0];
   const q=quoteTraining(state,troopId,count,site?.id||null);
   const blocked=Boolean(state.settings?.combatV13&&cityEffects(state,now).blockTraining);
   const busy=!site||Boolean(trainingQueue(state,site.id));
@@ -1420,8 +1421,8 @@ export function quoteTrainingOrder(state, troopId, requestedCount=1, requestedSi
   const speed=site?(1+(d08Level('building','barracks',site.level)?.effects?.trainingSpeedPct||0)/100)*(1+(d08Level('technology','tech-09',state.technologies['tech-09']||0)?.effects?.effectPct||0)/100)*(1+d08Effect(state,'training','trainingSpeedPct')/100)*(1+governanceEffect(state,'trainingSpeed')+synergy(state,'barracks','training')):1;
   const durationMs=Math.max(4000,q.seconds*1000/(speed*governorQueueFactor(state,governorCityId,'training')))/PLAYER_TRAINING_SPEED_MULTIPLIER;
   const unit=quoteTraining(state,troopId,q.batchSize||1,site?.id||null);
-  const limit=Math.max(0,Math.min(500,Math.floor(state.population/(unit.populationCost||1))*(q.batchSize||1),...Object.entries(unit.cost).filter(([,v])=>v>0).map(([k,v])=>Math.floor((state.resources[k]||0)/v)*(q.batchSize||1)),q.rareQty?Math.floor(state.items.filter(x=>x===q.rareItemId).length/(q.rareQty/Math.ceil(count/q.batchSize)))*q.batchSize:500));
-  const maxCount=busy||blocked||!troop.mobileSourceId?0:Math.floor(limit/(q.batchSize||1))*(q.batchSize||1);
+  const limit=Math.max(0,Math.min(500,Math.floor(state.population/(unit.populationCost||1))*(q.batchSize||1),...Object.entries(unit.cost).filter(([,v])=>v>0).map(([k,v])=>Math.floor((state.resources[k]||0)/v)*(q.batchSize||1)),unit.rareQty?Math.floor(state.items.filter(x=>x===unit.rareItemId).length/unit.rareQty)*(q.batchSize||1):500));
+  const maxCount=busy||blocked||!troop.mobileSourceId||unit.locked?0:Math.floor(limit/(q.batchSize||1))*(q.batchSize||1);
   const reason=!troop.mobileSourceId?'Binh chủng chỉ có trong danh mục':busy?'Doanh trại đang huấn luyện hoặc chưa có binh doanh':q.locked?'Chưa đủ điều kiện huấn luyện: '+q.unmetRequirements.join(' · '):blocked?'Đang bị cấm luyện quân':!affordable?'Tài nguyên chưa đủ':'';
   return {...q,siteId:site?.id||null,siteLevel:site?.level||0,durationMs,maxCount,ready:!reason,reason,only4713Demand:!!(troop.mobileSourceId&&q.only4713Missing&&!busy&&!blocked&&affordable&&q.rareQty>0&&q.count===q.batchSize)};
 }

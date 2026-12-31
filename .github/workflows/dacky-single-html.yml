@@ -157,58 +157,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Preserve exact current production and accepted evidence
+      - name: Verify only demonstrated batch UI and quote scope
         run: |
-          git -C .. diff --exit-code c8e72db1b500d7919787909ce18c1d809e74becf HEAD -- . ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/TOTAL_PRODUCT_FUNCTIONAL_ACCEPTANCE_20261231.md'
-          echo 'Inherit CI52919531475, CI52920235210, CI52917972672, CI52918435202, CI52733147249, CI52715286811 and CI52884086818. No repeat.'
+          git -C .. diff --exit-code 917960404b4abc4c8a38fb85186ada170e1cbc50 HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/tests/engine.test.js' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/TOTAL_PRODUCT_FUNCTIONAL_ACCEPTANCE_20261231.md'
+          for f in src/engine.js src/ui.js src/main.js; do node --check "$f"; done
+      - name: Focused legal batch regression
+        run: node --test --test-name-pattern="Special troop batch quote chooses a legal free barracks and preserves paid order" tests/engine.test.js
       - uses: actions/download-artifact@v4
         with:
-          name: dacky-earned-progression-7a3191460805d3e8bc75df5be9fa52f00fddfc6f
-          run-id: 51772538166
+          name: dacky-current-earned-acceptance-917960404b4abc4c8a38fb85186ada170e1cbc50
+          run-id: 52922253949
           github-token: ${{ github.token }}
-          path: DackyMobile/qa/resume-source
-      - name: Verify exact earned checkpoint and migration continuity
+          path: DackyMobile/qa/current-earned
+      - name: Read-only current bottleneck quotes on actual earned day134
         run: |
-          mkdir -p qa/product-completion
-          mapfile -t matches < <(find qa/resume-source -type f -name earned-checkpoint.json)
+          mapfile -t matches < <(find qa/current-earned -type f -name earned-checkpoint.json)
           test "${#matches[@]}" -eq 1
-          cp="${matches[0]}"
-          echo "DACKY_EARNED_RESUME=$PWD/$cp" >> "$GITHUB_ENV"
-          echo '927608742f3a6c0a82552db75f315250e2799eef3bba5341a544ee14ee7322ae  '"$cp" | sha256sum -c -
-          node --input-type=module - "$cp" <<'JS'
-          import assert from 'node:assert/strict';
-          import {readFileSync,writeFileSync} from 'node:fs';
-          import {migrateSave,newPlayerGuide,unlockedChapter,productionPerHour,foundationProgression} from './src/engine.js';
-          import {D07_TASKS,d07TaskQuote} from './src/d07-runtime.js';
-          import {getEndgameBattles,mountainQuestTarget} from './src/pve-campaign.js';
-          const cp=JSON.parse(readFileSync(process.argv[2],'utf8')),old=cp.state,s=migrateSave(old,cp.now);
-          assert.equal(cp.day,127);assert.equal(s.version,4);assert.equal(s.lastTickAt,old.lastTickAt);
-          assert.deepEqual(s.heroes.map(h=>h.id),old.heroes.map(h=>h.id));
-          assert.deepEqual(s.items,old.items);assert.deepEqual(s.resources,old.resources);
-          for(const id of Object.keys(old.d08Runtime.questClaims||{}))assert.ok(s.d08Runtime.questClaims[id]);
-          assert.deepEqual(s.combatReceipts,old.combatReceipts);
-          assert.equal(s.reports.length,old.reports.length);
-          const guide=newPlayerGuide(s),q=foundationProgression(s,getEndgameBattles()),target=mountainQuestTarget(s,3,unlockedChapter(s));
-          const result={day:cp.day,version:s.version,heroes:s.heroes.length,items:s.items.length,reports:s.reports.length,chapter:unlockedChapter(s),progress:q,guide,production:productionPerHour(s),mountainTarget:target&&{id:target.node.id,peakHeads:target.peakHeads,priorLoss:target.priorLoss},pending:D07_TASKS.filter(t=>t.required&&!d07TaskQuote(s,t).done).map(t=>t.id)};
-          writeFileSync('qa/product-completion/current-earned-migration.json',JSON.stringify(result,null,2));
-          console.log('CURRENT_EARNED_MIGRATION',JSON.stringify(result));
+          node --input-type=module - "${matches[0]}" <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {migrateSave,quoteTrainingOrder,trainingSites,unlockedChapter,quoteCityLabor} from './src/engine.js';
+          import {TROOPS} from './src/catalog.js';
+          import {capitalPopulationCapacity} from './src/d05-runtime.js';
+          const cp=JSON.parse(readFileSync(process.argv[2],'utf8')),s=migrateSave(cp.state,cp.now);
+          if(cp.day!==134)throw Error('Wrong earned checkpoint');
+          const rows=TROOPS.filter(t=>t.mobileSourceId).map(t=>{const q=quoteTrainingOrder(s,t.id,1),min=q.batchSize||1,v=quoteTrainingOrder(s,t.id,min);return {source:t.mobileSourceId,unit:t.name,batch:min,ready:v.ready,max:v.maxCount,reason:v.reason};});
+          const l=quoteCityLabor(s,'capital');
+          console.log('EARNED_TRAINING_BOTTLENECK',JSON.stringify({day:cp.day,chapter:unlockedChapter(s),population:s.population,capacity:capitalPopulationCapacity(s),policyCivilianReserve:Math.max(300,Math.ceil(capitalPopulationCapacity(s)*.25)),sites:trainingSites(s).length,labor:{available:l?.available,demand:l?.demand},legal:rows.filter(x=>x.ready),blocked:rows.filter(x=>!x.ready)}));
           JS
-      - name: Resume existing earned policy for seven days only
-        env:
-          DACKY_ENDGAME_ONLY: '1'
-          DACKY_ENDGAME_DAYS: '134'
-          DACKY_EARNED_CHECKPOINT: qa/product-completion/earned-checkpoint.json
-        run: |
-          node scripts/check-one-game-progression.mjs > qa/product-completion/release-earned-route.json
-          node --input-type=module -e 'import {readFileSync} from "node:fs";const j=JSON.parse(readFileSync("qa/product-completion/release-earned-route.json","utf8"));const s=j.strategies.find(s=>s.strategy==="endgame");if(s.history.length!==1||s.history[0].day!==134)throw Error("Incomplete bounded earned route");console.log("EARNED_DAY134",JSON.stringify({day:s.history[0],failures:s.failures}));'
-          sha256sum qa/product-completion/*.json
-      - name: Preserve only current migration and earned checkpoint evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dacky-current-earned-acceptance-${{ github.sha }}
-          path: |
-            DackyMobile/qa/product-completion/current-earned-migration.json
-            DackyMobile/qa/product-completion/release-earned-route.json
-            DackyMobile/qa/product-completion/earned-checkpoint.json
-          if-no-files-found: warn
