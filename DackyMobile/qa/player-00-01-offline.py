@@ -2672,6 +2672,56 @@ def premium_concept_competition(page, result):
         if art_selected:result["conceptCompetition"]["artComparison"].update(selectionRun=51894376102,selectionArtifact=17890798431)
     (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
 
+
+def outer_civic_release(page,result):
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[]}
+    result["outerCivic"]=report
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    page.clock.set_fixed_time(datetime.now(timezone.utc))
+    page.locator('form[data-form="new-game"]').wait_for(timeout=60000)
+    page.locator('#new-city-name').fill('Ngoai thanh QA')
+    page.locator('form[data-form="new-game"] button').click()
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    def saved():
+        return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    page.locator('.art06-zone-tabs [data-zone="outer"]').click()
+    page.locator('.city-extra-plot[data-unlocked="true"][data-occupied="false"]').first.click()
+    picker=page.locator('.city-plot-picker:visible')
+    picker.wait_for(timeout=15000)
+    cards=picker.locator('.city-plot-type')
+    ids=cards.evaluate_all("(xs)=>xs.map(e=>e.dataset.building)")
+    labels=cards.locator('b').all_text_contents()
+    check(ids==['farm','grove','mine','foundryfield'],'exact four construction choices: '+str(ids))
+    check(labels==['Ruộng lúa','Trại gỗ','Mỏ đá','Mỏ đồng'],'exact source family labels: '+str(labels))
+    report["choices"]=labels
+    capture(page,path=str(OUT/'outer-four-choices.png'),animations='disabled')
+    picker.locator('[data-building="grove"]').click()
+    confirm=page.locator('.art01-inspector:visible [data-action="upgradePlot"][data-building="grove"]')
+    check(confirm.count()==1 and confirm.is_enabled(),'actual new wood construction available')
+    capture(page,path=str(OUT/'outer-wood-decision.png'),animations='disabled')
+    confirm.click()
+    page.wait_for_function("()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return [s.queues.construction,...Object.values(s.queues.extraConstruction||{})].some(q=>q?.buildingId==='grove')}",timeout=20000)
+    check(saved()['version']==4,'real paid wood construction persisted')
+    close=page.locator('.art01-inspector:visible [data-action="cityClose"]')
+    if close.count(): close.click()
+    page.locator('.city-management-drawer > summary').click()
+    page.locator('#native-city-tab-governor').click(timeout=15000)
+    page.locator('[data-civic-card="bless"]').wait_for(timeout=15000)
+    check(page.locator('[data-civic-action="sacrifice"]').is_disabled(),'unsupported sacrifice disabled')
+    check(page.locator('[data-civic-action="disciplineLabor"]').is_disabled(),'unsupported discipline disabled')
+    prior=saved()
+    page.locator('[data-civic-action="bless"]').click()
+    page.wait_for_function("()=>Number(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.civicReadyAt)>Date.now()",timeout=20000)
+    after=saved()
+    check(after['morale']==min(100,prior['morale']+5) and after['resources']['gold']==prior['resources']['gold']-30,'actual paid blessing +5 morale')
+    check(page.locator('[data-civic-action="settlePopulation"]').is_disabled() and page.locator('[data-civic-action="relieveLabor"]').is_disabled(),'shared 15-minute gate visible')
+    capture(page,path=str(OUT/'civic-actions.png'),animations='disabled')
+    check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'isolated native runtime no errors')
+    report['status']='PASS'
+
 try:
     result["interfaces"] = [name for _, name in socket.if_nameindex()]
     result["routes"] = Path("/proc/net/route").read_text().splitlines()
@@ -2717,7 +2767,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'concept-competition':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'outer-civic':
+                    result['scope']='outer-civic'
+                    outer_civic_release(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'concept-competition':
                     result['scope']='concept-competition'
                     premium_concept_competition(page,result)
                     result['status']='PASS'
@@ -2898,7 +2952,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'concept-competition':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'outer-civic':
+    if result['status']!='PASS' or result.get('outerCivic',{}).get('status')!='PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'concept-competition':
     if result['status'] != 'PASS' or result.get('conceptCompetition',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'release-candidate':
