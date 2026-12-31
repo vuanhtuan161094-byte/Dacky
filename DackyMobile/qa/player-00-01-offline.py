@@ -3019,11 +3019,20 @@ def city_map_first_native(page,result):
     capture(page,path=str(OUT/'map-first-idle.png'),animations='disabled')
     check(base[2]>600 and base[3]>300 and base[-1]=='visible','Map is visible with usable viewport')
     occupied=page.locator('.city-extra-plot[data-occupied="true"]').first
+    page.evaluate("()=>window.__cityResetCamera=document.querySelector('.art01-camera')")
     occupied.click()
+    check(page.evaluate("()=>window.__cityResetCamera===document.querySelector('.art01-camera')"),'City selection preserves native camera node')
     report["cityDetailBounds"]=bounds()
     capture(page,path=str(OUT/'map-first-detail.png'),animations='disabled')
     check(bounds()[:4]==base[:4] and bounds()[-1]=='visible','Building detail leaves map geometry unchanged')
-    page.locator('.art01-inspector [data-action="cityClose"]').click()
+    page.locator('.city-management-drawer > summary').click()
+    page.wait_for_function("()=>document.querySelector('.city174-context').hidden&&document.querySelector('.city-management-drawer').open")
+    check(bounds()[:6]==base[:6],'Management opens as sole popup with same camera scroll')
+    page.keyboard.press('Escape')
+    check(not page.locator('.city-management-drawer').evaluate('(e)=>e.open'),'Escape closes management')
+    occupied.click()
+    page.keyboard.press('Escape')
+    check(page.locator('.city174-context').evaluate('(e)=>e.hidden'),'Escape closes contextual window')
     page.locator('.art06-zone-tabs [data-zone="outer"]').click()
     page.locator('.city-extra-plot[data-unlocked="true"][data-occupied="false"]').first.click()
     page.locator('.city-plot-picker [data-building="grove"]').click()
@@ -3031,6 +3040,7 @@ def city_map_first_native(page,result):
     page.wait_for_function("()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return [s.queues.construction,...Object.values(s.queues.extraConstruction||{})].some(q=>q?.buildingId==='grove')}",timeout=20000)
     if page.locator('.art01-inspector [data-action="cityClose"]:visible').count():page.locator('.art01-inspector [data-action="cityClose"]:visible').click()
     occupied.click()
+    check(page.locator('.city-demolition-blocked').count()==1,'Demolition reason exists before opening secondary controls')
     page.locator('.art11-plot-actions summary').click()
     check(page.locator('[data-action="demolishPlot"]').is_disabled(),'Existing construction restriction retained')
     check('đang thi công' in page.locator('[data-demolition-reason]').inner_text(),'Explicit visible demolition reason')
@@ -3163,7 +3173,7 @@ try:
                     result['scope']='city-map-first'
                     # City geometry and demolition engine already passed CI52940804175; capture compact queue and current world interaction.
                     city_map_first_native(page,result)
-                    world_map_first_native(page,result)
+                    if os.getenv('DACKY_CITY_RESET')!='1':world_map_first_native(page,result)
                     result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'rare-training-native':
                     result['scope']='rare-training-native'
@@ -3428,7 +3438,7 @@ finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
 if os.getenv('DACKY_PLAYER_SCOPE') == 'city-map-first':
-    if result['status']!='PASS' or result.get('cityMapFirst',{}).get('status')!='PASS' or result.get('worldMapFirst',{}).get('status')!='PASS':
+    if result['status']!='PASS' or result.get('cityMapFirst',{}).get('status')!='PASS' or (os.getenv('DACKY_CITY_RESET')!='1' and result.get('worldMapFirst',{}).get('status')!='PASS'):
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'rare-training-native':
     if result['status']!='PASS' or result.get('rareTrainingNative',{}).get('status')!='PASS':

@@ -302,6 +302,7 @@ const SHELL = [
   "./assets/premium/fx/projectile.svg",
   './native-ui.css', './src/visual-studio.js', './src/city-components.js', './src/hero-components.js', './src/vendor/anime-v3.2.2.js', './src/vendor/gvs-sources.js', './assets/reuse/kenney-particles/spark_07.png', './assets/reuse/kenney-particles/smoke_03.png', './src/native-runtime.js', './assets/fonts/BeVietnamPro-Regular.ttf', './assets/fonts/BeVietnamPro-Bold.ttf', './assets/fonts/OFL.txt',
   "./commercial-ui.css",
+  "./city-presentation.css",
   "./assets/commercial-ui-r1/portal.webp",
   "./assets/commercial-ui-r1/sky.webp",
   "./assets/hero-commercial-r2/buttons.webp",
@@ -348,7 +349,7 @@ self.addEventListener('fetch', event => {
     const url=new URL(request.url);
     const scope=new URL(self.registration.scope);
     const relative=url.pathname.slice(scope.pathname.length);
-    const freshShell=request.mode==='navigate'||relative===''||relative==='index.html'||relative==='build.json'||relative==='styles.css'||relative==='native-ui.css'||relative.startsWith('src/');
+    const freshShell=request.mode==='navigate'||relative===''||relative==='index.html'||relative==='build.json'||relative==='styles.css'||relative==='native-ui.css'||relative==='city-presentation.css'||relative.startsWith('src/');
     // Online players must get current code; retain cached files only as offline fallback.
     if (cached&&!freshShell) return cached;
     try {

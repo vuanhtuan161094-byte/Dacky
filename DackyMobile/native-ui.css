@@ -3396,12 +3396,11 @@ body.native-ui .city-reset-r174 .city174-map-tools>.city-r1-tool>.premium-icon{w
 body.native-ui .city-reset-r174 .city174-map-tools>.city-r1-tool>small{font-size:10px;white-space:nowrap}
 body.native-ui .city-reset-r174 .city174-map-tools>[data-action="cityDirectory"]{border-color:#d5b97c;background:linear-gradient(#76633d,#4c4836);color:#fff0c7}
 body.native-ui .city-reset-r174 .art07-body.city174-stage{
- display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto;gap:5px;padding:5px;box-sizing:border-box;min-height:0;overflow:hidden
+ display:grid!important;padding:5px;box-sizing:border-box;min-height:0;overflow:hidden
 }
-body.native-ui .city-reset-r174 .city174-stage>.art07-map{
- position:relative!important;inset:auto!important;grid-column:1;grid-row:1;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;border-radius:4px;border:1px solid #b3a179;box-sizing:border-box;background:#192e37
+body.native-ui .city-reset-r174 .city174-stage>.art07-map{overflow:hidden;border-radius:4px;border:1px solid #b3a179;box-sizing:border-box;background:#192e37
 }
-body.native-ui .city-reset-r174 .art07-map>.art01-camera{inset:0!important;background:radial-gradient(ellipse at 50% 47%,#65725a,#283e41 70%,#162b34)!important}
+body.native-ui .city-reset-r174 .art07-map>.art01-camera{background:radial-gradient(ellipse at 50% 47%,#65725a,#283e41 70%,#162b34)!important}
 body.native-ui .city-reset-r174.art06-outer .art07-map>.art01-camera{bottom:36px!important}
 body.native-ui .city-reset-r174 .art01-world{box-shadow:0 0 0 1px #d1bd87,0 7px 20px #08182080}
 body.native-ui .city-reset-r174.art06-outer .art06-production{left:0;right:0;bottom:0!important;height:35px;box-sizing:border-box;grid-template-columns:repeat(6,minmax(0,1fr));border:0;border-top:1px solid #a7a07b;border-radius:0;background:#142e37}
@@ -3409,11 +3408,10 @@ body.native-ui .city-reset-r174 .city174-context-title{display:grid;gap:3px;flex
 body.native-ui .city-reset-r174 .city174-context-title small{font-size:9px;letter-spacing:.05em;color:#d3bd88}
 body.native-ui .city-reset-r174 .city174-context-title b{font:700 17px/1.2 var(--native-heading);color:var(--c174-ink)}
 body.native-ui .city-reset-r174 .art07-body>.art07-commands.city-r3-rail.city174-context[hidden]{display:none!important}
-body.native-ui .city-reset-r174 .city174-stage>.city174-context.art07-expanded{position:relative!important;inset:auto!important;grid-column:2;grid-row:1;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0;min-height:0;margin:0;display:flex!important;flex-direction:column;background:#172e39!important;border:1px solid #a99a74;border-radius:4px;padding:6px!important;box-shadow:none;overflow:hidden;box-sizing:border-box}
+body.native-ui .city-reset-r174 .city174-stage>.city174-context.art07-expanded{max-width:none!important;min-width:0;min-height:0;margin:0;display:flex!important;flex-direction:column;background:#172e39!important;border:1px solid #a99a74;border-radius:4px;padding:6px!important;box-shadow:none;overflow:hidden;box-sizing:border-box}
 body.native-ui .city-reset-r174 .city174-context>.art07-command-head{background:#243e43!important;border-bottom:1px solid #a99a74;padding:5px!important;flex:none;gap:6px}
 body.native-ui .city-reset-r174 .city174-context-scroll{flex:1 1 0;min-height:0;overflow:auto;padding:4px;scroll-padding:6px}
-body.native-ui .city-reset-r174 .city174-dock{
- grid-column:1/-1;grid-row:2;min-width:0;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:stretch;gap:6px;padding:5px;background:linear-gradient(100deg,#182c36,#243e43);border:1px solid #a99a74;border-radius:4px;box-sizing:border-box
+body.native-ui .city-reset-r174 .city174-dock{min-width:0;display:grid;align-items:stretch;background:linear-gradient(100deg,#182c36,#243e43);border:1px solid #a99a74;border-radius:4px;box-sizing:border-box
 }
 body.native-ui .city-reset-r174 .city174-dock>.city174-activity{
  position:static!important;inset:auto!important;display:grid!important;grid-template-columns:minmax(143px,.65fr) minmax(0,1.6fr);width:auto!important;min-width:0;gap:5px;align-items:stretch;z-index:auto;overflow:visible
@@ -3481,12 +3479,12 @@ body.native-ui .city-reset-r174 .city174-context :is(.art01-upgrade,.city-r1-bui
  body.native-ui .city-reset-r174 .art07-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:0;padding:3px 5px}
  body.native-ui .city-reset-r174 .city174-metrics{display:none}
  body.native-ui .city-reset-r174 .city174-map-tools>.city-r1-tool>small{font-size:9px}
- body.native-ui .city-reset-r174 .art07-body.city174-stage{grid-template-rows:minmax(0,1fr) auto}
- body.native-ui .city-reset-r174 .city174-dock{grid-template-columns:minmax(0,1fr);max-height:36vh;overflow:auto}
+
+
  body.native-ui .city-reset-r174 .city174-dock>.city174-activity{grid-template-columns:minmax(100px,.6fr) minmax(0,1fr)}
  body.native-ui .city-reset-r174 .city174-activity .art01-guide{grid-template-columns:minmax(0,1fr)!important}
  body.native-ui .city-reset-r174 .city174-activity .art01-guide>.button{max-width:none;width:100%}
- body.native-ui .city-reset-r174 .city174-stage>.city174-context.art07-expanded{position:absolute!important;inset:4px 4px auto auto!important;grid-column:auto;grid-row:auto;width:min(440px,92%)!important;height:auto!important;max-height:80%!important;z-index:1100}
+
  body.native-ui .city-reset-r174 .city174-context-scroll{overflow:auto}
  body.native-ui .city-reset-r174 .city174-action-group .city-r3-shortcut{min-height:42px}
  body.native-ui .city-reset-r174 .city174-action-group .city-r3-shortcut>img{height:24px}
@@ -3562,7 +3560,7 @@ body.native-ui .city-reset-r174 #native-city-page-governor .city175-administrati
  body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .city174-building-tile>small{font-size:11px}
  body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .city174-building-tile>i{font-size:11px}
  body.native-ui .city-reset-r174 .city175-management{position:static!important}
- body.native-ui .city-reset-r174 .city175-management[open]>.city-drawer-content{position:absolute!important;top:calc(100% + 4px)!important;left:5px!important;right:5px!important;bottom:auto!important;width:auto!important;height:calc(100dvh - 275px);min-height:240px;max-height:calc(100dvh - 218px)!important;box-sizing:border-box;overflow:auto;background:#192f39!important;border:1px solid #b6a077;box-shadow:0 6px 18px #0718209e;padding:6px!important;z-index:1300}
+ body.native-ui .city-reset-r174 .city175-management[open]>.city-drawer-content{box-sizing:border-box;overflow:auto;background:#192f39!important;border:1px solid #b6a077;box-shadow:0 6px 18px #0718209e;padding:6px!important;z-index:1300}
 
 }
 @media(max-width:1023px),(max-height:599px){
@@ -3833,7 +3831,7 @@ body.native-ui .city-tcr01 #native-city-page-governor .governor-empty{padding:18
 @media(max-width:1023px),(max-height:599px){
  body.native-ui .city-tcr01 .city174-map-tools>.city-r1-tool{min-width:30px;width:30px;min-height:30px}
  body.native-ui .city-tcr01 .city174-map-tools>.city-tool-primary{width:auto;min-width:74px}
- body.native-ui .city-tcr01 .city174-stage>.city174-dock{max-height:36vh;overflow:auto}
+
 }
 
 /* TCR02 — CI178 runtime acceptance corrections only. No art masters or plot geometry changed.
@@ -6353,7 +6351,7 @@ body.native-ui .city-tcr01 .governor-active-facts{gap:5px}
 
 /* C05 visual correction, CI302 1280x720: keep commands inside the playable viewport. */
 @media(min-width:1000px) and (min-height:650px){
- body.native-ui .city-tcr01 .city175-management[open]>.city-drawer-content{height:calc(100dvh - 177px)!important;max-height:calc(100dvh - 177px)!important;overscroll-behavior:contain;scrollbar-gutter:stable}
+ body.native-ui .city-tcr01 .city175-management[open]>.city-drawer-content{overscroll-behavior:contain;scrollbar-gutter:stable}
  body.native-ui .city-tcr01 .c05-policy-body{grid-template-columns:1fr 1fr;gap:12px;padding:8px}
  .c05-policy-group{min-width:0;padding:8px;border:1px solid #9a9a704f;border-radius:6px;background:radial-gradient(ellipse at 20% 0%,#2e4541,#142e37 65%)}
  .c05-policy-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}

@@ -1,0 +1,62 @@
+/* City presentation owner — Map First R4.1 visual contract.
+   Only layout, window geometry and compact HUD. Legacy material and asset styles remain in their existing sheets. */
+/* R3: one stable city viewport across inspector and management states. */
+body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .art07-body.city174-stage{
+ position:relative;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 66px!important;gap:4px;min-height:0;
+}
+body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .art07-body.city174-stage>.art07-map{
+ position:relative!important;inset:auto!important;width:100%!important;height:100%!important;grid-column:1!important;grid-row:1!important;visibility:visible!important;opacity:1;pointer-events:auto;min-width:0;min-height:0;
+}
+body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .art07-body.city174-stage>.art07-map>.art01-camera{position:absolute!important;inset:0!important;width:auto!important;height:auto!important}
+body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city174-dock>.city174-action-group{display:grid!important;grid-template-columns:minmax(0,1fr) 116px!important}
+body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city174-dock .city-r3-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city174-context[hidden]{display:none!important}
+
+
+
+
+
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-region-rail{display:none!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-stage>.city174-context.art07-expanded{
+ position:absolute!important;inset:12px 12px 82px auto!important;grid-column:auto!important;grid-row:auto!important;width:min(420px,calc(100% - 24px))!important;height:auto!important;max-height:none!important;z-index:1200!important;min-height:0!important;overflow:hidden!important;
+ box-shadow:0 8px 30px #0009!important;border:1px solid #b5a070!important;
+}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-stage>.city174-context[data-city175-mode="catalog"]{inset:12px 12px 82px auto!important;width:min(760px,calc(100% - 24px))!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-context[data-city175-mode="catalog"] .art01-directory-body{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city175-management[open]>.city-drawer-content{
+ position:absolute!important;top:calc(100% + 8px)!important;left:auto!important;right:12px!important;bottom:auto!important;width:min(860px,calc(100vw - 40px))!important;height:auto!important;min-height:0!important;max-height:min(66vh,calc(100dvh - 200px))!important;overflow:auto!important;z-index:1400!important;box-shadow:0 12px 36px #000a!important;border:1px solid #b5a070!important;
+}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-stage>.city174-dock{
+ grid-column:1!important;grid-row:2!important;display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;height:66px!important;max-height:66px!important;min-height:0!important;padding:3px!important;overflow:hidden!important;gap:4px!important;
+}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-dock .city-r3-shortcut{grid-template-rows:26px auto!important;min-height:0!important;gap:2px!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-dock .city-r3-shortcut>img{height:26px!important;max-height:26px!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-dock .city174-specialty{display:none!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-dock .art01-guide{padding:3px 7px!important;gap:5px!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact>.panel-body{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding:6px!important;align-items:start}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact .city-queue-overview{margin:0!important;min-width:0!important;padding:0!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact .city-queue-job{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto 3px auto!important;gap:4px 6px!important;min-height:0!important;padding:5px!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact .construction-job-identity{min-width:0!important;min-height:28px!important;max-height:34px!important;padding:2px 4px!important;background:#243d35!important;box-shadow:none!important;color:#eadfc6!important;font-size:12px!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact .construction-job-identity span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact .p01-build-progress{grid-column:1/-1!important;position:relative!important;inset:auto!important;height:3px!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact .city-queue-actions{grid-column:1/-1!important;display:flex!important;justify-content:flex-end!important;gap:4px!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact .c05-queue-station-art{display:none!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-demolition-state{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;padding:6px 0}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-demolition-state small{color:#e5c78e;font-size:12px;line-height:1.35}
+body.native-ui.hud-focus #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .art07-body.city174-stage,body.native-ui.hud-hide-cityCommands #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .art07-body.city174-stage{grid-template-rows:minmax(0,1fr)!important}
+body.native-ui.hud-focus #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-stage>.city174-dock,body.native-ui.hud-hide-cityCommands #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-stage>.city174-dock{display:none!important}
+@media(max-width:850px){body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact>.panel-body{grid-template-columns:minmax(0,1fr)!important}}
+
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact .queue-card.c05-queue-station{
+ min-height:0!important;height:auto!important;display:flex!important;flex-direction:column!important;gap:5px!important;padding:8px!important;justify-content:center!important;
+}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact .c05-queue-station-foot{position:static!important;min-height:0!important;padding:3px!important;background:none!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact .c05-queue-station .queue-title{margin:0!important;min-height:0!important;padding:0!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact .c05-queue-station:before,body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact .c05-queue-station:after{display:none!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-dock .city174-governor .governor-quick{width:100%!important;min-width:0!important;box-sizing:border-box!important;grid-template-columns:28px minmax(0,1fr)!important;gap:3px!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-dock .city174-governor .governor-quick>:is(img,.premium-icon){width:28px!important;height:34px!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-dock .city174-governor .governor-quick>span{display:block!important;min-width:0!important;max-width:100%!important;text-align:left!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-dock .city174-governor .governor-quick>span>b{display:block!important;font-size:11px!important;line-height:1.25!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-dock .city174-governor .governor-quick>span>small{display:block!important;font-size:10px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+
+body.native-ui #scene[data-native-view="city"] .city-demolition-blocked{display:block;padding:4px 6px;font-size:12px;line-height:1.35;color:#e5c78e}

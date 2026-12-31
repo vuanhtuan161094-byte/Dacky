@@ -23,7 +23,7 @@ await mkdir(dist, { recursive: true });
 // The browser game uses the bundled catalog in src/catalog.js. Keep the
 // optional source/provenance export out of product builds; `npm run data:export`
 // remains available for an explicit local inspection artifact.
-for (const name of ['index.html','styles.css','native-ui.css','commercial-ui.css','manifest.webmanifest','sw.js','src','assets','factory-r2']) {
+for (const name of ['index.html','styles.css','native-ui.css','commercial-ui.css','city-presentation.css','manifest.webmanifest','sw.js','src','assets','factory-r2']) {
   await cp(path.join(root, name), path.join(dist, name), { recursive: true });
 }
 // R6: restore the owner's clear district layout and exact AI render masters.
@@ -78,7 +78,7 @@ await loadModule(entry);
 console.log(`Build module I/O: ${modules.size} reads; avoided ${modules.size} repeated reads (${moduleReadBytes} UTF-8 bytes).`);
 let bundle = `(()=>{const __factories={${[...modules].map(([id,body])=>`${JSON.stringify(id)}:${body}`).join(',')}};const __cache={};function __require(id){if(__cache[id])return __cache[id];const out=__cache[id]={};if(!__factories[id])throw Error('Module missing: '+id);return __factories[id](__require,out)}__require(${JSON.stringify(cleanId(entry))})})();`;
 let html = await readFile(path.join(root,'index.html'),'utf8');
-let css = (await Promise.all(['styles.css','native-ui.css','commercial-ui.css'].map(name=>readFile(path.join(root,name),'utf8')))).join('\n');
+let css = (await Promise.all(['styles.css','native-ui.css','commercial-ui.css','city-presentation.css'].map(name=>readFile(path.join(root,name),'utf8')))).join('\n');
 const worker=await readFile(path.join(root,'sw.js'),'utf8');
 const revision=(process.env.GITHUB_SHA||createHash('sha256').update(bundle).update(css).update(worker).update(html).digest('hex')).slice(0,12);
 html=html.replaceAll('__DACKY_BUILD_REV__',revision);
@@ -321,6 +321,7 @@ const embeddedSourceAssetMap=`(()=>{const table=${embeddedSourceAssetTable},look
 html = html.replace(/^\s*<link rel="manifest" href="\.\/manifest\.webmanifest">\n/m,'');
 html = html.replace(/^\s*<link rel="stylesheet" href="\.\/native-ui\.css">\n/m,'');
 html = html.replace(/^\s*<link rel="stylesheet" href="\.\/commercial-ui\.css">\n/m,'');
+html = html.replace(/^\s*<link rel="stylesheet" href="\.\/city-presentation\.css">\n/m,'');
 // Keep the opt-in master layer separately replaceable for fast offline design preview.
 const masterMarker='/* Shared native Art Kit.';
 const masterOffset=css.indexOf(masterMarker);
