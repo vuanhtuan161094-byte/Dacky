@@ -13,8 +13,8 @@ bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=Fals
 for c in list(bpy.data.collections):
     if c.name!='Collection' and c.users==0:bpy.data.collections.remove(c)
 scene=bpy.context.scene
-scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=20
-scene.cycles.use_denoising=True;scene.cycles.max_bounces=5
+scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=48
+scene.cycles.use_denoising=False;scene.cycles.max_bounces=5
 scene.cycles.diffuse_bounces=2;scene.cycles.glossy_bounces=2
 scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGBA'
 scene.render.resolution_percentage=100
