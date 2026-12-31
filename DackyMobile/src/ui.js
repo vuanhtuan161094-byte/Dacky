@@ -67,7 +67,7 @@ import { POOLS,COLLECTIONS,FESTIVAL,RANKS,collectionCounts,collectionBonus,rankC
 import { MATRIX_TIERS,COMBAT_SKILLS,LIVE_EVENTS,matrixStats,matrixRule,ascensionQuote,eventQuote,growthQuote,skillQuote,matrixCatalog } from './live-source-p1.js';
 import { experienceForLevel, recruitmentPromotion, worldOffer } from './simulated-world.js';
 import { getEndlessBattles,getPveEncounter, getMountainBattles, getEndgameBattles, pveAssaultProgress, pveLock, mountainQuestTarget, PVE_TROOPS } from './pve-campaign.js';
-import { outerConstructionFamily, isRetiredOuterProfile, BUILDINGS, CONTENT_EVIDENCE, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, LEGACY_BUZHOU_EQUIPMENT_RULES, LEGACY_BUZHOU_FLOORS, LEGACY_BUZHOU_FORMATIONS, LEGACY_BUZHOU_REWARDS, LEGACY_BUZHOU_SOURCE, LEGACY_CITY_GARRISON_SOURCE, LEGACY_CITY_GARRISONS, LEGACY_ELFLAND_FLOORS, LEGACY_ELFLAND_FORMATIONS, LEGACY_ELFLAND_LOCATIONS, LEGACY_ELFLAND_REWARD_RULES, LEGACY_ELFLAND_SOURCE, LEGACY_QUESTS, LEGACY_QUEST_SOURCE, MOBILE_SOURCE_DATABASE, QUESTS, RESOURCE_INFO, TECHNOLOGIES, TROOPS, WORLD_NODES, BUZHOU_FLOORS, TOWER_FLOORS } from './catalog.js';
+import { OUTER_BUILD_FAMILIES, PUBLIC_BUILDINGS, publicBuildingSourceId, outerConstructionFamily, isRetiredOuterProfile, BUILDINGS, CONTENT_EVIDENCE, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, LEGACY_BUZHOU_EQUIPMENT_RULES, LEGACY_BUZHOU_FLOORS, LEGACY_BUZHOU_FORMATIONS, LEGACY_BUZHOU_REWARDS, LEGACY_BUZHOU_SOURCE, LEGACY_CITY_GARRISON_SOURCE, LEGACY_CITY_GARRISONS, LEGACY_ELFLAND_FLOORS, LEGACY_ELFLAND_FORMATIONS, LEGACY_ELFLAND_LOCATIONS, LEGACY_ELFLAND_REWARD_RULES, LEGACY_ELFLAND_SOURCE, LEGACY_QUESTS, LEGACY_QUEST_SOURCE, MOBILE_SOURCE_DATABASE, QUESTS, RESOURCE_INFO, TECHNOLOGIES, TROOPS, WORLD_NODES, BUZHOU_FLOORS, TOWER_FLOORS } from './catalog.js';
 import { battleCommanderFrame, battleTroopFrame, battleTroopMaster, BATTLE_EFFECT_FRAMES } from './visual-art-catalog.js';
 import { gameplayQuestList,questQuote,itemUseRule,itemBuff,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,strategicQuote,populationCapacity,buzhouPlan,equipmentSets } from './gameplay-p15.js';
 import { civicActionQuote, constructionSpeedQuote, constructionCancelQuote, CITY_PLOT_TYPES, CITY_REPEATABLE, cityPlotIds, cityPlotReservation, cityInnerPage, cityInnerRequiredLevel, innerLandCapacity, cityPlotZone, cityPlotRecord, cityPlotChoices, cityPrimarySite, canDemolishPlot, highestBuildingLevel, trainingSites, trainingQueue, trainingAvailable, allTrainingQueues, allConstructionQueues, constructionQueueCapacity, cityPlotUnlocked, outerLandCapacity, quoteCityPlot, activeQuest, armyCount, armyPower, formatDuration, formatNumber, heroPower, inspectManualBattle, marchTroopCapacity, productionPerHour, capitalEconomyFlow, questProgress, quoteArtifactPurchase, quoteBuilding, quoteCityUpgrade, quoteGearEnhancement, quoteGearGemSocket, quoteGearGemRemoval, quoteGearStar, quoteItemPurchase, quoteItemSale, quoteResearch, quoteScouting, quoteTraining, quoteTrainingOrder, storageCapacity, TAX_POLICIES, newPlayerGuide, unlockedChapter } from './engine.js';
@@ -298,7 +298,7 @@ const itemArt=(item,cls='item-source-art',emptyKey='unknown')=>{
 };
 const libraryHeroById=new Map(HEROES.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
 const libraryItemById=new Map(ITEMS.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
-const libraryBuildingById=new Map(BUILDINGS.map(x=>[String(x.mobileSourceId??x.id),x]));
+const libraryBuildingById=new Map(PUBLIC_BUILDINGS.map(x=>[publicBuildingSourceId(x),x]));
 const libraryTroopById=new Map(TROOPS.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
 function libraryArt(category,record){
  const id=String(record.sourceId??record.id);
@@ -562,7 +562,7 @@ function satelliteManagementPanel(state) {
 
 }
 
-export const CITY_OUTER_IDS=Object.freeze(["lumber","quarry","farm","grove","mine","foundryfield"]);
+export const CITY_OUTER_IDS=OUTER_BUILD_FAMILIES;
 export const CITY_R9_LAYOUT=Object.freeze({"citadel":[720,194,290,179,140,"mobile-source/assets/map-ng/thanh/map005.webp"],"wall":[720,710,156,90,72,"mobile-source/flash/city/RES_DAK_IMAGE.png"],"government":[270,168,138,95,70,"mobile-source/flash/city/RES_GOVERNMENT_IMAGE.png"],"academy":[445,168,138,95,70,"mobile-source/flash/city/RES_SCHOOL_IMAGE.png"],"altar":[995,168,138,95,70,"mobile-source/flash/city/RES_CALLHERO_IMAGE.png"],"manor":[1170,168,138,95,70,"mobile-source/flash/city/RES_DAK_IMAGE.png"],"hostel":[230,293,138,95,70,"mobile-source/flash/city/RES_HOSTEL_IMAGE.png"],"embassy":[405,293,138,95,70,"mobile-source/flash/city/RES_HONGLUTEMPLE_IMAGE.png"],"clinic":[1035,293,138,95,70,"mobile-source/flash/city/RES_HOSPITAL_IMAGE.png"],"housing":[1210,293,138,95,70,"mobile-source/flash/city/RES_HOUSE_IMAGE.png"],"market":[230,407,138,95,70,"mobile-source/flash/city/RES_FSMARKET_IMAGE.png"],"granary":[405,407,138,95,70,"mobile-source/flash/city/RES_FSMARKET_IMAGE.png"],"storehouse":[1035,407,138,95,70,"mobile-source/flash/city/RES_HOUSE_IMAGE.png"],"caravan":[1210,407,138,95,70,"mobile-source/flash/city/RES_HORSESTALL_IMAGE.png"],"foundry":[230,521,138,95,70,"mobile-source/flash/city/RES_IRONSMITH_IMAGE.png"],"barracks":[570,521,138,95,70,"mobile-source/flash/city/RES_BARBACK_IMAGE.png"],"training":[870,521,138,95,70,"mobile-source/flash/city/RES_GYMKHANA_IMAGE.png"],"workshop":[1210,521,138,95,70,"mobile-source/flash/city/RES_ARTISANWORKSHOP_IMAGE.png"],"watch":[230,635,138,95,70,"mobile-source/flash/city/RES_WARFLAMESTAGE_IMAGE.png"],"skirmisher":[570,635,138,95,70,"mobile-source/flash/city/RES_SkirmisherBarrack_IMAGE.png"],"stable":[870,635,138,95,70,"mobile-source/flash/city/RES_HORSESTALL_IMAGE.png"],"lumber":[230,195,153,94,72,"mobile-source/flash/city/RES_LUMBERYARD_IMAGE.png"],"grove":[230,320,153,94,72,"mobile-source/flash/city/RES_LUMBERYARD_IMAGE.png"],"quarry":[1210,195,153,94,72,"mobile-source/flash/city/RES_QUARRY_IMAGE.png"],"mine":[1210,320,153,94,72,"mobile-source/flash/city/RES_IRONOREFIELD_IMAGE.png"],"farm":[720,570,153,94,72,"mobile-source/flash/city/RES_CROPLAND_IMAGE.png"],"foundryfield":[1210,570,153,94,72,"mobile-source/flash/city/RES_IRONSMITH_IMAGE.png"]});
 export const CITY_EXTRA_LAYOUT=Object.freeze({"i1":[570,293,138,95,70],"i2":[870,293,138,95,70],"i3":[570,407,138,95,70],"i4":[870,407,138,95,70],"i5":[405,521,138,95,70],"i6":[1035,521,138,95,70],"i7":[405,635,138,95,70],"i8":[1035,635,138,95,70],"i9":[1210,635,138,95,70],"o1":[550,570,153,94,72],"o2":[390,320,153,94,72],"o3":[1050,320,153,94,72],"o4":[390,195,153,94,72],"o5":[550,195,153,94,72],"o6":[720,195,153,94,72],"o7":[890,195,153,94,72],"o8":[1050,195,153,94,72],"o9":[550,320,153,94,72],"o10":[720,320,153,94,72],"o11":[890,320,153,94,72],"o12":[230,445,153,94,72],"o13":[390,445,153,94,72],"o14":[550,445,153,94,72],"o15":[720,445,153,94,72],"o16":[890,445,153,94,72],"o17":[1050,445,153,94,72],"o18":[1210,445,153,94,72],"o19":[230,570,153,94,72],"o20":[390,570,153,94,72],"o21":[890,570,153,94,72],"o22":[1050,570,153,94,72],"o23":[230,695,153,94,72],"o24":[390,695,153,94,72],"o25":[550,695,153,94,72],"o26":[720,695,153,94,72],"o27":[890,695,153,94,72],"o28":[1050,695,153,94,72],"o29":[1210,695,153,94,72],"o30":[390,78,153,94,72],"o31":[1050,78,153,94,72]});
 // P01: presentation anchors on the current 1440 x 760 terrain paintings.
@@ -811,7 +811,7 @@ export function cityConstructionPlan(state,id,now=state.lastTickAt){
  const fixed=!zone,existing=[],empty=[],pending=[];
  if(fixed)return {id,zone:'inner',fixed:true,existing,empty,pending,queueFull,repeatable:false};
  for(const site of cityPlotIds(zone)){
-  const record=cityPlotRecord(state,site),job=cityPlotReservation(state,site)||jobs.find(j=>!j.plotId&&j.buildingId===id&&record?.primary);
+  const record=cityPlotRecord(state,site),job=cityPlotReservation(state,site)||jobs.find(j=>!j.plotId&&j.buildingId===record?.buildingId&&record?.primary);
   if(record&&outerConstructionFamily(record.buildingId)===id){existing.push({id:site,buildingId:record.buildingId,level:record.level,primary:record.primary,busy:!!job});continue;}
   if(job&&outerConstructionFamily(job.buildingId)===id&&!record){pending.push({id:site,level:job.level});continue;}
   if(record||job||!cityPlotUnlocked(state,site)||!cityPlotChoices(state,site).includes(id))continue;
@@ -826,7 +826,7 @@ export function cityConstructionPlan(state,id,now=state.lastTickAt){
  return {id,zone,fixed:false,existing,empty:placementBlocked?[]:empty,pending,queueFull,repeatable:CITY_REPEATABLE.includes(id),placementBlocked};
 }
 function citySiteLabel(id){
- return (cityPlotZone(id)==='outer'?'Ngoại thành':cityInnerPage(id)===2?'Nội thành II':'Nội thành I')+' · '+(id.startsWith('b-')?'Ô '+(CITY_PLOT_TYPES[cityPlotZone(id)].indexOf(id.slice(2))+1):'Lô '+id.slice(1));
+ return (cityPlotZone(id)==='outer'?'Ngoại thành':cityInnerPage(id)===2?'Nội thành II':'Nội thành I')+' · '+(id.startsWith('b-')?'Ô '+(cityPlotIds(cityPlotZone(id)).indexOf(id)+1):'Lô '+id.slice(1));
 }
 // Presentation only: retain the exact paid action and effective native quote.
 function cityDecisionHead(state,b,level,q,location,quest=null){
@@ -872,6 +872,7 @@ function p2BuildingPanel(b,level,state,now){
 
 const CITY_ART_REPLACEMENTS = new Set(['foundryfield','storehouse','grove','caravan','granary','farm','lumber','quarry','mine','manor','watch','workshop','stable','academy','embassy','housing','skirmisher','market','citadel','wall','government','altar','hostel','clinic','foundry','barracks','training']);
 export function cityBuildingArtPath(id,level=0) {
+  id=outerConstructionFamily(id);
   return CITY_ART_REPLACEMENTS.has(id)
     ? './assets/city-refinement/' + id + '.webp'
     : './assets/art09-buildings/' + id + '.webp';
@@ -916,10 +917,27 @@ function p03SupplyText(q){
 function p03LaborText(q){
  return 'Lao động '+fmt(q.available)+' / '+g04Rate(q.total)+' cần · chưa dùng '+g04Rate(q.free)+' · '+Object.entries(q.delta).filter(([k])=>k!=='jade').map(([k,n])=>RESOURCE_INFO[k].short+' '+g04Signed(n)+'/h').join(' · ')+' · Chênh lệch so với sản lượng hiện tại.';
 }
+// Public labor industries group compatibility profiles without changing the
+// allocation calculation or saved MANUAL/PRIORITY choices.
+export function laborPresentationGroups(q){
+ const groups=new Map();
+ for(const row of q.rows){const id=outerConstructionFamily(row.id);if(!groups.has(id))groups.set(id,{id,rows:[],demand:0,allocated:0});const g=groups.get(id);g.rows.push(row);g.demand+=row.demand;g.allocated+=row.allocated;}
+ return [...groups.values()];
+}
+function laborGroupText(g){return g04Rate(g.allocated)+' / '+g04Rate(g.demand)+' người';}
 function p03LaborPanel(state,cityId){
  const active=cityLaborPolicy(state,cityId),draft=p03LaborDrafts.get(cityId)||{mode:active.mode,manual:active.mode==='MANUAL'?active.choices:{},priority:active.mode==='PRIORITY'?active.choices:{}},q=quoteCityLabor(state,cityId,draft.mode,draft[draft.mode==='PRIORITY'?'priority':'manual']);
  if(!q)return '';
- return '<details data-p03-labor-city="'+esc(cityId)+'"><summary>Phân bổ lao động</summary><small>Đang áp dụng: '+({AUTO:'Tự động',MANUAL:'Theo tỷ lệ',PRIORITY:'Theo ưu tiên'}[active.mode])+' · Xem trước rồi xác nhận để lưu và đổi sản lượng.</small><select class="input" data-p03-labor-mode>'+[['AUTO','Tự động'],['MANUAL','Tỷ lệ theo ngành'],['PRIORITY','Ưu tiên']].map(([id,n])=>'<option value="'+id+'"'+(draft.mode===id?' selected':'')+'>'+n+'</option>').join('')+'</select><small data-p03-labor-result>'+esc(p03LaborText(q))+'</small>'+q.rows.map(row=>'<div class="setting-row" data-p03-labor-row="'+row.id+'"><span>'+esc((BUILDINGS.find(b=>b.id===row.id)?.name||row.id)+(isRetiredOuterProfile(row.id)?' (hồ sơ cũ)':''))+' · '+g04Rate(row.demand)+' cần</span><label '+(draft.mode==='MANUAL'?'':'hidden')+' data-p03-manual-wrap>Tỷ lệ % <input class="input" type="number" min="0" max="100" data-p03-manual="'+row.id+'" value="'+(draft.manual[row.id]||0)+'"></label><label '+(draft.mode==='PRIORITY'?'':'hidden')+' data-p03-priority-wrap>Ưu tiên <select class="input" data-p03-priority="'+row.id+'">'+[['low','Thấp'],['normal','Vừa'],['high','Cao']].map(([id,n])=>'<option value="'+id+'"'+((draft.priority[row.id]||'normal')===id?' selected':'')+'>'+n+'</option>').join('')+'</select></label><small data-p03-labor-value>'+g04Rate(row.allocated)+' người · '+g04Rate(row.factor*100)+'%</small></div>').join('')+'<button type="button" class="button" data-action="setLaborAllocation">Áp dụng phân bổ</button></details>';
+ const controls=(row,label,hidden=false)=>'<div class="setting-row" data-p03-labor-row="'+row.id+'"'+(hidden?' hidden style="display:none"':'')+'><span>'+esc(label)+' · '+g04Rate(row.demand)+' cần</span><label '+(draft.mode==='MANUAL'?'':'hidden')+' data-p03-manual-wrap>Tỷ lệ % <input class="input" type="number" min="0" max="100" data-p03-manual="'+row.id+'" value="'+(draft.manual[row.id]||0)+'"></label><label '+(draft.mode==='PRIORITY'?'':'hidden')+' data-p03-priority-wrap>Ưu tiên <select class="input" data-p03-priority="'+row.id+'">'+[['low','Thấp'],['normal','Vừa'],['high','Cao']].map(([id,n])=>'<option value="'+id+'"'+((draft.priority[row.id]||'normal')===id?' selected':'')+'>'+n+'</option>').join('')+'</select></label><small data-p03-labor-value>'+g04Rate(row.allocated)+' người · '+g04Rate(row.factor*100)+'%</small></div>';
+ const groups=laborPresentationGroups(q).map(g=>{
+  const name=BUILDINGS.find(b=>b.id===g.id)?.name||g.id;
+  const retained=g.rows.some(r=>isRetiredOuterProfile(r.id)&&(r.demand>0||(draft.manual[r.id]||0)>0));
+  if(!retained)return '<div data-p03-labor-family="'+g.id+'">'+g.rows.map(row=>controls(row,name,isRetiredOuterProfile(row.id))).join('')+'</div>';
+  // Existing owners may have different paid labor profiles. Keep their exact
+  // settings editable inside ONE public family, not as extra industry types.
+  return '<details data-p03-labor-family="'+g.id+'"><summary>'+esc(name)+' · <span data-p03-family-total>'+esc(laborGroupText(g))+'</span></summary><small>Phân bổ theo lô đã xây; thông số đầu tư cũ được bảo toàn.</small>'+g.rows.map(row=>controls(row,isRetiredOuterProfile(row.id)?'Lô bảo lưu':'Lô tiêu chuẩn')).join('')+'</details>';
+ }).join('');
+ return '<details data-p03-labor-city="'+esc(cityId)+'"><summary>Phân bổ lao động</summary><small>Đang áp dụng: '+({AUTO:'Tự động',MANUAL:'Theo tỷ lệ',PRIORITY:'Theo ưu tiên'}[active.mode])+' · Xem trước rồi xác nhận để lưu và đổi sản lượng.</small><select class="input" data-p03-labor-mode>'+[['AUTO','Tự động'],['MANUAL','Tỷ lệ theo ngành'],['PRIORITY','Ưu tiên']].map(([id,n])=>'<option value="'+id+'"'+(draft.mode===id?' selected':'')+'>'+n+'</option>').join('')+'</select><small data-p03-labor-result>'+esc(p03LaborText(q))+'</small>'+groups+'<button type="button" class="button" data-action="setLaborAllocation">Áp dụng phân bổ</button></details>';
 }
 export function refreshP03Labor(state,panel){
  if(!panel)return;const cityId=panel.dataset.p03LaborCity,mode=panel.querySelector('[data-p03-labor-mode]').value;
@@ -927,8 +945,8 @@ export function refreshP03Labor(state,panel){
  for(const e of panel.querySelectorAll('[data-p03-manual-wrap]'))e.hidden=mode!=='MANUAL';
  for(const e of panel.querySelectorAll('[data-p03-priority-wrap]'))e.hidden=mode!=='PRIORITY';
  const result=panel.querySelector('[data-p03-labor-result]');
- try{const q=quoteCityLabor(state,cityId,mode,mode==='PRIORITY'?priority:manual);if(!q)throw Error('Thành đã mất');p03LaborDrafts.set(cityId,{mode,manual,priority});result.textContent=p03LaborText(q);for(const row of q.rows){const el=panel.querySelector('[data-p03-labor-row="'+row.id+'"] [data-p03-labor-value]');if(el)el.textContent=g04Rate(row.allocated)+' người · '+g04Rate(row.factor*100)+'%';}}
- catch(e){result.textContent=e.message;for(const el of panel.querySelectorAll('[data-p03-labor-value]'))el.textContent='—';}
+ try{const q=quoteCityLabor(state,cityId,mode,mode==='PRIORITY'?priority:manual);if(!q)throw Error('Thành đã mất');p03LaborDrafts.set(cityId,{mode,manual,priority});result.textContent=p03LaborText(q);for(const row of q.rows){const el=panel.querySelector('[data-p03-labor-row="'+row.id+'"] [data-p03-labor-value]');if(el)el.textContent=g04Rate(row.allocated)+' người · '+g04Rate(row.factor*100)+'%';}for(const g of laborPresentationGroups(q)){const el=panel.querySelector('[data-p03-labor-family="'+g.id+'"] [data-p03-family-total]');if(el)el.textContent=laborGroupText(g);}}
+ catch(e){result.textContent=e.message;for(const el of panel.querySelectorAll('[data-p03-labor-value],[data-p03-family-total]'))el.textContent='—';}
 }
 
 // Keep this draft presentation-only; never store it in Save or change the Engine.
@@ -1085,7 +1103,7 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
   const cityPurpose=b=>b.id==='citadel'?'capital':['academy','altar','manor','hostel'].includes(b.id)?'immortal':['barracks','training','clinic','wall','watch','workshop','skirmisher','stable'].includes(b.id)?'military':'economy';
   const cityPurposeLabels={capital:'Trung tâm',economy:'Nội chính & kinh tế',military:'Quân vụ & phòng thủ',immortal:'Tu tiên & khoa kỹ'};
   const directory=!uiState.cityDirectoryOpen?'':Object.entries(cityPurposeLabels).map(([group,label])=>{
-    const rows=BUILDINGS.filter(b=>!isRetiredOuterProfile(b.id)&&cityPurpose(b)===group);
+    const rows=PUBLIC_BUILDINGS.filter(b=>cityPurpose(b)===group);
     return `<section data-city174-purpose="${group}"><h4>${esc(label)} <small>${rows.length}</small></h4><div class="art01-directory-grid">${rows.map(b=>{
       const plan=cityConstructionPlan(state,b.id,now),lv=highestBuildingLevel(state,b.id),site=plan.existing[0]?.id||plan.empty[0]?.id,quote=p3BuildingQuote(state,site?quoteCityPlot(state,site,cityPlotRecord(state,site)?.buildingId||b.id):quoteBuilding(state,b.id),now),pending=plan.pending.length>0||!!plan.existing[0]?.busy||plan.fixed&&constructionRows.some(({queue:r})=>!r.cityId&&r.buildingId===b.id);
       const noSite=!plan.fixed&&!site&&!pending;
@@ -1105,7 +1123,7 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
   const reason=q?(selectedPending?'Đang thi công':busy?'Thợ xây đang bận':q.maxed?'Đã đạt cấp tối đa':q.locked?'Chưa đủ điều kiện':!isAffordable(state,q.cost)?'Chưa đủ vật tư để nâng cấp':'Sẵn sàng'):'';
   const shortcut=selected?cityBuildingShortcut(selected.id,selectedLevel):'';
   const legacyConfirm=selected?button('upgrade',selectedLevel?'Xác nhận nâng cấp':'Xác nhận xây',Boolean(block),'button art01-upgrade',`data-building="${esc(selected.id)}"`):'';
-  const legacyInspector=selected?`<aside class="art01-inspector city-r1-inspector" role="region" aria-label="Công trình đã chọn"><button data-action="cityClose" class="art01-close" aria-label="Đóng">×</button><div class="art01-building-detail">${cityDecisionHead(state,selected,selectedLevel,q,selected.id==='citadel'?'Cung điện':CITY_OUTER_IDS.includes(selected.id)?'Ngoại thành':'Nội thành',uiState.cityQuestBuilding?.id===selected.id?uiState.cityQuestBuilding:null)}${shortcut}<details class="city-secondary-build"><summary>Chức năng và thông số đầy đủ</summary>${p2BuildingPanel(selected,selectedLevel,state,now)}</details></div>${cityConfirmFooter(state,selected,q,!block,legacyConfirm,reason,constructionCount,constructionCap)}</aside>`:'';
+  const legacyInspector=selected?`<aside class="art01-inspector city-r1-inspector" role="region" aria-label="Công trình đã chọn"><button data-action="cityClose" class="art01-close" aria-label="Đóng">×</button><div class="art01-building-detail">${cityDecisionHead(state,selected,selectedLevel,q,selected.id==='citadel'?'Cung điện':CITY_OUTER_IDS.includes(outerConstructionFamily(selected.id))?'Ngoại thành':'Nội thành',uiState.cityQuestBuilding?.id===selected.id?uiState.cityQuestBuilding:null)}${shortcut}<details class="city-secondary-build"><summary>Chức năng và thông số đầy đủ</summary>${p2BuildingPanel(selected,selectedLevel,state,now)}</details></div>${cityConfirmFooter(state,selected,q,!block,legacyConfirm,reason,constructionCount,constructionCap)}</aside>`:'';
   const chosenPlot=selectedPlot&&Object.hasOwn(allPlots,selectedPlot)?selectedPlot:null;
   const plotRecord=chosenPlot?cityPlotRecord(state,chosenPlot):null;
   const plotOrdinal=chosenPlot?pagePlots.indexOf(chosenPlot)+1:0;
@@ -1160,7 +1178,7 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
     const [x,y,w,h]=cityDisplayLot(id,cityZone,oldLot);
     const p=cityPlotRecord(state,id),plotQueue=constructionRows.map(row=>row.queue).find(q=>!q.cityId&&(q.plotId===id||q.primarySite===id||Boolean(p?.primary&&q.buildingId===p.buildingId&&!q.plotId))),pending=Boolean(plotQueue),kind=p?.buildingId||(pending?plotQueue.buildingId:null),b=BUILDINGS.find(b=>b.id===kind),lv=p?.level||0,unlocked=cityPlotUnlocked(state,id);
     const title=b?b.name+' · cấp '+lv:unlocked?'Đất trống':cityZone==='inner'?'Đất chưa mở · Tử Vi Thành cấp '+cityInnerRequiredLevel(id):'Đất chưa mở';
-    return `<button class="city-building building-card city-extra-plot" data-action="cityPlotSelect" data-plot="${id}" ${p?.primary?`data-building="${esc(p.buildingId)}"`:''} data-occupied="${!!p}" data-build-eligible="${eligibleSites.has(id)}" data-type="${esc(kind||'')}" data-building-state="${pending?'building':lv?'built':'foundation'}" data-unlocked="${unlocked}" data-art-tier="${buildingArtTier(lv)}" aria-pressed="${selectedPlot===id}" style="--bx:${x/14.4}%;--by:${y/7.6}%;--depth:${Math.round(y)};--lot-w:${w/14.4}%;--lot-h:${h/7.6}%" title="${esc(title)}" aria-label="${esc(title)}">${b?`<span class="city-building-art"><img src="${esc(assetUrl(cityBuildingArtPath(b.id,lv)))}" alt="" loading="eager"></span>`:''}<span class="city-building-info"><b>${esc(b?b.name:title)}</b></span><span class="city-building-level">${pending?'⚒':lv||(unlocked?'+':'·')}</span>${pending?`<span class="city176-work-fx" aria-hidden="true"><i></i></span><span class="art09-build-timer" data-queue-time="${plotQueue.finishAt}">${formatDuration(Math.max(0,plotQueue.finishAt-now))}</span>${cityQueueProgress(plotQueue,now)}`:''}</button>`;
+    return `<button class="city-building building-card city-extra-plot" data-action="cityPlotSelect" data-plot="${id}" ${p?.primary?`data-building="${esc(p.buildingId)}"`:''} data-occupied="${!!p}" data-build-eligible="${eligibleSites.has(id)}" data-type="${esc(outerConstructionFamily(kind)||'')}" data-building-state="${pending?'building':lv?'built':'foundation'}" data-unlocked="${unlocked}" data-art-tier="${buildingArtTier(lv)}" aria-pressed="${selectedPlot===id}" style="--bx:${x/14.4}%;--by:${y/7.6}%;--depth:${Math.round(y)};--lot-w:${w/14.4}%;--lot-h:${h/7.6}%" title="${esc(title)}" aria-label="${esc(title)}">${b?`<span class="city-building-art"><img src="${esc(assetUrl(cityBuildingArtPath(b.id,lv)))}" alt="" loading="eager"></span>`:''}<span class="city-building-info"><b>${esc(b?b.name:title)}</b></span><span class="city-building-level">${pending?'⚒':lv||(unlocked?'+':'·')}</span>${pending?`<span class="city176-work-fx" aria-hidden="true"><i></i></span><span class="art09-build-timer" data-queue-time="${plotQueue.finishAt}">${formatDuration(Math.max(0,plotQueue.finishAt-now))}</span>${cityQueueProgress(plotQueue,now)}`:''}</button>`;
   }).join('');
   const resources=cityZone==='outer' ? cityProductionRows(state) : '';
   const zoneHelp=palace?'Cung điện · quản lý toàn thành':cityZone==='outer'?'Ngoại thành · sản xuất tài nguyên':innerPage===2?'Nội thành II · đất mở rộng':'Nội thành I · công trình chính';
@@ -2441,7 +2459,7 @@ function lib22Records(category){
  const records=MOBILE_SOURCE_DATABASE.categories[category]||[];
  if(category==='cong-trinh'){
   const known=new Set(records.map(lib22Id));
-  return [...records,...BUILDINGS.filter(b=>!known.has(String(b.mobileSourceId??b.id))).map(b=>({sourceId:String(b.mobileSourceId??b.id),name:b.name}))];
+  return [...records,...PUBLIC_BUILDINGS.filter(b=>!known.has(publicBuildingSourceId(b))).map(b=>({sourceId:publicBuildingSourceId(b),name:b.name}))];
  }
  return records;
 }
@@ -2456,7 +2474,7 @@ function lib22Projection(category,record,state){
  let status=historical?'Hồ sơ lịch sử':'Chỉ tham khảo',facts=[],body='',route='';
  if(hero){status='Có trong danh mục thần tiên';facts=[['Phẩm chất',hero.mobileQuality||hero.quality],['Hệ',ELEMENT_NAMES[hero.element]||'Chưa xác định'],['Vai trò',hero.mobileOccupation||hero.role],['Đã sở hữu',state.heroes.some(h=>h.id===hero.id)?'Có':'Chưa']];body='Chỉ số chiến đấu phụ thuộc cấp, trang bị, binh chủng và pháp bảo.';route='heroes';}
  else if(troop){const row=d08Troop(id);status=row?'Binh chủng huấn luyện':'Chỉ tham khảo';facts=row?[...Object.entries(row.stats||{}),['Binh hệ',row.family],['Dân số / quân',row.population],['Thời gian cơ sở (giây)',row.baseSeconds]]:[];if(row){body='<div class="lib22-cost">'+r3ResourceChips(row.cost)+'</div><small>Chi phí cơ sở mỗi quân; điều kiện và thời gian thực tế xem tại Binh doanh.</small>';route='army';}}
- else if(building){status='Công trình trong game';facts=[['Khu vực',building.zone],['Cấp tối đa',building.maxLevel],['Cấp tại kinh đô',state.levels[building.id]||0]];body='Xem điều kiện, chi phí và tác dụng từng cấp tại Thành trì.';route='city';}
+ else if(building){status='Công trình trong game';facts=[['Khu vực',building.zone],['Cấp tối đa',building.maxLevel],['Cấp cao nhất tại kinh đô',highestBuildingLevel(state,building.id)]];body='Xem điều kiện, chi phí và tác dụng từng cấp tại Thành trì.';route='city';}
  else if(tech){const n=Number(tech.id.split('-').at(-1));status='Nghiên cứu trong game';facts=[['Cấp hiện tại',state.technologies[tech.id]||0],['Cấp tối đa',tech.maxLevel]];body=lib22TechText[n-1]||'';route='tech';}
  else if(item){const row=d08Item(id),held=archivedProductItem(id)||Boolean(row?.hold);status=held?'Bảo lưu · không xác nhận hiệu lực':row?'Có hồ sơ vật phẩm':'Có trong danh mục';facts=[['Loại',item.mobileGroup||item.type],['Phẩm chất',item.mobileQuality],['Vị trí',item.mobileEquipmentSlot],['Cấp yêu cầu',item.mobileRequiredLevel],['Trong túi',state.items.filter(x=>x===item.id).length]];body=held?'Vật phẩm đã sở hữu được giữ nguyên. Không mặc định hiệu lực hoặc nguồn nhận mới.':typeof row?.localEffect==='string'?esc(lib22Clean(row.localEffect)):'Xem điều kiện sử dụng, trang bị hoặc đổi tại giao diện tương ứng.';route='inventory';}
  else if(city){status='Địa điểm trên thế giới';facts=[['Loại',city.kind],['Tọa độ',city.col!=null&&city.row!=null?city.col+', '+city.row:null]];body='Đội hình phòng thủ, quyền sở hữu và sản lượng có thể thay đổi. Xem trạng thái hiện tại trên bản đồ.';route='world';}

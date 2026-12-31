@@ -106,6 +106,8 @@ export const BUILDINGS=Object.freeze([...oldBuildings,...extraBuildings]);
 export const OUTER_BUILD_FAMILIES=Object.freeze(['farm','grove','mine','foundryfield']);
 export const isRetiredOuterProfile=id=>id==='lumber'||id==='quarry';
 export const outerConstructionFamily=id=>id==='lumber'?'grove':id==='quarry'?'mine':id;
+export const PUBLIC_BUILDINGS=Object.freeze(BUILDINGS.filter(b=>!isRetiredOuterProfile(b.id)));
+export const publicBuildingSourceId=b=>b.id==='grove'?'10':b.id==='mine'?'11':String(b.mobileSourceId??b.id);
 export function buildingFamilyLevel(s,id){
  const family=outerConstructionFamily(id),matches=x=>outerConstructionFamily(x)===family;
  return Math.max(0,...Object.entries(s.levels||{}).filter(([k])=>matches(k)).map(([,v])=>Number(v)||0),...Object.values(s.cityPlots||{}).filter(p=>matches(p.buildingId)).map(p=>Number(p.level)||0));

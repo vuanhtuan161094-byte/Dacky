@@ -35,7 +35,7 @@ import {renderMap02Chunk,map02RenderBounds,map02TerrainKey,syncMap02Markers} fro
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
 import { constructionSpeedQuote, constructionCancelQuote, allConstructionQueues, allTrainingQueues, cityPlotRecord, cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide, marchTroopCapacity, unlockedChapter } from './engine.js';
-import { BUILDINGS, QUESTS, HEROES, WORLD_NODES, TROOPS, LEGACY_ELFLAND_LOCATIONS, ITEMS } from './catalog.js';
+import { outerConstructionFamily, BUILDINGS, QUESTS, HEROES, WORLD_NODES, TROOPS, LEGACY_ELFLAND_LOCATIONS, ITEMS } from './catalog.js';
 import {questDestination,guideQuestObjective} from './quest-navigation.js';
 import {D07_TASKS} from './d07-runtime.js';
 import {getMountainBattles,getEndgameBattles,pveLock,mountainQuestTarget} from './pve-campaign.js';
@@ -309,7 +309,7 @@ function completedHudLinks(before){
   links.push({label:label+' · cấp '+level,onClick:route(()=>{
    if(q.cityId)return satellite(q);
    const site=q.plotId||q.primarySite||cityPrimarySite(game,q.buildingId);
-   uiState.cityZone=site?cityPlotZone(site)||'inner':CITY_OUTER_IDS.includes(q.buildingId)?'outer':'inner';
+   uiState.cityZone=site?cityPlotZone(site)||'inner':CITY_OUTER_IDS.includes(outerConstructionFamily(q.buildingId))?'outer':'inner';
    uiState.cityInnerPage=site?cityInnerPage(site)||1:1;uiState.cityPlotId=site||null;uiState.cityBuildingId=site?null:q.buildingId;uiState.cityResetCamera=true;setView('city');
   })});
  }
@@ -1254,7 +1254,7 @@ document.body.addEventListener('click', async event => {
     case 'opsBuild':{
       const city=button.dataset.city,id=button.dataset.building,plot=button.dataset.plot;setView('city');
       if(city!=='capital'){const drawer=document.querySelector('.city-management-drawer');if(drawer&&!drawer.open)drawer.querySelector('summary')?.click();return;}
-      const site=plot||cityPrimarySite(game,id),zone=site?cityPlotZone(site):CITY_OUTER_IDS.includes(id)?'outer':'inner';uiState.cityZone=zone||'inner';uiState.cityInnerPage=cityInnerPage(site);uiState.cityPlotId=site||null;uiState.cityBuildingId=site?null:id;uiState.cityResetCamera=true;renderCurrent();return;
+      const site=plot||cityPrimarySite(game,id),zone=site?cityPlotZone(site):CITY_OUTER_IDS.includes(outerConstructionFamily(id))?'outer':'inner';uiState.cityZone=zone||'inner';uiState.cityInnerPage=cityInnerPage(site);uiState.cityPlotId=site||null;uiState.cityBuildingId=site?null:id;uiState.cityResetCamera=true;renderCurrent();return;
     }
     case 'opsGoto':{
       const v=button.dataset.target;if(v==='heroes'){uiState.selectedHeroId=button.dataset.hero;uiState.heroRosterPage=Math.floor(Math.max(0,game.heroes.findIndex(h=>h.id===button.dataset.hero))/(innerHeight<500?3:6));uiState.heroTab=button.dataset.heroTab==='formation'?'formation':'growth';uiState.p02GrowthTab='cultivation';uiState.nativeRosterAssignment='all';uiState.nativeRosterQuery='';}

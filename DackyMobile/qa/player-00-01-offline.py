@@ -2935,6 +2935,40 @@ try:
                             need(sorted(x["id"] for x in rows)==sorted(['farm','grove','mine','foundryfield']),"Wrong starter outer plots "+str(rows))
                             creation["starterOuter"]=rows
                             capture(page,path=str(OUT/'outer-starter-four.png'),animations='disabled')
+                            if os.getenv("DACKY_OUTER_FAMILY_AUDIT")=="1":
+                                # Verify all public fresh-account surfaces, not just the initial map.
+                                empty=page.locator('.city-extra-plot[data-unlocked="true"][data-occupied="false"]').first
+                                empty.click()
+                                picker=page.locator('.city-plot-picker:visible .city-plot-type')
+                                need(picker.evaluate_all("(xs)=>xs.map(e=>e.dataset.building)")==['farm','grove','mine','foundryfield'],'Duplicate picker family')
+                                need(picker.locator('b').all_text_contents()==['Ruộng lúa','Trại gỗ','Mỏ đá','Mỏ đồng'],'Wrong picker labels')
+                                capture(page,path=str(OUT/'outer-family-picker.png'),animations='disabled')
+                                page.locator('.art01-inspector:visible [data-action="cityClose"]').click()
+                                page.locator('.city174-map-tools [data-action="cityDirectory"]').click()
+                                directory=page.locator('.art01-directory:visible')
+                                need(directory.locator('[data-building="lumber"],[data-building="quarry"]').count()==0,'Old directory profile')
+                                for id in ['farm','grove','mine','foundryfield']:
+                                    need(directory.locator('[data-building="'+id+'"]').count()==1,'Directory family '+id)
+                                page.locator('.art01-directory:visible [data-action="cityDirectory"]').click()
+                                page.locator('.city-management-drawer > summary').click()
+                                page.locator('#native-city-tab-production').click()
+                                budget=page.locator('[data-p01-budget-city="capital"]')
+                                budget.locator(':scope > summary').click()
+                                labor=budget.locator('[data-p03-labor-city="capital"]')
+                                labor.locator(':scope > summary').click()
+                                need(labor.locator('[data-p03-labor-family]').count()==6,'Expected six economic industries including forge and market')
+                                need(labor.locator('[data-p03-labor-row="lumber"]:visible,[data-p03-labor-row="quarry"]:visible').count()==0,'Inactive legacy labor profile visible')
+                                capture(page,path=str(OUT/'outer-family-labor.png'),animations='disabled')
+                                page.locator('#primary-nav [data-view="library"]').click()
+                                page.locator('[data-source-category]').select_option('cong-trinh')
+                                page.locator('#source-query').fill('Trại gỗ')
+                                page.locator('form[data-form="source-search"] button').click()
+                                need(page.locator('.lib22-entry h3').all_text_contents()==['Trại gỗ'],'Duplicate wood library entry')
+                                page.locator('#source-query').fill('Mỏ đá')
+                                page.locator('form[data-form="source-search"] button').click()
+                                need(page.locator('.lib22-entry h3').all_text_contents()==['Mỏ đá'],'Duplicate stone library entry')
+                                capture(page,path=str(OUT/'outer-family-library.png'),animations='disabled')
+                                creation["outerFamilyAudit"]={'status':'PASS','picker':4,'directory':4,'laborFamilies':6,'woodLibrary':1,'stoneLibrary':1}
                             need(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Starter outer errors')
                         if os.getenv("DACKY_PLAYER_SCOPE") == "city-resume":
                             city_and_resume(page, ctx, url, result, name)
