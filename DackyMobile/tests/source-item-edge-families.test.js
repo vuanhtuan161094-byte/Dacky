@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, quoteEarnedItem, storageCapacity, quoteGearStar, quoteTroopToken } from '../src/engine.js';
-import {d04Gear} from '../src/d04-runtime.js';
+import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, quoteEarnedItem, storageCapacity, quoteGearStar, quoteTroopToken, quoteGearEnhancement, heroCombatDetails } from '../src/engine.js';
+import {d04Gear,gearNeed} from '../src/d04-runtime.js';
+import {D04_GEAR,D04_GEM_RECIPES} from '../src/d04-runtime-data.js';
+import {GEM_ROWS} from '../src/combat/gem-d04-data.js';
+import {ARTIFACT_TREES} from '../src/combat/artifact-evolution-data.js';
 import {mountMarchBonus} from '../src/combat/gem-d04.js';
 import {officialRank} from '../src/official-rank.js';
 import { HEROES, IMMORTAL_MOUNTAINS, ITEMS, TROOPS, WORLD_NODES } from '../src/catalog.js';
@@ -433,4 +436,43 @@ test('remaining practical socket protection restores earned acquisition only',()
  let s=createNewGame('Protection source',now);s.levels.market=1;s.heroes[0].level=20;s.heroes[0].highestLevel=20;s.gameplay.questVouchers=100;s=migrateSave(s,now);
  const item=sourceItem('4715');const q=quoteEarnedItem(s,'4715',now);assert.ok(q?.available);
  s=doAction(s,{type:'buyEarnedItem',sourceId:'4715'},now);assert.equal(s.gameplay.questVouchers,89);assert.ok(s.items.includes(item.id));assert.equal(quoteEarnedItem(s,'4715',now).available,false);
+});
+
+test('forge closure all exact D04 rows and material identities',()=>{
+ const item=id=>ITEMS.filter(x=>String(x.mobileSourceId)===id&&x.fieldProvenance?.mobileSourceId?.sourceTable==='vat-pham');
+ assert.equal(D04_GEAR.length,534);assert.equal(D04_GEAR.filter(r=>r.slot==='Ngựa').length,54);
+ assert.equal(new Set(D04_GEAR.map(r=>r.id)).size,534);
+ let enhance=0,star=0;
+ for(const r of D04_GEAR){
+  assert.equal(item(r.id).length,1,r.id);
+  for(let rank=0;rank<r.local.enhancementCap;rank++){const q=gearNeed(r,{rank},'enhance');assert.ok(Number.isSafeInteger(q.gold)&&q.gold>0&&q.target===rank+1&&item(q.material[0]).length===1&&Number.isSafeInteger(q.material[1])&&q.material[1]>0,r.id);enhance++;}
+  for(let stars=0;stars<r.local.starCap;stars++){const q=gearNeed(r,{stars},'star');assert.ok(q.gold>0&&q.target===stars+1&&item(q.material[0]).length===1&&q.material[1]>0,r.id);assert.equal(q.material[0]==='95605',r.slot==='Ngựa');star++;}
+ }
+ assert.equal(enhance,10680);assert.equal(star,4137);
+ assert.equal(GEM_ROWS.length,61);for(const g of GEM_ROWS)assert.equal(item(g.id).length,1,g.id);
+ assert.equal(D04_GEM_RECIPES.length,17);for(const r of D04_GEM_RECIPES)for(const i of [...r.input,...r.output])assert.ok(item(i.id).length===1&&i.qty>0,r.id);
+ assert.equal(ARTIFACT_TREES.length,151);assert.ok(ARTIFACT_TREES.every(a=>!d04Gear(a.id)));
+ const combat=createProductCombat({storageCapacity});const mapped=Object.values(combat.runtime.index.artifacts).filter(a=>a.status==='MAPPED');assert.equal(mapped.length,151);
+ console.log('FORGE CENSUS '+JSON.stringify({gear:534,mounts:54,enhance,star,gems:61,recipes:17,mappedArtifacts:mapped.length,evolutionHeld:ARTIFACT_TREES.filter(a=>a.held).length}));
+});
+test('forge closure retained low-level gear blocks paid upgrades without loss; eligible upgrade changes native command',()=>{
+ const gear=sourceItem('7232'),stone=sourceItem('4712'),star=sourceItem('95601'),gem=sourceItem('7650');
+ let s=createNewGame('Forge parity',now);s.levels.foundry=1;s.levels.storehouse=20;s.heroes[0].level=150;s.heroes[0].highestLevel=150;s.items.push(gear.id,...Array(6).fill(stone.id),star.id,gem.id);s=migrateSave(s,now);
+ const id=s.heroes[0].id;s=doAction(s,{type:'equip',heroId:id,itemId:gear.id},now);
+ s.resources.gold=storageCapacity(s,'gold');
+ const before=heroCombatDetails(s.heroes[0],s),q=quoteGearEnhancement(s,id,gear.id);
+ assert.ok(q.available,JSON.stringify(q));const gold=s.resources.gold,material=s.items.filter(x=>x===stone.id).length;
+ s=doAction(s,{type:'enhanceGear',heroId:id,itemId:gear.id},now);
+ assert.equal(s.heroes[0].gearEnhancements[gear.id].rank,1);assert.equal(s.resources.gold,gold-q.cost.gold);assert.equal(s.items.filter(x=>x===stone.id).length,material-q.material.count);
+ const after=heroCombatDetails(s.heroes[0],s);assert.ok(after.commander.commandAttack>before.commander.commandAttack||after.commander.commandDefense>before.commander.commandDefense,'native commander changes');
+ // Prepared regression state, equivalent to retaining gear after level reset.
+ s.heroes[0].gearEnhancements[gear.id].rank=5;
+ s.heroes[0].level=1;s=migrateSave(s,now);s.resources.gold=storageCapacity(s,'gold');
+ assert.ok(s.heroes[0].equipment.helmet===gear.id,'retained gear remains owned');
+ const qe=quoteGearEnhancement(s,id,gear.id),qs=quoteGearStar(s,id,gear.id),qg=quoteGearGemSocket(s,id,gear.id,gem.id);
+ assert.equal(qe.available,false);assert.match(qe.reason,/Cần thần tiên cấp/);assert.equal(qs.available,false);assert.match(qs.reason,/Cần thần tiên cấp/);assert.equal(qg.available,false);
+ const saved=JSON.stringify(s);
+ assert.throws(()=>doAction(s,{type:'enhanceGear',heroId:id,itemId:gear.id},now),/Cần thần tiên cấp/);
+ assert.throws(()=>doAction(s,{type:'starUpGear',heroId:id,itemId:gear.id},now),/Cần thần tiên cấp/);
+ assert.equal(JSON.stringify(s),saved);assert.equal(s.version,4);
 });

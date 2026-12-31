@@ -1399,8 +1399,20 @@ export function quoteItemSale(state,itemId){
  return {gold:row.sale.gold,evidence:'D04_FINAL'};
 }
 function gearMaterial(state,need){
- const [sourceId,count]=need.material||[],item=ITEMS.find(i=>String(i.mobileSourceId)===sourceId);
- return {sourceId,count:count||0,id:item?.id,available:!!item&&state.items.filter(id=>id===item.id).length>=count};
+ const [sourceId,count]=need.material||[],item=ITEMS.find(i=>String(i.mobileSourceId)===sourceId&&i.fieldProvenance?.mobileSourceId?.sourceTable==='vat-pham');
+ return {sourceId,count:count||0,id:item?.id,available:!!item&&!archivedProductItem(sourceId)&&!d08Item(sourceId)?.hold&&Number.isSafeInteger(count)&&count>0&&state.items.filter(id=>id===item.id).length>=count};
+}
+// Paid forge work must honor the same source equipment eligibility as the
+// native commander. Retained equipment may be temporarily unusable after reset.
+// Removal remains legal to recover existing property.
+function forgeEligibility(state,hero,item,row){
+ const idle=heroRecruitBlock(state,hero.id);if(idle)return idle;
+ if(!row||item.type==='pháp bảo'||archivedProductItem(item.mobileSourceId)||d08Item(item.mobileSourceId)?.hold)return 'Trang bị chưa có quy tắc Lò rèn được duyệt';
+ const level=Math.max(Number(row.sourceLevel)||1,Number(item.mobileRequiredLevel)||1);
+ if(hero.level<level)return 'Cần thần tiên cấp '+level;
+ const occupation=HEROES.find(h=>h.id===hero.id)?.mobileOccupation;
+ if(item.mobileOccupation&&item.mobileOccupation!=='Mọi nghề'&&occupation!==item.mobileOccupation)return 'Cần nghề '+item.mobileOccupation;
+ return mountEligibilityReason(item,hero);
 }
 export function quoteGearEnhancement(state,heroId,itemId){
  const hero=state.heroes.find(h=>h.id===heroId),item=ITEMS.find(i=>i.id===itemId);
@@ -1408,16 +1420,21 @@ export function quoteGearEnhancement(state,heroId,itemId){
  const row=d04Gear(item.mobileSourceId),upgrade=hero.gearEnhancements?.[itemId]||{},rank=upgrade.rank||0,need=gearNeed(row,upgrade,'enhance');
  if(!need||need.maxed)return {rank,maxed:!!need?.maxed,available:false,cost:{},evidence:need?'D04_FINAL':'HOLD'};
  const material=gearMaterial(state,need),cost={gold:need.gold};
- return {rank,nextRank:need.target,cost,material,failureChance:need.failureChance,guarantee:need.guarantee,failures:need.failures,available:!g03Busy(state,heroId)&&!d08Item(item.mobileSourceId)?.hold&&highestBuildingLevel(state,'foundry')>=need.forge&&material.available&&canAfford(state,cost),evidence:'D04_FINAL'};
+ const reason=forgeEligibility(state,hero,item,row)||(highestBuildingLevel(state,'foundry')<need.forge?'Cần Huyền Thiết Lò cấp '+need.forge:!material.available?'Thiếu nguyên liệu':!canAfford(state,cost)?'Thiếu Vàng':'');
+ return {rank,nextRank:need.target,cost,material,failureChance:need.failureChance,guarantee:need.guarantee,failures:need.failures,reason,available:!reason,evidence:'D04_FINAL'};
 }
 
 export function quoteGearGemSocket(state,heroId,itemId,gemId,replace=false){
  const hero=state.heroes.find(h=>h.id===heroId),gear=ITEMS.find(i=>i.id===itemId),gem=ITEMS.find(i=>i.id===gemId);
  if(!hero||!gear||!gem||!Object.values(hero.equipment||{}).includes(itemId)||!state.items.includes(gemId))return null;
- const q=socketQuote(hero,gear,d04Gear(gear.mobileSourceId),gem,ITEMS,replace);
+ const row=d04Gear(gear.mobileSourceId),q=socketQuote(hero,gear,row,gem,ITEMS,replace);
+ const blocked=forgeEligibility(state,hero,gear,row);
+ if(blocked)return {...q,available:false,reason:blocked};
+ if(archivedProductItem(gem.mobileSourceId)||d08Item(gem.mobileSourceId)?.hold)return {...q,available:false,reason:'Ngọc đang được bảo lưu'};
  const rule=sourceGearGemRule(gem),slot=Object.entries(hero.equipment||{}).find(([,id])=>id===itemId)?.[0];
  if(rule?.requiredSlot&&slot!==rule.requiredSlot)return {...q,available:false,evidence:'VERIFIED_MOBILE_SLOT_REQUIREMENT',requiredSlot:rule.requiredSlot};
- return {...q,available:q.available&&!g03Busy(state,heroId)&&highestBuildingLevel(state,'foundry')>=1&&canAfford(state,q.cost)};
+ const reason=q.reason||(highestBuildingLevel(state,'foundry')<1?'Cần Huyền Thiết Lò cấp 1':!canAfford(state,q.cost)?'Thiếu Vàng':'');
+ return {...q,reason,available:q.available&&!reason};
 }
 // P01: read-only marginal preview from the actual equipped item and native stat consumer.
 // A prospective socket is evaluated on a temporary hero, not a new gear copy or a paid action.
@@ -1472,7 +1489,8 @@ export function quoteGearStar(state,heroId,itemId){
  const row=d04Gear(item.mobileSourceId),upgrade=hero.gearEnhancements?.[itemId]||{},current=upgrade.stars||0,need=gearNeed(row,upgrade,'star');
  if(!need||need.maxed)return {current,maxed:!!need?.maxed,available:false,evidence:need?'D04_FINAL':'HOLD'};
  const material=gearMaterial(state,need),cost={gold:need.gold};
- return {current,next:need.target,stoneSourceId:material.sourceId,material,cost,available:!g03Busy(state,heroId)&&!d08Item(item.mobileSourceId)?.hold&&highestBuildingLevel(state,'foundry')>=need.forge&&(upgrade.rank||0)>=need.minEnhancement&&material.available&&canAfford(state,cost),evidence:'D04_FINAL'};
+ const reason=forgeEligibility(state,hero,item,row)||(highestBuildingLevel(state,'foundry')<need.forge?'Cần Huyền Thiết Lò cấp '+need.forge:(upgrade.rank||0)<need.minEnhancement?'Cần cường hóa +'+need.minEnhancement:!material.available?'Thiếu đá tăng sao':!canAfford(state,cost)?'Thiếu Vàng':'');
+ return {current,next:need.target,stoneSourceId:material.sourceId,material,cost,reason,available:!reason,evidence:'D04_FINAL'};
 }
 function spendGearMaterial(s,material){
  if(!material?.id||s.items.filter(id=>id===material.id).length<material.count)throw Error('Thiếu nguyên liệu cường hóa');
@@ -2735,7 +2753,7 @@ function doActionCore(state, action, now, prepared=false) {
     }
     case 'enhanceGear': {
       const quote=quoteGearEnhancement(s,action.heroId,action.itemId);
-      if(!quote?.available)throw Error('Chưa đủ điều kiện D04: cấp lò, Vàng hoặc vật liệu.');
+      if(!quote?.available)throw Error(quote?.reason||'Chưa đủ điều kiện D04: cấp lò, Vàng hoặc vật liệu.');
       const hero=s.heroes.find(h=>h.id===action.heroId);debit(s,quote.cost);spendGearMaterial(s,quote.material);
       hero.gearEnhancements??={};const up=hero.gearEnhancements[action.itemId]??={rank:0,stars:0,gems:[],pity:{}};up.pity??={};
       const failed=actionRoll(s,'enhanceGear',action.heroId+'|'+action.itemId+'|'+quote.rank)<quote.failureChance;
@@ -2744,7 +2762,7 @@ function doActionCore(state, action, now, prepared=false) {
       break;
     }
     case 'starUpGear': {
-      const quote=quoteGearStar(s,action.heroId,action.itemId);if(!quote?.available)throw Error('Chưa đủ cấp cường hóa, Vàng hoặc đá tăng sao D04');
+      const quote=quoteGearStar(s,action.heroId,action.itemId);if(!quote?.available)throw Error(quote?.reason||'Chưa đủ cấp cường hóa, Vàng hoặc đá tăng sao D04');
       const hero=s.heroes.find(h=>h.id===action.heroId);debit(s,quote.cost);spendGearMaterial(s,quote.material);
       hero.gearEnhancements??={};const up=hero.gearEnhancements[action.itemId]??={rank:0,stars:0,gems:[],pity:{}};up.stars=quote.next;note(s,'Tăng sao thành công '+up.stars);break;
     }

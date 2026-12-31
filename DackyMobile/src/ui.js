@@ -258,7 +258,7 @@ const h01ForgeCost=(q,state)=>{
   const label=item?.name||'Nguyên liệu chưa xác minh',owned=item?state.items.filter(id=>id===item.id).length:0;
   rows.push('<div class="h01-cost-row h01-cost-material" data-visual-material="'+esc(m.sourceId||'unknown')+'" data-material-resolved="'+Boolean(item)+'" data-material-name="'+esc(label)+'" tabindex="0" data-native-tip="'+esc(label+' · Có '+fmt(owned)+' / cần '+fmt(m.count)+(item?' · ID nguồn '+m.sourceId:' · Chưa tìm thấy hồ sơ nguồn'))+'">'+(item?itemArt(item,'h01-cost-icon'):premiumIcon('unknown','h01-cost-icon'))+'<span>'+esc(label)+'</span><b class="h01-cost-count" data-enough="'+(owned>=m.count)+'">'+fmt(owned)+'/'+fmt(m.count)+'</b></div>');
  }
- return '<div class="h01-forge-cost">'+(rows.join('')||'Miễn phí')+'</div>';
+ return '<div class="h01-forge-cost">'+(rows.join('')||'Miễn phí')+(q.reason?'<small class="h01-forge-block-reason">'+esc(q.reason)+'</small>':'')+'</div>';
 };
 const h01Metric=(icon,label,value,key='')=>'<span class="h01-ux-metric" tabindex="0" data-h01-metric="'+esc(key)+'" data-native-tip="'+esc(label+': '+value)+'">'+premiumIcon(icon)+'<b>'+esc(value)+'</b><small>'+esc(label)+'</small></span>';
 const heroStatTile=(label,value,icon,key,description)=>'<div class="native-fact h01-stat-tile" tabindex="0" data-h01-stat="'+key+'" data-native-tip="'+esc(label+': '+fmt(value)+' · '+description)+'">'+premiumIcon(icon,'h01-stat-icon')+'<small>'+esc(label)+'</small><b>'+esc(fmt(value))+'</b></div>';

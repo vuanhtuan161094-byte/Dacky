@@ -311,3 +311,6 @@ Shared read-only building-first/plot-first planner, actual eligible site highlig
 
 ### 2026-12-31 — Construction R4.2 scoped LOCK, remaining item candidate
 Inherit CI52884086818 and HTML18295094519. Source 6115 exact 500 troops to owned-city reserve; 95605 existing mount-star earned route; 4715 existing socket protection earned route. 95604 and unsupported mechanisms stay unavailable. Focused tests only; pending CI. No city presentation change.
+
+### 2026-12-31 — D04 forge closure candidate
+Inherit 442f384f CI52885570576 and city R4.2 LOCK. Verify 534/54 gear, 61 gems/17 recipes, 151 artifacts; source-gated paid forge quote parity and explicit reasons. 95604 remains HOLD, no new costs. Targeted tests only; pending receipt. See docs/TOTAL_FORGE_FUNCTIONAL_20261231.md.

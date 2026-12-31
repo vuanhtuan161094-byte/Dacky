@@ -101,7 +101,7 @@ jobs:
           node-version: 24
       - name: Preserve R4.2 city and all unrelated production data
         run: |
-          git -C .. diff --exit-code 2fec84b3046814d259d4837487095aa5512d6d5a HEAD -- . ':(exclude)DackyMobile/src/catalog.js' ':(exclude)DackyMobile/src/gameplay-p15.js' ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude)DackyMobile/docs/CONSTRUCTION_LOCK_REMAINING_FUNCTIONAL_20261231.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
+          git -C .. diff --exit-code 442f384fd2f7c26a7e4aa9734aec2ce1e8afc3d6 HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude)DackyMobile/docs/TOTAL_FORGE_FUNCTIONAL_20261231.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
           for f in src/catalog.js src/gameplay-p15.js src/engine.js src/ui.js src/main.js; do node --check "$f"; done
       - uses: actions/download-artifact@v4
         with:
@@ -120,5 +120,5 @@ jobs:
           assert len(r['practicalLayout']['checks'])==5 and r['practicalLayout']['status']=='PASS'
           print('LOCK scoped R4.2 inherited.')
           PY
-      - name: Remaining practical item consumers only
-        run: node --test --test-name-pattern="remaining practical" tests/source-item-edge-families.test.js
+      - name: D04 exact identity census and new eligibility regression only
+        run: node --test --test-name-pattern="forge closure" tests/source-item-edge-families.test.js
