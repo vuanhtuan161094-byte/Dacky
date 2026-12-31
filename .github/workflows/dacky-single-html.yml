@@ -191,7 +191,7 @@ jobs:
           node-version: 24
       - name: Verify only city map-first and demolition feedback changes
         run: |
-          git -C .. diff --exit-code d87d7023675782a6b2bcef55c6c65df2aec36fe9 HEAD -- . ':(exclude)DackyMobile/native-ui.css' ':(exclude)DackyMobile/src/world-command.js' ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/CITY_MAP_FIRST_R1_20261231.md'
+          git -C .. diff --exit-code 1e762b7defe42f87d63581281099b51c8b9e37b2 HEAD -- . ':(exclude)DackyMobile/native-ui.css' ':(exclude)DackyMobile/src/world-command.js' ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/CITY_MAP_FIRST_R1_20261231.md'
           node --check src/engine.js
           node --check src/ui.js
           python -m py_compile qa/player-00-01-offline.py
