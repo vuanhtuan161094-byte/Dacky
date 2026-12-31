@@ -901,7 +901,7 @@ console.log(JSON.stringify({low,max:prepared(),profiles:Object.fromEntries(ids.m
 def practical_layout_resume(page,result):
     from datetime import datetime, timezone
     fixture=json.loads(Path('qa/player-00-01-evidence/practical-build-fixture.json').read_text())
-    report={"status":"FAIL","checks":[],"paths":[],"geometry":[],"inherited":"CI52880543518 accepted commercial art and prior engine receipts"}
+    report={"status":"FAIL","checks":[],"paths":[],"geometry":[],"inherited":"CI52882121115 27/27 catalog routes and two paid transactions; footer-only delta"}
     result['practicalLayout']=report
     for key in ('save','guideSave'):
         ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
@@ -935,60 +935,26 @@ def practical_layout_resume(page,result):
                 rail=p.locator('.city174-context-scroll').bounding_box()
                 need(box and rail and box['y']>=rail['y']-1 and box['y']+box['height']<=rail['y']+rail['height']+1,'confirmation not visible '+label+' '+str((box,rail)))
             if key=='save':
-                baseline=saved()
-                open_catalog()
-                ids=p.locator('.art01-directory-item').evaluate_all("els=>els.map(x=>x.dataset.building)")
-                need(len(ids)==27 and len(set(ids))==27,'all 27 catalog identities')
-                shot('catalog')
-                for index,id in enumerate(ids):
-                    if index:open_catalog()
-                    p.locator('.art01-directory-item[data-building="'+id+'"]').click(timeout=15000)
-                    panel=p.locator('.art01-inspector:visible')
-                    panel.wait_for(timeout=15000)
-                    benefit=panel.locator('[data-building-benefit="'+id+'"]')
+                before=saved()
+                for id in ('housing','lumber','citadel'):
+                    open_catalog()
+                    p.locator('.art01-directory-item[data-building="'+id+'"]').click()
                     action=confirm(id)
-                    need(benefit.count()==1 and action.count()==1,'exact building and confirm '+id)
-                    site=action.get_attribute('data-plot')
-                    if site:
-                        marker=p.locator('.city-extra-plot[data-plot="'+site+'"]')
-                        need(marker.count()==1 and marker.get_attribute('aria-pressed')=='true','auto site selected '+id)
-                        need(marker.get_attribute('data-unlocked')=='true','site unlocked '+id)
-                    report['paths'].append({"id":id,"site":site,"enabled":action.is_enabled(),"purpose":benefit.inner_text()})
-                    if id in ('citadel','housing','lumber','grove','barracks'):shot('catalog-'+id)
-                unchanged(baseline)
-                report['checks'].append('27/27 actual catalog click routes with correct benefit and confirmation, no debit')
-                # Explicit plot-first route, then one representative paid new house.
+                    need(action.count()==1,'single confirmation '+id)
+                    first_fold(action,id)
+                    shot('footer-'+id)
+                    unchanged(before)
+                    report['checks'].append('fixed confirmation '+id)
                 p.locator('.art01-inspector:visible [data-action="cityClose"]').click()
                 p.locator('.art06-zone-tabs [data-zone="inner"]').click()
                 p.locator('.city-extra-plot[data-plot="i1"]').click(timeout=15000)
                 picker=p.locator('.city-plot-picker:visible')
-                need(picker.is_visible() and picker.locator('[data-action="cityChooseType"]').count()>1,'compact plot picker')
-                shot('plot-picker')
-                before=saved()
+                need(picker.is_visible(),'plot picker remains accessible')
                 picker.locator('[data-building="housing"]').click()
-                action=confirm('housing')
-                need(action.count()==1 and action.is_enabled(),'housing selected and ready')
+                first_fold(confirm('housing'),'plot-first')
+                shot('footer-plot-first')
                 unchanged(before)
-                shot('housing-confirm')
-                action.click()
-                p.wait_for_function("()=>Object.values(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.extraConstruction||{}).some(q=>q.plotId==='i1'&&q.buildingId==='housing')||JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.construction?.plotId==='i1'",timeout=15000)
-                after=saved()
-                need(after['version']==4 and after['resources']['timber']<before['resources']['timber'],'house paid once')
-                shot('housing-paid')
-                report['checks'].append('plot-first housing: select then explicit paid construction')
-                # Existing lumber through directory, then actual upgrade.
-                open_catalog()
-                p.locator('.art01-directory-item[data-building="lumber"]').click()
-                action=confirm('lumber')
-                need(action.count()==1,'wood existing exact confirmation')
-                shot('wood-upgrade')
-                if action.is_enabled():
-                    before=saved();site=action.get_attribute('data-plot');action.click()
-                    p.wait_for_function("(site)=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return [s.queues.construction,...Object.values(s.queues.extraConstruction||{})].some(q=>q&&q.plotId===site&&q.buildingId==='lumber')}",arg=site,timeout=15000)
-                    need(saved()['resources']['timber']<before['resources']['timber'],'wood paid once')
-                    report['checks'].append('building-first actual lumber upgrade paid')
-                else:
-                    report['checks'].append('lumber upgrade selected, blocked by actual requirements/queue')
+                report['checks'].append('plot-first confirmation fixed, no debit')
             else:
                 guide=p.locator('.city174-dock [data-action="cityGuide"][data-g00-action="upgrade"]')
                 guide.wait_for(timeout=20000)

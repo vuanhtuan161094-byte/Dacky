@@ -101,7 +101,7 @@ jobs:
           node-version: 24
       - name: Preserve exact gameplay and inherited transaction receipts
         run: |
-          git -C .. diff --exit-code 6818e2c96684e53590044a1c78cc0a8e02cc0b43 HEAD -- . ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude)DackyMobile/docs/CITY_PURPOSE_FIRST_20261230.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
+          git -C .. diff --exit-code 9e0da398bf3959468e19c9a8314c31db8f69338f HEAD -- . ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude)DackyMobile/docs/CITY_PURPOSE_FIRST_20261230.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
           node --check src/ui.js
           python -m py_compile qa/player-00-01-offline.py
       - uses: actions/download-artifact@v4
@@ -143,7 +143,7 @@ jobs:
           npm ci
           npm run build
           sha256sum dist/offline.html | tee dist/offline.sha256
-      - name: Native construction routing — 27 choices and new transactions
+      - name: Native confirmation footer — inherit 27 route and 2 transaction receipt
         run: |
           mkdir -p qa/player-00-01-evidence
           cp qa/city-prior/practical-build-fixture.json qa/player-00-01-evidence/

@@ -2920,3 +2920,11 @@ body.native-ui #scene .city-tcr01 .city-building :is(.city-building-art,.city-bu
 body.native-ui #scene .city-tcr01 .city-zone-purpose{pointer-events:none!important}
 body.native-ui #scene .city-tcr01 .city-queue-hud:has(.city-queue-toggle[aria-pressed="false"]){pointer-events:none!important}
 body.native-ui #scene .city-tcr01 .city-queue-hud .city-queue-toggle{pointer-events:auto!important}
+
+/* R4.1: confirmation is outside the scroll content, not an overlay. */
+body.native-ui #scene .city-tcr01 .city174-context-scroll:has(.city-confirm-footer){overflow:hidden!important;display:flex!important;flex-direction:column!important;min-height:0!important}
+body.native-ui #scene .city-tcr01 .city174-context-scroll>.art01-inspector:has(>.city-confirm-footer){display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;padding:3px!important;box-sizing:border-box!important;gap:4px!important}
+body.native-ui #scene .city-tcr01 .art01-inspector:has(>.city-confirm-footer)>.art01-building-detail{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;padding:3px 4px 4px;scrollbar-width:thin}
+body.native-ui #scene .city-tcr01 .city-confirm-footer{flex:none;display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:5px 4px 3px;border-top:1px solid #bca46b90;background:#1c3530;box-sizing:border-box}
+body.native-ui #scene .city-tcr01 .city-confirm-footer>small{color:#ecd8a8;font-size:11px;line-height:1.2}
+body.native-ui #scene .city-tcr01 .city-confirm-footer>.button{width:100%!important;min-height:38px!important;margin:0!important;font-size:14px!important;white-space:normal!important}
