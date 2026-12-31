@@ -2779,6 +2779,83 @@ console.log(JSON.stringify({save:s,quote:quoteGovernorImpact(s,'capital',h.id)})
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'No native errors or dependencies')
     report['status']='PASS'
 
+
+def defense_roster_native(page,result):
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[]}
+    result["defenseRosterNative"]=report
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    at=int(datetime.now(timezone.utc).timestamp()*1000)
+    fixture=json.loads(subprocess.check_output(["node","--input-type=module","-e","""import {createNewGame,migrateSave,doAction,advance,heroCombatDetails} from './src/engine.js';
+import {HEROES,ITEMS,TROOPS,WORLD_NODES} from './src/catalog.js';
+import {reserveG02Threat} from './src/g02-factions.js';
+import {territorySite} from './src/territory-r5.js';
+const at=Number(process.argv[1]),day=86400000,town='node-001',heroId='hero-02',other='hero-01';
+let s=createNewGame('GOV defense native',at-8*day),h=s.heroes[0];h.id=heroId;h.level=100;h.highestLevel=100;h.assigned=false;h.sourceSquad={};s.heroes.push({...structuredClone(h),id:other,equipment:{},sourceSquad:{},assigned:false});s.lastTickAt=at;s.d08Runtime.settledAt=at;s.levels.citadel=30;
+const [spear,shield]=['1000','1001'].map(n=>TROOPS.find(t=>String(t.mobileSourceId)===n).id);
+s.world.captures.push(town);s.cities.push({id:town,nodeId:town,name:WORLD_NODES.find(n=>n.id===town).name,level:5,population:200,morale:82,taxRate:20,laborRate:100,resources:{food:1000,timber:1000,stone:1000,iron:1000,gold:1000,jade:0},buildings:{government:1},army:{[shield]:100},isCapital:false});
+s.d08Runtime.g03.heroStation={[heroId]:town,[other]:town};s.world.territory[town]={owned:true,scouted:true,garrison:{[spear]:1},supplyFood:1000,shortageHours:0,ownerVersion:1};s.world.territoryNextThreatAt=at+day;s=migrateSave(s,at);
+const item=ITEMS.find(i=>i.type==='pháp bảo'&&String(i.mobileSourceId)==='5041');if(!s.items.includes(item.id))s.items.push(item.id);s=migrateSave(s,at);s=doAction(s,{type:'equip',heroId:other,itemId:item.id},at);
+for(const h of s.heroes){const c=heroCombatDetails(h,s).commander;h.combatMana=c.maxMana;h.combatVitality=c.maxVitality;h.combatUpdatedAt=at;}
+s=doAction(s,{type:'assignGovernor',cityId:town,heroId},at);
+const threat={nodeId:town,startAt:at,finishAt:at+1000,seed:773};if(!reserveG02Threat(s,threat,territorySite(town,s),at).length)throw Error('NPC reserve unavailable');s.world.territoryThreat=threat;
+s=doAction(s,{type:'territoryGarrison',cityId:town,nodeId:town,troopId:shield,count:100},at);const move=Object.values(s.d08Runtime.landMoves).find(q=>q.nodeId===town);s=advance(s,move.finishAt).state;
+console.log(JSON.stringify({save:s,at:s.lastTickAt,end:s.world.territoryThreat.finishAt,groups:[{heroId,unitId:spear,count:1},{heroId:other,unitId:shield,count:100}]}));""",str(at)],text=True))
+    page.clock.set_fixed_time(datetime.fromtimestamp(fixture["at"]/1000,timezone.utc))
+    page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",fixture["save"])
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    def panel_open():
+        drawer=page.locator('.city-management-drawer')
+        if drawer.get_attribute("open") is None:
+            drawer.locator(':scope > summary').click()
+        page.locator('#native-city-tab-satellites').click()
+        card=page.locator('[data-satellite-city="node-001"]')
+        card.wait_for(state="visible",timeout=15000)
+        gov=card.locator('.satellite-governor')
+        if gov.get_attribute("open") is None:
+            gov.locator(':scope > summary').click()
+        return card.locator('[data-governor-defense="node-001"]')
+    panel=panel_open()
+    panel.locator('[data-defense-editor] > summary').click()
+    check(panel.locator('[data-defense-slot]').count()==6,'Six legal roster slots')
+    for i,g in enumerate(fixture["groups"]):
+        row=panel.locator('[data-defense-slot="'+str(i)+'"]')
+        row.locator('[data-defense-hero]').select_option(g["heroId"])
+        row.locator('[data-defense-unit]').select_option(g["unitId"])
+        row.locator('[data-defense-count]').fill(str(g["count"]))
+    capture(page,path=str(OUT/'defense-roster-editor.png'),animations='disabled')
+    panel.locator('[data-action="setDefenseRoster"]').click()
+    page.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.governorDefense?.['node-001']?.groups?.length===2",timeout=20000)
+    check(True,'Actual browser roster assignment persisted')
+    panel=panel_open()
+    check(panel.locator('[data-defense-active]').count()==2,'Two assigned groups displayed')
+    check('201' in panel.inner_text() and '2.000' in panel.inner_text(),'Weighted garrison capacity displayed')
+    capture(page,path=str(OUT/'defense-roster-active.png'),animations='disabled')
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    panel=panel_open()
+    check(panel.locator('[data-defense-active]').count()==2,'Roster survives reload')
+    page.clock.set_fixed_time(datetime.fromtimestamp(fixture["end"]/1000,timezone.utc))
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    page.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).reports.some(r=>r.governorDefense?.groups?.length===2)",timeout=60000)
+    receipt=page.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).reports.find(r=>r.governorDefense?.groups?.length===2)")
+    check(receipt["victory"],'Native threat settled with two real groups')
+    check(sum(receipt["troopsSent"].values())==sum(receipt["dead"].values())+sum(receipt["wounded"].values())+sum(g["remaining"] for g in receipt["governorDefense"]["groups"]),'Physical casualties conserved')
+    check(receipt["governorDefense"]["groups"][1]["guard"]==0,'Guard not leaked to other group')
+    check(any(e["type"]=="artifactCast" and e.get("side")==0 and str(e.get("artifactId"))=="5041" for e in receipt["events"]),'Second commander paid actual artifact cast')
+    page.goto(page.url.split("#")[0]+"#reports",wait_until="domcontentloaded",timeout=90000)
+    card=page.locator('[data-p10-report-id="'+str(receipt["id"])+'"]')
+    card.wait_for(state="visible",timeout=30000)
+    context=card.locator('details').filter(has_text='Hiệu ứng và điều kiện trận đấu')
+    context.locator('summary').click()
+    check('Đội thủ thành: 2 đạo' in context.inner_text(),'Actual report group receipts visible')
+    capture(page,path=str(OUT/'defense-roster-report.png'),animations='disabled')
+    check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'No offline runtime or network errors')
+    report['status']='PASS'
+
 try:
     result["interfaces"] = [name for _, name in socket.if_nameindex()]
     result["routes"] = Path("/proc/net/route").read_text().splitlines()
@@ -2824,7 +2901,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'governance-native':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'defense-roster-native':
+                    result['scope']='defense-roster-native'
+                    defense_roster_native(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'governance-native':
                     result['scope']='governance-native'
                     governance_native_closure(page,result)
                     result['status']='PASS'
@@ -3074,7 +3155,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'governance-native':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'defense-roster-native':
+    if result['status']!='PASS' or result.get('defenseRosterNative',{}).get('status')!='PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'governance-native':
     if result['status']!='PASS' or result.get('governanceNative',{}).get('status')!='PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'outer-civic':
