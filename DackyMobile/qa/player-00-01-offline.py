@@ -2926,6 +2926,65 @@ const at=Number(process.argv[1]),s=createNewGame('Triều Ca nội chính',at);s
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'No offline errors or external dependencies')
     report['status']='PASS'
 
+
+def rare_training_native(page,result):
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[]}
+    result["rareTrainingNative"]=report
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    at=int(datetime.now(timezone.utc).timestamp()*1000)
+    # Prepared late-game eligibility fixture ONLY; separate from earned checkpoint.
+    fixture=json.loads(subprocess.check_output(["node","--input-type=module","-e","""import {createNewGame,migrateSave,quoteTrainingOrder} from './src/engine.js';
+import {TROOPS,ITEMS} from './src/catalog.js';
+const at=Number(process.argv[1]),t=TROOPS.find(t=>String(t.mobileSourceId)==='1050'),material=ITEMS.find(i=>String(i.mobileSourceId)==='4713');
+let s=createNewGame('Rare training UI fixture',at);Object.assign(s.levels,{citadel:30,barracks:1,storehouse:30,granary:30,housing:30});
+s.cityPlots.i1={buildingId:'barracks',level:26};s.population=1000;for(const k of ['food','timber','stone','iron','gold'])s.resources[k]=10000;
+s.items.push(...Array(8).fill(material.id));(s.d08Runtime.events??=[]).push({id:999,event:'buzhouFloorWon',count:1,floor:4,at});s=migrateSave(s,at);
+const q=quoteTrainingOrder(s,t.id,20);if(!q.ready||q.maxCount!==40||q.siteId!=='i1')throw Error('invalid native fixture');console.log(JSON.stringify({save:s,id:t.id,material:material.id,quote:q}));""",str(at)],text=True))
+    page.clock.set_fixed_time(datetime.fromtimestamp(at/1000,timezone.utc))
+    page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",fixture["save"])
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    page.locator('#primary-nav [data-view="army"]').click()
+    page.locator('[data-army-tab="train"]').click()
+    form=page.locator('form[data-form="native-army-search"]')
+    form.locator('input').first.fill('1050')
+    form.locator('[name="availability"]').select_option('open')
+    form.locator('button[type="submit"]').first.click()
+    card=page.locator('[data-army-unit="'+fixture["id"]+'"]')
+    card.wait_for(state="visible",timeout=20000)
+    check(card.get_attribute('data-troop-locked')=='false','Minimum legal batch included in unlocked filter')
+    card.click()
+    count=page.locator('#train-count')
+    check(count.get_attribute('step')=='20' and int(count.input_value())%20==0,'Legal batch step and initial quantity')
+    page.locator('[data-army-count="max"]').click()
+    check(count.input_value()=='40','Max legal amount constrained by actual material')
+    page.locator('[data-army-count="minus"]').click()
+    check(count.input_value()=='20','Minus removes one complete batch')
+    page.locator('[data-army-count="plus"]').click()
+    check(count.input_value()=='40','Plus adds one complete batch')
+    check(page.locator('[data-army-count="20"]').is_enabled() and page.locator('[data-army-count="100"]').is_disabled(),'Legal presets reflect resources')
+    count.fill('10')
+    count.dispatch_event('input')
+    train=page.locator('.b9-primary[data-action="train"]')
+    check(train.is_disabled(),'Invalid partial batch denied')
+    page.locator('[data-army-count="20"]').click()
+    check(train.is_enabled(),'Legal batch allowed in auto-selected free barracks')
+    capture(page,path=str(OUT/'rare-training-controls.png'),animations='disabled')
+    train.click()
+    page.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.extraTraining?.i1?.count===20",timeout=20000)
+    s=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    q=s['queues']['extraTraining']['i1']
+    check(q['rareQty']==4 and s['items'].count(fixture['material'])==4,'Native paid order consumes four exact materials')
+    page.clock.set_fixed_time(datetime.fromtimestamp(q['finishAt']/1000,timezone.utc))
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    page.wait_for_function("(id)=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).army[id]===20",arg=fixture['id'],timeout=20000)
+    check(True,'Native offline completion yields exactly twenty troops')
+    check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'No runtime or offline dependency errors')
+    report['status']='PASS'
+
 try:
     result["interfaces"] = [name for _, name in socket.if_nameindex()]
     result["routes"] = Path("/proc/net/route").read_text().splitlines()
@@ -2971,7 +3030,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-management-final':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'rare-training-native':
+                    result['scope']='rare-training-native'
+                    rare_training_native(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-management-final':
                     result['scope']='city-management-final'
                     city_management_final_native(page,result)
                     result['status']='PASS'
@@ -3229,7 +3292,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'city-management-final':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'rare-training-native':
+    if result['status']!='PASS' or result.get('rareTrainingNative',{}).get('status')!='PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-management-final':
     if result['status']!='PASS' or result.get('cityManagementFinal',{}).get('status')!='PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'defense-roster-native':
