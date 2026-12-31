@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, quoteEarnedItem, storageCapacity, quoteGearStar, quoteTroopToken, quoteGearEnhancement, heroCombatDetails, quoteArtifactEvolution, quoteArtifactPurchase, quoteStarterHero } from '../src/engine.js';
+import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, quoteEarnedItem, storageCapacity, quoteGearStar, quoteTroopToken, quoteGearEnhancement, heroCombatDetails, quoteArtifactEvolution, quoteArtifactPurchase, quoteStarterHero, advance } from '../src/engine.js';
 import {d04Gear,gearNeed} from '../src/d04-runtime.js';
 import {D04_GEAR,D04_GEM_RECIPES} from '../src/d04-runtime-data.js';
 import {GEM_ROWS} from '../src/combat/gem-d04-data.js';
@@ -536,7 +536,11 @@ test('final five acquisition closure real eight-day entitlement and visible exac
  for(const id of ids){const item=sourceItem(id);assert.ok(item?.mobileOwner,id);assert.ok(visible.includes(item),id);assert.equal(item.fieldProvenance.mobileSourceId.sourceTable,'phap-bao');}
  let s=createNewGame('Final five',now);s.heroes[0].level=50;s.heroes[0].highestLevel=50;s.levels.manor=5;s=migrateSave(s,now);
  for(let d=0;d<8;d++){
-  const at=now+d*86400000;s=doAction(s,{type:'claimLiveEvent',eventId:'diem_danh_8'},at);
+  const at=now+d*86400000;s=advance(s,at).state;
+  // Prepared fixture represents normal spending to leave room for the existing daily gold reward.
+  // No production storage rule or attendance entitlement is bypassed.
+  s.resources.gold=Math.min(s.resources.gold,Math.max(0,storageCapacity(s,'gold')-1000));
+  s=doAction(s,{type:'claimLiveEvent',eventId:'diem_danh_8'},at);
   assert.equal(s.gameplay.liveEvents.progress.diem_danh_8.streak,d+1);
   assert.throws(()=>doAction(s,{type:'claimLiveEvent',eventId:'diem_danh_8'},at));
   if(d===6){assert.equal(s.gameplay.liveProduct.choice,'hero');const hero=HEROES.find(h=>h.mobileSourceId&&!s.heroes.some(x=>x.id===h.id)&&quoteStarterHero(s,h.id,at).available);assert.ok(hero,'legal seventh-day recruit');s=doAction(s,{type:'chooseEventReward',choiceId:hero.id},at);assert.equal(s.gameplay.liveProduct.choice,null);}
