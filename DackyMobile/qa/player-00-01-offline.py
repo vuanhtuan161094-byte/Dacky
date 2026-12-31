@@ -3095,6 +3095,34 @@ def city_map_first_native(page,result):
     report['status']='PASS'
 
 
+
+def city_premium_fresh_native(page,result):
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[]};result["cityMapFirst"]=report
+    def check(ok,label):
+        need(ok,label);report["checks"].append(label)
+    page.clock.set_fixed_time(datetime.now(timezone.utc))
+    page.locator('form[data-form="new-game"]').wait_for(timeout=60000)
+    page.locator('#new-city-name').fill('Triều Ca R4')
+    page.locator('form[data-form="new-game"] button').click()
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    for zone in ('inner','palace','outer'):
+        page.locator('.art06-zone-tabs [data-zone="'+zone+'"]').click()
+        page.mouse.move(5,715)
+        page.wait_for_timeout(500)
+        capture(page,path=str(OUT/('map-first-r4-fresh-'+zone+'.png')),animations='disabled')
+    cam=page.locator('.art01-camera')
+    base=cam.evaluate("(e)=>{let r=e.getBoundingClientRect();return [r.width,r.height,e.scrollTop]}")
+    check(base[:2]==[1270,486],'Inherited full-width camera')
+    locked=page.locator('.city-extra-plot[data-building-state="foundation"][data-unlocked="false"]').first
+    free=page.locator('.city-extra-plot[data-building-state="foundation"][data-unlocked="true"]').first
+    check(locked.locator('.city-plot-lock').count()==1 and free.locator('.city-building-level').inner_text()=='+','Locked and available lots have distinct actual state markers')
+    free.click()
+    check(cam.evaluate("(e)=>{let r=e.getBoundingClientRect();return [r.width,r.height,e.scrollTop]}")==base,'Actual plot selection leaves camera stable')
+    capture(page,path=str(OUT/'map-first-r4-fresh-picker.png'),animations='disabled')
+    check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline clean')
+    report['status']='PASS'
+
 def city_immersive_populated_native(page,result):
     from datetime import datetime, timezone
     report={'status':'FAIL','checks':[]};result['cityMapFirst']=report
@@ -3127,6 +3155,11 @@ def city_immersive_populated_native(page,result):
         if zone!='palace':
             report['populated'][zone]=page.locator('.art01-camera .city-building[data-building-state="built"]').count()
     check(report['populated']['inner']>=8 and report['populated']['outer']>=4,'Actual developed city populated with built infrastructure')
+    if os.getenv('DACKY_CITY_ART_R4')=='1':
+        governor=page.locator('.city174-dock .governor-quick>span>small')
+        report['governorName']=governor.inner_text()
+        check(governor.evaluate("(e)=>e.scrollWidth<=e.clientWidth+1 && e.scrollHeight<=e.clientHeight+1"),'Full governor name without ellipsis clipping')
+        check(page.locator('.city-palace-art>img').evaluate("(e)=>{let r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();return r.top>=p.top-1&&r.bottom<=p.bottom+1&&r.left>=p.left-1&&r.right<=p.right+1}"),'Palace artwork fits its visual region')
     page.locator('.art06-zone-tabs [data-zone="outer"]').click()
     popbase=bounds()
     page.locator('.art01-camera .city-extra-plot[data-occupied="true"]').first.click()
@@ -3252,6 +3285,7 @@ try:
                     result['scope']='city-map-first'
                     # City geometry and demolition engine already passed CI52940804175; capture compact queue and current world interaction.
                     if os.getenv('DACKY_CITY_POPULATED_ONLY')=='1':city_immersive_populated_native(page,result)
+                    elif os.getenv('DACKY_CITY_ART_R4')=='1':city_premium_fresh_native(page,result)
                     else:city_map_first_native(page,result)
                     if os.getenv('DACKY_CITY_RESET')!='1':world_map_first_native(page,result)
                     result['status']='PASS'
