@@ -45,8 +45,18 @@ export function localEffect(s,city,key){
 }
 export function normalizedCityRole(role){return role&&Object.hasOwn(CAPITAL_ROLES,role.id)&&Number.isFinite(role.at)?{id:role.id,at:role.at}:null;}
 export function governorCity(s,heroId){return Object.entries(s.d08Runtime?.governors||{}).find(([,id])=>id===heroId)?.[0]||null;}
-export function governorEligible(s,h,cityId=null){
- return !!h&&!h.assigned&&!Object.values(h.sourceSquad||{}).some(n=>n>0)&&!g03Busy(s,h.id)&&!heroCultivating(s,h.id)&&!s.queues.march?.commanderIds?.includes(h.id)&&!governorCity(s,h.id)&&(cityId===null||g03Station(s,h.id)===cityId);
+function governorIdle(s,h,cityId=null){
+ return !!h&&!h.assigned&&!Object.values(h.sourceSquad||{}).some(n=>n>0)&&!g03Busy(s,h.id)&&!heroCultivating(s,h.id)&&!s.queues?.march?.commanderIds?.includes(h.id)&&(cityId===null||g03Station(s,h.id)===cityId);
+}
+export function governorHall(s,cityId){
+ const c=s.cities?.find(c=>c.id===cityId&&(c.isCapital||s.world?.captures?.includes(c.nodeId)));
+ return !!c&&(c.isCapital?(s.levels?.government||0):(c.buildings?.government||0))>=1;
+}
+export function governorEligible(s,h,cityId=null){return governorIdle(s,h,cityId)&&!governorCity(s,h.id)&&(cityId===null||governorHall(s,cityId));}
+export function activeGovernorHero(s,cityId){
+ if(!governorHall(s,cityId))return null;
+ const id=s.d08Runtime?.governors?.[cityId],h=s.heroes?.find(h=>h.id===id);
+ return governorIdle(s,h,cityId)&&governorCity(s,id)===cityId?h:null;
 }
 export function governorItemPoints(h){
  return h?Math.max(0,Number(sourceSetEffects(sourceEquipmentSets(h)).internalGovernance)||0):0;
@@ -59,20 +69,17 @@ export const GOVERNOR_MODES=Object.freeze({agriculture:'Nông nghiệp',industry
 const boundedInt=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.floor(Number(v)||0)));
 export function governorProfile(h,mode=null){
  const row=governorRosterRow(h?.id);if(!row)return null;
- const G0=40+Math.floor(.6*boundedInt(h.level,1,300))+5*(row.grade-1)+Math.floor(row.root/5)+4*ascensionCount(h)+2*boundedInt(h.rebirths,0,5)+Math.floor((h.deified?boundedInt(h.divineLevel,0,20):0)/2);
+ const points={base:40,level:Math.floor(.6*boundedInt(h.level,1,300)),grade:5*(row.grade-1),root:Math.floor(row.root/5),ascension:4*ascensionCount(h),rebirth:2*boundedInt(h.rebirths,0,5),divine:Math.floor((h.deified?boundedInt(h.divineLevel,0,20):0)/2)};
+ const G0=Object.values(points).reduce((a,b)=>a+b,0);
  const E=governorItemPoints(h),G=G0+Math.min(300,E),q=Math.min(1,Math.max(0,G/350)),selected=Object.hasOwn(GOVERNOR_MODES,mode)?mode:row.primary;
  const affinity=selected==='guard'?row.guardAffinity:selected===row.primary?1:selected===row.secondary ? .85 : .70;
- return {...row,G0,E,G,q,mode:selected,affinity};
+ return {...row,points,G0,E,G,q,mode:selected,affinity};
 }
 // No new saved mode/role. Existing lawful appointment uses deterministic primary;
 // other modes are quote-only until separately authorized state consumer.
 export function activeGovernorProfile(s,cityId){
  if((s.lastTickAt??0)<GOV_R3_EFFECTIVE_AT)return null;
- const c=s.cities?.find(c=>c.id===cityId&&(c.isCapital||s.world?.captures?.includes(c.nodeId)));
- if(!c||(c.isCapital?(s.levels?.government||0):(c.buildings?.government||0))<1)return null;
- const id=s.d08Runtime?.governors?.[cityId],h=s.heroes?.find(h=>h.id===id);
- if(!h||h.assigned||Object.values(h.sourceSquad||{}).some(n=>n>0)||g03Busy(s,id)||heroCultivating(s,id)||s.queues?.march?.commanderIds?.includes(id)||g03Station(s,id)!==cityId||governorCity(s,id)!==cityId)return null;
- return governorProfile(h);
+ return governorProfile(activeGovernorHero(s,cityId));
 }
 const productionSpecialty=Object.freeze({food:'agriculture',timber:'industry',stone:'industry',iron:'industry',gold:'trade'});
 export function governorIndustryBonus(profile,key){
@@ -87,19 +94,18 @@ export function governorQueueFactor(s,cityId,kind){
 }
 
 export function governorBonus(s,cityId){
- const h=s.heroes.find(h=>h.id===s.d08Runtime?.governors?.[cityId]);
+ const h=activeGovernorHero(s,cityId);
  // The source hero's base internal-governance stat is unknown and contributes
  // zero. Only exact known set points contribute. D05: floor(points/20)%,
  // cap 15%, local city's tax and population growth only. Never use strategy.
- if(!h||h.assigned||Object.values(h.sourceSquad||{}).some(n=>n>0)||g03Busy(s,h.id))return 0;
+ if(!h)return 0;
  const points=governorItemPoints(h);
  return Math.min(15,Math.floor(Math.max(0,points)/20))/100;
 }
 export function assignGovernor(s,cityId,heroId){
- const c=s.cities.find(c=>c.id===cityId&&(c.isCapital||s.world.captures.includes(c.nodeId)));
- if(!c||(c.isCapital?s.levels.government:c.buildings?.government||0)<1)throw Error('Cần Phủ Quan cấp 1 tại thành');
  const r=s.d08Runtime.governors??={};
- if(!heroId){delete r[cityId];return;}
+ if(!heroId){if(!governorHall(s,cityId)&&!r[cityId])throw Error('Không có chức Thành chủ để miễn nhiệm');delete r[cityId];return;}
+ if(!governorHall(s,cityId))throw Error('Cần Phủ Quan cấp 1 tại thành');
  const h=s.heroes.find(h=>h.id===heroId);if(!governorEligible(s,h,cityId))throw Error('Thần tiên phải ở đúng thành, nghỉ, không phối quân và chưa quản thành khác');
  r[cityId]=heroId;
 }
@@ -107,7 +113,7 @@ export function normalizeGovernors(s){
  const out={},seen=new Set();
  for(const [city,id] of Object.entries(s.d08Runtime?.governors||{})){
  const c=s.cities.find(c=>c.id===city&&(c.isCapital||s.world.captures.includes(c.nodeId))),h=s.heroes.find(h=>h.id===id);
- if(c&&h&&!h.assigned&&!seen.has(id)&&!Object.values(h.sourceSquad||{}).some(n=>n>0)&&!s.queues.march?.commanderIds?.includes(id)){out[city]=id;seen.add(id);}
+ if(c&&governorHall(s,city)&&governorIdle(s,h,city)&&!seen.has(id)){out[city]=id;seen.add(id);}
  }
  s.d08Runtime.governors=out;
 }

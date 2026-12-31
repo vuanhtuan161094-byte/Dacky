@@ -47,8 +47,8 @@ jobs:
       - name: Verify release contains exact accepted production source
         if: contains(github.event.head_commit.message, '[playable-release]')
         run: |
-          git merge-base --is-ancestor b844671ddc9a1c5deab5a36b204be355b078a0a8 HEAD
-          git -C .. diff --exit-code b844671ddc9a1c5deab5a36b204be355b078a0a8 HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/catalog.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/qa/player-00-03-expected.mjs' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml'
+          git merge-base --is-ancestor 767830a495fb547770847c379262a36a8c56ea25 HEAD
+          git -C .. diff --exit-code 767830a495fb547770847c379262a36a8c56ea25 HEAD -- . ':(exclude)DackyMobile/src/d05-governance.js' ':(exclude)DackyMobile/src/d05-runtime.js' ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/GOV_R3_FUNCTIONAL_CLOSURE_20261231.md'
           echo 'Inherited outer city/civic native CI52898453658 PASS and engine CI52898207382 PASS; final five CI52890071648 PASS; 52 chest offers CI52888959042; evolution CI52888141034; construction R4.2 CI52884086818. No repeated gameplay QA.'
       - run: python -m pip install Pillow
       - name: Install existing Chromium test dependencies
@@ -58,6 +58,9 @@ jobs:
       - name: Verify updated starter contract only
         if: contains(github.event.head_commit.message, '[starter-outer]')
         run: node qa/player-00-03-expected.mjs
+      - name: Scoped governance regression
+        if: contains(github.event.head_commit.message, '[governance-closure]')
+        run: node --test --test-name-pattern="GOV-R3 exact roster and lawful local appointment impact" tests/source-item-edge-families.test.js
       - run: npm run build
         if: ${{ !contains(github.event.head_commit.message, '[release-resume]') }}
       - name: Restore exact built release HTML without rebuild

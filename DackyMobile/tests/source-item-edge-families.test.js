@@ -567,3 +567,22 @@ test('outer consolidation and civic actual paid gates',()=>{
  const ready=advance(relief,now+1800000).state,basePop=ready.population;const settled=doAction(ready,{type:'settlePopulation'},now+1800000);assert.equal(settled.population,Math.min(capitalPopulationCapacity(ready),basePop+10));assert.equal(settled.fame,ready.fame);
  const cap=structuredClone(s);cap.population=capitalPopulationCapacity(cap);assert.equal(civicActionQuote(cap,'settlePopulation',now).available,false);const full=structuredClone(s);full.morale=100;assert.equal(civicActionQuote(full,'bless',now).available,false);
 });
+
+import {governorRosterRow,governorRosterSize} from '../src/gov-r3-roster.js';
+import {governorProfile,governorIndustryBonus,governorBonus,activeGovernorProfile,governorQueueFactor,governorItemPoints} from '../src/d05-governance.js';
+import {quoteGovernorAppointment,quoteGovernorImpact} from '../src/engine.js';
+test('GOV-R3 exact roster and lawful local appointment impact',()=>{
+ const at=Date.parse('2026-12-31T08:00:00Z'),counts={};
+ const mapped=HEROES.filter(h=>governorRosterRow(h.id));assert.equal(mapped.length,482);assert.equal(governorRosterSize,482);
+ for(const h of mapped){const r=governorRosterRow(h.id);counts[r.primary]=(counts[r.primary]||0)+1;const p=governorProfile({id:h.id,level:100,equipment:{}});assert.equal(p.G,40+60+5*(r.grade-1)+Math.floor(r.root/5));assert.equal(p.affinity,1);assert.equal(p.E,0);const max={...p,q:1};assert.equal(governorIndustryBonus(max,'jade'),0);for(const [key,mode] of Object.entries({food:'agriculture',timber:'industry',stone:'industry',iron:'industry',gold:'trade'}))assert.ok(Math.abs(governorIndustryBonus(max,key)-(r.primary===mode?100:.1))<1e-8);}
+ assert.deepEqual(counts,{industry:62,guard:143,agriculture:76,internal:87,trade:54,military:60});
+ let s=createNewGame('GOV actual',at);const h=s.heroes[0];h.assigned=false;h.sourceSquad={};const id=h.id;assert.equal(id,'hero-01');assert.ok(quoteGovernorAppointment(s,'capital',id).available);
+ const snapshot=JSON.stringify(s),q=quoteGovernorImpact(s,'capital',id);assert.equal(JSON.stringify(s),snapshot);assert.ok(q.after.rates.timber>q.before.rates.timber);assert.equal(q.after.rates.jade,q.before.rates.jade);
+ let appointed=doAction(s,{type:'assignGovernor',cityId:'capital',heroId:id},at);assert.equal(appointed.d08Runtime.governors.capital,id);assert.equal(activeGovernorProfile(appointed,'capital').G,q.after.profile.G);
+ const actual=productionPerHour(appointed);for(const k of ['food','timber','stone','iron','gold','jade'])assert.equal(actual[k],q.after.rates[k]);assert.equal(quoteGovernorAppointment(appointed,'capital',id).available,false);
+ const restored=migrateSave(JSON.parse(JSON.stringify(appointed)),at);assert.equal(restored.d08Runtime.governors.capital,id);
+ const invalid=structuredClone(restored);invalid.levels.government=0;assert.equal(activeGovernorProfile(invalid,'capital'),null);assert.equal(governorBonus(invalid,'capital'),0);assert.equal(migrateSave(invalid,at).d08Runtime.governors.capital,undefined);
+ const misplaced=structuredClone(restored);misplaced.d08Runtime.g03.heroStation[id]='lost-city';assert.equal(activeGovernorProfile(misplaced,'capital'),null);assert.equal(governorBonus(misplaced,'capital'),0);assert.equal(migrateSave(misplaced,at).d08Runtime.governors.capital,undefined);
+ const dismissed=doAction(restored,{type:'assignGovernor',cityId:'capital',heroId:null},at);assert.deepEqual(productionPerHour(dismissed),productionPerHour(s));assert.equal(dismissed.d08Runtime.governors.capital,undefined);
+ for(const mode of ['internal','military','guard']){const def=mapped.find(h=>governorRosterRow(h.id).primary===mode),x=structuredClone(s);x.heroes=[{...structuredClone(h),id:def.id,level:100,equipment:{},assigned:false,sourceSquad:{}}];x.d08Runtime.governors={capital:def.id};const p=activeGovernorProfile(x,'capital');assert.ok(p);assert.equal(governorQueueFactor(x,'capital','construction'),1+(mode==='internal'?.25*p.q:0));assert.equal(governorQueueFactor(x,'capital','research'),1+(mode==='internal'?.15*p.q:0));assert.equal(governorQueueFactor(x,'capital','training'),1+(mode==='military'?.25*p.q:0));}
+});

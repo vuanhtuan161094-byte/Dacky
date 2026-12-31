@@ -10,7 +10,7 @@ import {g03ValidateDispatch,g03Scope,g03Begin,g03Consume,g03Freeze,g03Recall,g03
 import {normalizeG02,tickG02,g02PlayerBattle,g02BeforeSpell,g02AfterSpell,g02Empty,g02Site} from './g02-factions.js';
 import {sourceFirstSpell} from './combat/strategic-v6.js';
 import {normalizeLocalPveLoot,g01UnboundBagCount,moveG01BindingOnEquip,g01RewardContext,g01RewardBudget,settleLocalPveLoot,claimLocalPveLoot,grantBoundG01Gear} from './g01-pve-reward.js';
-import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,salaryRate,governorBonus,governorEligible,localEffect,governorProductionFactor,governorQueueFactor,GOV_R3_EFFECTIVE_AT} from './d05-governance.js';
+import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,salaryRate,governorBonus,governorEligible,governorHall,activeGovernorProfile,localEffect,governorProductionFactor,governorQueueFactor,GOV_R3_EFFECTIVE_AT} from './d05-governance.js';
 import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
 import {freezeManualBattle} from './combat/manual-snapshot.js';
@@ -35,7 +35,7 @@ import {heroSummonSource} from './d08-hero-runtime.js';
 import {MIL_R7,normalizeMilitaryEnergy,tickMilitaryEnergy,marchEnergyCost,assertMilitaryEnergy,payMilitaryEnergy,freeTowerEntry as towerEntry,towerHeroReady,towerDefaultParty,towerParty,towerTarget} from './mil-r7.js';
 import {D07_CYCLES,d07CycleQuote,heroHuntQuote,selectHeroHunt,completeHeroHunts} from './d07-flex-runtime.js';
 import {rareSetRow,rareSetQuote,camExchangePolicy,rareRecruitGate,starterHeroGate} from './d04-progression-runtime.js';
-import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote,laborAllocationQuote,setCityLaborPolicy} from './d05-runtime.js';
+import {capitalIndustry,capitalStorage,capitalPopulationCapacity,cityTaxPerHour,cityPopulationGrowthPerHour,d05TradeQuote,laborAllocationQuote,setCityLaborPolicy} from './d05-runtime.js';
 import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07,rememberD07ChapterOpen} from './d07-runtime.js';
 import {d08Level,d08Troop,d08Effect,d08Requirements,normalizeD08State,d08CommandId} from './d08-runtime.js';
 import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,normalizeHeroProgress,recordHeroLevel,potentialAvailable,talentCost,heroIdentity,recruitmentQuote} from './hero-rules-d01.js';
@@ -596,13 +596,14 @@ export function migrateSave(input, now = Date.now()) {
   for(const h of s.heroes){if(g03Busy(s,h.id))continue;for(const [slot,id] of Object.entries(h.equipment)){const item=ITEMS.find(i=>i.id===id);if(!item||item.mobileSourceId||item.type!=='giáp')continue;const correct=equipmentSlot(item);if(correct===slot)continue;const group=s.d08Runtime.gearCopies.equipped[h.id];if(!h.equipment[correct]){h.equipment[correct]=id;h.equipment[slot]=null;if(group?.[slot]){group[correct]=group[slot];delete group[slot];}const bound=s.d08Runtime.g01Loot?.boundEquipped?.[h.id];if(bound?.[slot]===id){bound[correct]=id;delete bound[slot];}}else if(bagFits(s,[id])){unequipGearCopy(s,h,slot);unbindGearSlot(s,h,slot,id);s.items.push(id);h.equipment[slot]=null;}}}
   normalizeG02(s,now);
   normalizeR2(s);
+  normalizeGovernors(s);
   return normalizeFarm(normalizeMilitaryEnergy(g03View(normalizeArtifactProgress(normalizeD08State(s),ITEMS))));
 }
 
 export function productionPerHour(state,previewIndustry=null){
  const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12},industry=previewIndustry??capitalIndustry(state);
  const bonus=effect=>1+(d08Level('technology',({food:'tech-01',timber:'tech-02',stone:'tech-03',iron:'tech-04',gold:'tech-05'})[effect],state.technologies[({food:'tech-01',timber:'tech-02',stone:'tech-03',iron:'tech-04',gold:'tech-05'})[effect]]||0)?.effects?.effectPct||0)/100;
- const tax=Math.floor(state.population*.12*(effectiveTax(state)/20)*(.5+state.morale/200)*bonus('gold')*(1+d08Effect(state,'government','taxAdministrationPct')/100)*(1+governanceEffect(state,'taxIncome'))*(1+governorBonus(state,'capital')));
+ const tax=cityTaxPerHour(state);
  const land=territoryProduction(state),out={};
  for(const key of RESOURCE_KEYS){
   const policy=state.settings?.combatV13?Math.max(-.8,Math.min(.25,(cityEffects(state,state.lastTickAt??0).production??0)+governanceEffect(state,key))):0;
@@ -1057,11 +1058,27 @@ export function foundationProgression(s,advancedNodes=[]){
  return {required:count(required),optional:count(optional),chapter:unlockedChapter(s),bosses:bosses.size,bossTotal:ids.size,buzhou:floors.size,buzhouTotal:BUZHOU_FLOORS,focal:focal?{id:focal.id,current:focal.level,highest:focal.highestLevel||focal.level,skills:Object.values(focal.combatSkills||{}).filter(x=>x.level>0).length}:null};
 }
 export function quoteGovernorAppointment(s,cityId,heroId=null){
- const c=s.cities.find(c=>c.id===cityId&&(c.isCapital||s.world.captures.includes(c.nodeId)));
- if(!c||(c.isCapital?s.levels.government:c.buildings?.government||0)<1)return {available:false,reason:'Cần Phủ Quan cấp 1 tại thành'};
+ if(!heroId&&s.d08Runtime?.governors?.[cityId])return {available:true,reason:''};
+ if(!governorHall(s,cityId))return {available:false,reason:'Cần Phủ Quan cấp 1 tại thành'};
  if(!heroId)return {available:true,reason:''};
  const h=s.heroes.find(h=>h.id===heroId);
  return governorEligible(s,h,cityId)?{available:true,reason:''}:{available:false,reason:'Thần tiên phải ở đúng thành, nghỉ, không phối quân và chưa quản thành khác'};
+}
+// Appointment quote is read-only. Settlement and display share actual consumers.
+export function quoteGovernorImpact(s,cityId,heroId=null){
+ const city=s.cities.find(c=>c.id===cityId&&(c.isCapital||s.world.captures.includes(c.nodeId)));
+ if(!city)return null;
+ const current=s.d08Runtime?.governors?.[cityId]||null;
+ if(heroId&&heroId!==current&&!quoteGovernorAppointment(s,cityId,heroId).available)return null;
+ const measure=x=>{
+  const gross=city.isCapital?productionPerHour(x):satelliteProduction(city,x);
+  const p=activeGovernorProfile(x,cityId);
+  const rates={...gross,tax:cityTaxPerHour(x,cityId)*PLAYER_PRODUCTION_MULTIPLIER,population:cityPopulationGrowthPerHour(x,cityId)};
+  const speeds=Object.fromEntries(['construction','research','training'].map(k=>[k,governorQueueFactor(x,cityId,k)]));
+  return {rates,speeds,profile:p,taxGrowthBonus:governorBonus(x,cityId),defenseActive:false};
+ };
+ const withGovernor=id=>{const governors={...s.d08Runtime?.governors};if(id)governors[cityId]=id;else delete governors[cityId];return {...s,d08Runtime:{...s.d08Runtime,governors}};};
+ return {cityId,heroId,current,before:measure(s),after:measure(withGovernor(heroId)),vacant:measure(withGovernor(null))};
 }
 // P01 conservative goal suggestions. Only a verified pending receipt path or an actual
 // legal quote is promoted. Unknown world targets remain in the complete task list.
@@ -2266,7 +2283,7 @@ function advanceSegment(state, now, productionBudget, salaryBudget, finalTick) {
       next.resources[key] = clamp(next.resources[key] + (perHour[key] - upkeepPerHour) * elapsed / 3600, 0, cap);
     }
     const hours=elapsed/3600;
-    const popCap=capitalPopulationCapacity(next),growth=(1+next.population*.002+d08Effect(next,'housing','growthPerHour'))*(.6+.4*next.morale/100)*Math.max(0,1-next.population/Math.max(1,popCap))*(1+governanceEffect(next,'populationGrowth'))*(1+governorBonus(next,'capital'));
+    const popCap=capitalPopulationCapacity(next),growth=cityPopulationGrowthPerHour(next);
     next.population=Math.min(Math.max(next.population,popCap),next.population+growth*hours);
     next.morale=clamp(next.morale+hours*(.12-.006*effectiveTax(next)),0,100);
     advanceSatellites(next,hours);

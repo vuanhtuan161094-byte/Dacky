@@ -108,7 +108,7 @@ export function satelliteCapacity(city,key,s=null){
 export function satelliteProduction(city,s,previewIndustry=null){
  const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12},view=satelliteView(city,s),industry=previewIndustry??capitalIndustry(view,cityLaborPolicy(s,city.id));
  const ids={food:'tech-01',timber:'tech-02',stone:'tech-03',iron:'tech-04',gold:'tech-05'},bonus=k=>1+(d08Level('technology',ids[k],s.technologies[ids[k]]||0)?.effects?.effectPct||0)/100;
- const tax=Math.floor(view.population*.12*(effectiveTax(view)/20)*(.5+view.morale/200)*bonus('gold')*(1+d08Effect(view,'government','taxAdministrationPct')/100)*(1+localEffect(s,city,'taxIncome'))*(1+governorBonus(s,city.id)));
+ const tax=cityTaxPerHour(s,city.id,view);
  // NPC factions share this function with a neutral state. Only player-owned cities get the locked x5; governor factor is local industry only.
  const multiplier=s.world?.captures?.includes(city.nodeId)?PLAYER_PRODUCTION_MULTIPLIER:1;
  return Object.fromEntries(cityResourceKeys.map(k=>[k,multiplier*(base[k]+industry[k]*(k==='gold'?1:bonus(k))*(1+localEffect(s,city,k))*governorProductionFactor(s,city.id,k)+(k==='gold'?tax:0))]));
@@ -117,8 +117,20 @@ export function advanceSatellites(s,hours){for(const city of s.cities||[]){
  if(city.isCapital||!s.world.captures.includes(city.nodeId))continue;
  const rates=satelliteProduction(city,s),view=satelliteView(city,s);
  for(const k of cityResourceKeys){const old=city.resources[k];city.resources[k]=Math.min(Math.max(old,satelliteCapacity(city,k,s)),Math.max(0,old+(rates[k]-(k==='food'?cityUpkeep(s,TROOPS,city.id)*(1+localEffect(s,city,'foodUpkeep')):0))*hours));}
- const cap=capitalPopulationCapacity(view),growth=(1+city.population*.002+d08Effect(view,'housing','growthPerHour'))*(.6+.4*city.morale/100)*Math.max(0,1-city.population/cap)*(1+localEffect(s,city,'populationGrowth'))*(1+governorBonus(s,city.id));
+ const cap=capitalPopulationCapacity(view),growth=cityPopulationGrowthPerHour(s,city.id,view);
  city.population=Math.min(Math.max(city.population,cap),city.population+growth*hours);
  city.morale=Math.min(100,Math.max(0,city.morale+(.12-.006*city.taxRate)*hours));
 }}
 export function effectiveTax(s){const r=s.gameplay?.taxRate;return Number.isFinite(r)?Math.min(50,Math.max(0,r)):({relief:10,balanced:20,heavy:35}[s.taxPolicy]??20);}
+
+// Shared read-only rates: actual settlement and appointment preview use the same formulas.
+export function cityTaxPerHour(s,id='capital',view=null){
+ const c=id==='capital'?null:s.cities?.find(c=>c.id===id&&!c.isCapital);if(id!=='capital'&&!c)return 0;
+ const v=view||(c?satelliteView(c,s):s),tech=1+(d08Level('technology','tech-05',v.technologies?.['tech-05']||0)?.effects?.effectPct||0)/100;
+ return Math.floor(v.population*.12*(effectiveTax(v)/20)*(.5+v.morale/200)*tech*(1+d08Effect(v,'government','taxAdministrationPct')/100)*(1+(c?localEffect(s,c,'taxIncome'):governanceEffect(s,'taxIncome')))*(1+governorBonus(s,id)));
+}
+export function cityPopulationGrowthPerHour(s,id='capital',view=null){
+ const c=id==='capital'?null:s.cities?.find(c=>c.id===id&&!c.isCapital);if(id!=='capital'&&!c)return 0;
+ const v=view||(c?satelliteView(c,s):s),cap=capitalPopulationCapacity(v);
+ return (1+v.population*.002+d08Effect(v,'housing','growthPerHour'))*(.6+.4*v.morale/100)*Math.max(0,1-v.population/Math.max(1,cap))*(1+(c?localEffect(s,c,'populationGrowth'):governanceEffect(s,'populationGrowth')))*(1+governorBonus(s,id));
+}
