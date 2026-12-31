@@ -369,7 +369,7 @@ function demolishPlotState(state,id){
 export function createNewGame(name = 'Triều Ca', now = Date.now()) {
   const levels = Object.fromEntries(BUILDINGS.map(b => [b.id, 0]));
   Object.assign(levels,{government:1,housing:2,hostel:1});
-  Object.assign(levels, { citadel: 2, barracks: 1, granary: 1, farm: 1, manor: 1, storehouse: 1, academy: 1 });
+  Object.assign(levels, { citadel: 2, barracks: 1, granary: 1, farm: 1, grove: 1, mine: 1, foundryfield: 1, manor: 1, storehouse: 1, academy: 1 });
   const hero = HEROES[0];
   const troop = STARTER_TROOP;
   const state = {

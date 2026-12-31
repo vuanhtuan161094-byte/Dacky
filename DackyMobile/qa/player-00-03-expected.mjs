@@ -1,7 +1,7 @@
 // 00.03: independent locked G00 assertions, then the exact persisted creation contract.
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {createNewGame,migrateSave} from '../src/engine.js';
+import {createNewGame,migrateSave,doAction,newPlayerGuide,cityPlotRecord,cityPlotIds,productionPerHour} from '../src/engine.js';
 import {HEROES,TROOPS,ITEMS} from '../src/catalog.js';
 import {D07_CHAPTERS,d07TaskQuote} from '../src/d07-runtime.js';
 const name='Tây Kỳ nghiệm thu', now=1797400000000;
@@ -15,19 +15,38 @@ assert.deepEqual(state.heroes.map(h=>[h.id,h.level,h.assigned]),[['hero-01',3,tr
 assert.equal(state.army[troop.id],18);
 assert.equal(Object.values(state.army).reduce((a,b)=>a+b,0),18);
 assert.equal(state.cities.length,1);assert.equal(state.cities[0].id,'capital');assert.equal(state.cities[0].name,name);
-const levels={government:1,housing:2,hostel:1,citadel:2,barracks:1,granary:1,farm:1,manor:1,storehouse:1,academy:1};
+const levels={government:1,housing:2,hostel:1,citadel:2,barracks:1,granary:1,farm:1,grove:1,mine:1,foundryfield:1,manor:1,storehouse:1,academy:1};
 assert.deepEqual(Object.fromEntries(Object.entries(state.levels).filter(([,v])=>v>0)),Object.fromEntries(Object.entries(state.levels).filter(([k])=>k in levels).map(([k,v])=>[k,levels[k]])));
 assert.equal(Object.keys(state.levels).filter(k=>state.levels[k]>0).length,Object.keys(levels).length);
 for(const [k,v] of Object.entries(levels))assert.equal(state.levels[k],v);
 const sourceItems=state.items.map(id=>String(ITEMS.find(i=>i.id===id)?.mobileSourceId||id));
 assert.ok(sourceItems.includes('5061')&&sourceItems.includes('5040')&&!state.items.includes('item-07'));
-// Housing 2 and farm 1 already satisfy An cư lập nghiệp. No reward has been claimed.
+// Owner-approved four level-one outer buildings satisfy the first two D07 objectives. No reward automatically claimed.
 const initialTasks=D07_CHAPTERS[0].tasks.map(t=>({id:t.id,...d07TaskQuote(state,t)}));
-assert.deepEqual(initialTasks.filter(t=>t.done).map(t=>t.id),['d07-c1-q1']);
+assert.deepEqual(initialTasks.filter(t=>t.done).map(t=>t.id),['d07-c1-q1','d07-c1-q2']);
 assert.ok(initialTasks.every(t=>!t.claimed));
-assert.equal(state.tutorialStep,1);assert.equal(state.reports.length,0);
+assert.equal(state.tutorialStep,2);assert.equal(state.reports.length,0);
 assert.ok(['construction','training','research','march'].every(k=>state.queues[k]===null));
+const outerIds=['farm','grove','mine','foundryfield'];
+const outer=cityPlotIds('outer').map(id=>cityPlotRecord(state,id)).filter(Boolean);
+assert.deepEqual(outer.map(p=>p.buildingId).sort(),[...outerIds].sort());
+assert.ok(outer.every(p=>p.level===1));
+assert.equal(state.levels.lumber,0);assert.equal(state.levels.quarry,0);
+assert.ok(['food','timber','stone','iron'].every(k=>productionPerHour(state)[k]>0));
+assert.equal(newPlayerGuide(state).data.questId,'d07-c1-q1');
+const claimed1=doAction(state,{type:'claimD07Task',questId:'d07-c1-q1'},now);
+assert.equal(newPlayerGuide(claimed1).data.questId,'d07-c1-q2');
+const claimed2=doAction(claimed1,{type:'claimD07Task',questId:'d07-c1-q2'},now);
+assert.notEqual(newPlayerGuide(claimed2).action,'upgrade');
+assert.throws(()=>doAction(claimed2,{type:'claimD07Task',questId:'d07-c1-q2'},now));
+const legacy=structuredClone(state);
+for(const id of ['grove','mine','foundryfield']){legacy.levels[id]=0;delete legacy.cityPrimarySites[id];}
+const prior=productionPerHour(legacy),restored=migrateSave(legacy,now);
+assert.deepEqual(restored.levels,legacy.levels);
+assert.deepEqual(restored.resources,legacy.resources);
+assert.deepEqual(productionPerHour(restored),prior);
+assert.deepEqual(restored.cityPrimarySites,legacy.cityPrimarySites);
 const projection=s=>({version:s.version,name:s.profile.name,resources:s.resources,population:s.population,morale:s.morale,fame:s.fame,levels:s.levels,heroes:s.heroes.map(h=>({id:h.id,level:h.level,xp:h.xp,assigned:h.assigned,equipment:h.equipment})),army:s.army,wounded:s.wounded,cities:s.cities.map(c=>({id:c.id,name:c.name,level:c.level,population:c.population,isCapital:c.isCapital})),items:[...s.items].sort(),tutorialStep:s.tutorialStep,reports:s.reports.length,queues:Object.fromEntries(['construction','training','research','march'].map(k=>[k,s.queues[k]]))});
 await mkdir('qa/player-00-01-evidence',{recursive:true});
-await writeFile('qa/player-00-01-evidence/00.03-expected.json',JSON.stringify({basis:'G00 local approved starter; original live new account grant unverified',hero:{id:hero.id,name:hero.name},troop:{id:troop.id,sourceId:troop.mobileSourceId,name:troop.name},sourceItems,initialTasks:initialTasks.map(t=>({id:t.id,done:t.done,claimed:t.claimed})),expected:projection(state)},null,2));
+await writeFile('qa/player-00-01-evidence/00.03-expected.json',JSON.stringify({basis:'G00 local approved starter plus owner-approved four level-one outer resource buildings; original live grant unverified',hero:{id:hero.id,name:hero.name},troop:{id:troop.id,sourceId:troop.mobileSourceId,name:troop.name},sourceItems,initialTasks:initialTasks.map(t=>({id:t.id,done:t.done,claimed:t.claimed})),expected:projection(state)},null,2));
 console.log('PLAYER 00.03 starter contract PASS');

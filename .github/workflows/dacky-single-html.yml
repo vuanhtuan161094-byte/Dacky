@@ -47,14 +47,17 @@ jobs:
       - name: Verify release contains exact accepted production source
         if: contains(github.event.head_commit.message, '[playable-release]')
         run: |
-          git merge-base --is-ancestor 8bc8aa9a67cced6d964c0287ee45545a6f804af7 HEAD
-          git -C .. diff --exit-code 8bc8aa9a67cced6d964c0287ee45545a6f804af7 HEAD -- . ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/qa/player-00-01-offline.py'
-          echo 'Inherited outer city/civic CI52898207382 PASS; final five CI52890071648 PASS; 52 chest offers CI52888959042; evolution CI52888141034; construction R4.2 CI52884086818. No repeated gameplay QA.'
+          git merge-base --is-ancestor db58b1cec108933781a8dbac78dc14ced44b9144 HEAD
+          git -C .. diff --exit-code db58b1cec108933781a8dbac78dc14ced44b9144 HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/qa/player-00-03-expected.mjs' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml'
+          echo 'Inherited outer city/civic native CI52898453658 PASS and engine CI52898207382 PASS; final five CI52890071648 PASS; 52 chest offers CI52888959042; evolution CI52888141034; construction R4.2 CI52884086818. No repeated gameplay QA.'
       - run: python -m pip install Pillow
       - name: Install existing Chromium test dependencies
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[recruitment-merit-r2]')
         run: python -m pip install playwright fonttools
       - run: npm ci
+      - name: Verify updated starter contract only
+        if: contains(github.event.head_commit.message, '[starter-outer]')
+        run: node qa/player-00-03-expected.mjs
       - run: npm run build
         if: ${{ !contains(github.event.head_commit.message, '[release-resume]') }}
       - name: Restore exact built release HTML without rebuild
@@ -90,12 +93,12 @@ jobs:
             DackyMobile/qa/hero01-evidence/07.03-*.png
             DackyMobile/qa/hero01-evidence/07.02-receipt.json
           if-no-files-found: warn
-      - name: Existing native outer picker and paid civic actions on exact release HTML
+      - name: Existing native acceptance on exact release HTML
         if: contains(github.event.head_commit.message, '[playable-release]')
         run: |
           python -m pip install playwright fonttools
           mkdir -p qa/player-00-01-evidence
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=outer-civic "$(command -v python)" qa/player-00-01-offline.py
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE="${{ contains(github.event.head_commit.message, '[starter-outer]') && 'starter-outer' || 'outer-civic' }}" "$(command -v python)" qa/player-00-01-offline.py
       - name: Exact release receipt
         if: always() && contains(github.event.head_commit.message, '[playable-release]')
         uses: actions/upload-artifact@v4
@@ -104,6 +107,7 @@ jobs:
           path: |
             DackyMobile/qa/player-00-01-evidence/00.01-receipt.json
             DackyMobile/qa/player-00-01-evidence/outer-*.png
+            DackyMobile/qa/player-00-01-evidence/00.03-expected.json
             DackyMobile/qa/player-00-01-evidence/civic-actions.png
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4

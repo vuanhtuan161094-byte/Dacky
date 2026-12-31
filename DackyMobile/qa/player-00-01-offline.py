@@ -2928,6 +2928,14 @@ try:
                         need(creation["realmName"] == name and creation["cityVisible"], "Initial city/name not displayed")
                         need(not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"] and not result["errors"], "Creation caused dependency/error")
                         creation["status"] = "PASS"
+                        if os.getenv("DACKY_PLAYER_SCOPE") == "starter-outer":
+                            page.locator('.art06-zone-tabs [data-zone="outer"]').click()
+                            plots=page.locator('.city-extra-plot[data-occupied="true"]')
+                            rows=plots.evaluate_all("(xs)=>xs.map(e=>({id:e.dataset.type,plot:e.dataset.plot,text:e.innerText}))")
+                            need(sorted(x["id"] for x in rows)==sorted(['farm','grove','mine','foundryfield']),"Wrong starter outer plots "+str(rows))
+                            creation["starterOuter"]=rows
+                            capture(page,path=str(OUT/'outer-starter-four.png'),animations='disabled')
+                            need(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Starter outer errors')
                         if os.getenv("DACKY_PLAYER_SCOPE") == "city-resume":
                             city_and_resume(page, ctx, url, result, name)
                     except Exception as exc:
