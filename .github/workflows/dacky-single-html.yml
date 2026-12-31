@@ -179,4 +179,4 @@ jobs:
           print('LOCK scoped R4.2 inherited.')
           PY
       - name: Scoped native governor defense regression only
-        run: node --test --test-name-pattern="GOV native named city defense uses legal garrison and actual commander" tests/source-item-edge-families.test.js
+        run: node --test --test-name-pattern="GOV native defense reinforced victory and paid artifact receipt" tests/source-item-edge-families.test.js
