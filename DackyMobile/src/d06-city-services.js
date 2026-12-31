@@ -50,6 +50,7 @@ export function revokeCity(s,id,at){
  for(const b of v.d08Runtime.treatment.batches.filter(b=>b.status==='ADMITTED'))cancelTreatment(v,b.id,at);
  persist(s,c,v);
  s.world.captures=s.world.captures.filter(x=>x!==id);c.lostAt=at;
+ if(r.governors)delete r.governors[id];if(r.governorDefense)delete r.governorDefense[id];
  (r.cityLossLog??=[]).push({id,at,ownerVersion:s.world.territory?.[id]?.ownerVersion||0});
  // Existing resources, army, plots and wounds remain locked in this city record.
  return true;

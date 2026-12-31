@@ -625,3 +625,33 @@ test('GOV-R3 future paid queue durations match specialization',()=>{
  }
  }
 });
+
+import {quoteGovernorDefense} from '../src/engine.js';
+import {territorySite} from '../src/territory-r5.js';
+import {reserveG02Threat,g02Conservation} from '../src/g02-factions.js';
+test('GOV native named city defense uses legal garrison and actual commander',()=>{
+ const at=Date.parse('2026-12-31T08:00:00Z'),town='node-001',day=86400000;
+ let s=createNewGame('Defense fixture',at-8*day),h=s.heroes[0],def=HEROES.find(h=>governorRosterRow(h.id)?.primary==='guard');
+ h.id=def.id;h.level=100;h.highestLevel=100;h.assigned=false;h.sourceSquad={};s.lastTickAt=at;s.d08Runtime.settledAt=at;s.levels.citadel=8;
+ s.world.captures.push(town);s.cities.push({id:town,nodeId:town,name:WORLD_NODES.find(n=>n.id===town).name,level:5,population:200,morale:82,taxRate:20,laborRate:100,resources:{food:1000,timber:1000,stone:1000,iron:1000,gold:1000,jade:0},buildings:{government:1},isCapital:false});
+ s.d08Runtime.g03.heroStation={[h.id]:town};const troop=TROOPS.find(t=>String(t.mobileSourceId)==='1000'),id=troop.id,other=TROOPS.find(t=>String(t.mobileSourceId)==='1001').id;
+ s.world.territory[town]={owned:true,scouted:true,garrison:{[id]:100},supplyFood:1000,shortageHours:0,ownerVersion:1};s.world.territoryNextThreatAt=at+day;
+ s=migrateSave(s,at);const heroId=s.heroes[0].id;s=doAction(s,{type:'assignGovernor',cityId:town,heroId},at);
+ const p=activeGovernorProfile(s,town),q=quoteGovernorDefense(s,town);assert.ok(q.available,q.reason);assert.equal(q.guard,.15*p.q*p.affinity);assert.equal(q.weight,100);assert.equal(q.siteCap,1000+1000*territorySite(town,s).level);assert.equal(q.armed,false);
+ const mixed=structuredClone(s);mixed.world.territory[town].garrison[other]=1;assert.equal(quoteGovernorDefense(mixed,town).available,false);
+ const over=structuredClone(s);over.world.territory[town].garrison[id]=q.siteCap+1;assert.equal(quoteGovernorDefense(over,town).available,false);
+ assert.equal(quoteGovernorDefense(s,'capital').available,false);
+ s=doAction(s,{type:'setGovernorDefense',cityId:town,enabled:true},at);assert.ok(quoteGovernorDefense(s,town).armed);assert.ok(quoteGovernorDefense(migrateSave(s,at),town).armed);
+ const dismissed=doAction(s,{type:'assignGovernor',cityId:town,heroId:null},at);assert.equal(quoteGovernorDefense(dismissed,town).armed,false);
+ const stale=structuredClone(s);stale.world.territory[town].ownerVersion++;assert.equal(quoteGovernorDefense(stale,town).armed,false);
+ const reserve=structuredClone(s.army),cityReserve=structuredClone(s.cities.find(c=>c.id===town).army);
+ // Reserve actual NPC force using the persistent faction ledger, never synthesize a second army.
+ const threat={nodeId:town,startAt:at,finishAt:at+1000,seed:773};const enemy=reserveG02Threat(s,threat,territorySite(town,s),at);assert.ok(enemy.length,'actual NPC reserve');s.world.territoryThreat=threat;
+ const before=g02Conservation(s),end=threat.finishAt,battleId='territory-defense:'+town+':'+at;
+ const after=advance(s,end).state,r=after.reports.find(r=>r.combatBattleId===battleId);assert.ok(r,'native defense report');assert.equal(r.governorDefense.heroId,heroId);assert.equal(r.governorDefense.guard,q.guard);assert.equal(r.governorDefense.count,100);assert.equal(r.troopsSent[id],100);
+ const left=100-(r.dead[id]||0)-(r.wounded[id]||0);assert.ok(left>=0);assert.equal(after.heroes[0].combatMana,r.governorDefense.finalMana);assert.equal(after.heroes[0].combatVitality,r.governorDefense.finalVitality);assert.ok(after.combatReceipts.includes(battleId));assert.equal(after.combatReceipts.filter(x=>x===battleId).length,1);
+ if(r.victory)assert.equal(after.world.territory[town].garrison[id]||0,left);else{assert.equal(after.world.territory[town].owned,false);assert.equal(after.d08Runtime.governors[town],undefined);assert.equal(after.d08Runtime.governorDefense[town],undefined);}
+ assert.deepEqual(after.army,reserve);assert.deepEqual(after.cities.find(c=>c.id===town).army,cityReserve);assert.ok(g02Conservation(after).balanced);
+ const reloaded=advance(migrateSave(after,end),end).state;assert.equal(reloaded.reports.filter(x=>x.combatBattleId===battleId).length,1);assert.equal(reloaded.combatReceipts.filter(x=>x===battleId).length,1);
+ console.log('GOV_DEFENSE_RECEIPT',JSON.stringify({heroId,guard:q.guard,H:q.H,siteCap:q.siteCap,sent:100,left,wounded:r.wounded[id]||0,dead:r.dead[id]||0,victory:r.victory,enemy:enemy.reduce((a,b)=>a+b.count,0),before,after:g02Conservation(after)}));
+});

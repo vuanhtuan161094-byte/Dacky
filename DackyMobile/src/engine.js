@@ -10,7 +10,7 @@ import {g03ValidateDispatch,g03Scope,g03Begin,g03Consume,g03Freeze,g03Recall,g03
 import {normalizeG02,tickG02,g02PlayerBattle,g02BeforeSpell,g02AfterSpell,g02Empty,g02Site} from './g02-factions.js';
 import {sourceFirstSpell} from './combat/strategic-v6.js';
 import {normalizeLocalPveLoot,g01UnboundBagCount,moveG01BindingOnEquip,g01RewardContext,g01RewardBudget,settleLocalPveLoot,claimLocalPveLoot,grantBoundG01Gear} from './g01-pve-reward.js';
-import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,salaryRate,governorBonus,governorEligible,governorHall,activeGovernorProfile,localEffect,governorProductionFactor,governorQueueFactor,GOV_R3_EFFECTIVE_AT} from './d05-governance.js';
+import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,salaryRate,governorBonus,governorEligible,governorHall,activeGovernorHero,activeGovernorProfile,localEffect,governorProductionFactor,governorQueueFactor,GOV_R3_EFFECTIVE_AT} from './d05-governance.js';
 import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
 import {freezeManualBattle} from './combat/manual-snapshot.js';
@@ -48,11 +48,11 @@ import { getPveEncounter, getMountainBattles, pveAssaultProgress, pveLock, rollP
 import { OUTER_BUILD_FAMILIES, isRetiredOuterProfile, buildingFamilyLevel, BUILDINGS, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, MOBILE_SOURCE_DATABASE, QUESTS, RESOURCE_INFO, TECHNOLOGIES, TROOPS, WORLD_NODES, TOWER_FLOORS, BUZHOU_FLOORS } from './catalog.js';
 
 import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot,equipmentSets,mountEligibilityReason } from './gameplay-p15.js';
-import {artifactEvolutionQuote,buyArtifactEvolution,normalizeArtifactProgress} from './combat/artifact-evolution.js';
+import {artifactEvolutionQuote,buyArtifactEvolution,normalizeArtifactProgress,recordArtifactMastery} from './combat/artifact-evolution.js';
 import {canEquip as canEquipArtifact} from './combat/army-artifacts.js';
 import {equipArtifactCopy,unequipArtifactCopy,sellArtifactCopy} from './combat/artifact-copies.js';
 import {specialtyMultiplier} from './combat/specialty-d02.js';
-import { createProductCombat } from './combat/product-v13.js';
+import { createProductCombat, PRODUCT_POLICY } from './combat/product-v13.js';
 import { mobileEffectRate } from './mobile-effect-rate.js';
 import { sourceGrowth } from './combat/hero-progression.js';
 import {itemHoldReason,effectiveRoot,typedOrder} from './hero-mechanics-v2.js';
@@ -597,6 +597,7 @@ export function migrateSave(input, now = Date.now()) {
   normalizeG02(s,now);
   normalizeR2(s);
   normalizeGovernors(s);
+  normalizeGovernorDefense(s);
   return normalizeFarm(normalizeMilitaryEnergy(g03View(normalizeArtifactProgress(normalizeD08State(s),ITEMS))));
 }
 
@@ -1080,6 +1081,62 @@ export function quoteGovernorImpact(s,cityId,heroId=null){
  const withGovernor=id=>{const governors={...s.d08Runtime?.governors};if(id)governors[cityId]=id;else delete governors[cityId];return {...s,d08Runtime:{...s.d08Runtime,governors}};};
  return {cityId,heroId,current,before:measure(s),after:measure(withGovernor(heroId)),vacant:measure(withGovernor(null))};
 }
+// GOV-R3 single-governor adapter. Explicit opt-in to the existing physical
+// named-city garrison only. Multi-commander, mixed groups, walls and capital
+// attacks are not authorized by this adapter.
+export function quoteGovernorDefense(s,cityId){
+ const h=activeGovernorHero(s,cityId),p=activeGovernorProfile(s,cityId),site=territorySite(cityId,s),r=s.world?.territory?.[cityId],stored=s.d08Runtime?.governorDefense?.[cityId];
+ const armed=!!stored&&stored.heroId===h?.id&&stored.ownerVersion===(r?.ownerVersion||0);
+ const fail=reason=>({available:false,armed,reason,heroId:h?.id||null,siteCap:site?.kind==='Danh thành'?1000+1000*site.level:0});
+ if(!s.settings?.combatV13||!site||site.kind!=='Danh thành'||!site.mobileCityId||!r?.owned||r.withdrawing||!s.world.captures.includes(cityId))return fail('Chỉ áp dụng danh thành đã chiếm và chưa bàn giao.');
+ if(!h)return fail('Cần Thành chủ hợp lệ tại thành.');
+ if(!p)return fail('Chưa có hồ sơ quản trị GOV-R3.');
+ if(h.combatVitality===0)return fail('Thành chủ hết thể lực.');
+ const entries=Object.entries(r.garrison||{}).filter(([,n])=>n>0),siteCap=1000+1000*site.level;
+ if(entries.length!==1)return fail(entries.length?'Thủ quân phải đồng nhất một binh chủng; đội nhiều nhóm chưa kích hoạt.':'Chưa có quân đồn trú thực tế.');
+ const [id,count]=entries[0],troop=TROOPS.find(t=>t.id===id),row=d08Troop(troop?.mobileSourceId);
+ if(!troop||!Number.isSafeInteger(row?.population)||row.population<1||!Number.isSafeInteger(count)||count<1)return fail('Thiếu dữ liệu binh chủng hợp lệ.');
+ const detail=heroCombatDetails(h,s),stats={...detail.stats,commandCapacityBonus:0};
+ const H=leadership(h,HEROES,s,stats).value,weight=count*row.population,guard=p.mode==='guard'?.15*p.q*p.affinity:0;
+ const facts={armed,heroId:h.id,unitId:id,count,weight,siteCap,H,maxCount:Math.floor(Math.min(H,siteCap)/row.population),guard,commander:detail.commander};
+ if(weight>siteCap||weight>H)return {...facts,available:false,reason:'Quân đồn trú vượt giới hạn thống suất hoặc sức chứa danh thành.'};
+ if(detail.commander.vitality<=0)return {...facts,available:false,reason:'Thành chủ hết thể lực.'};
+ return {...facts,available:true,reason:''};
+}
+function normalizeGovernorDefense(s){
+ const out={};for(const [id,v] of Object.entries(s.d08Runtime?.governorDefense||{})){
+ const r=s.world?.territory?.[id],h=activeGovernorHero(s,id);
+ if(v&&h?.id===v.heroId&&r?.owned&&!r.withdrawing&&(r.ownerVersion||0)===v.ownerVersion&&s.world.captures.includes(id))out[id]={heroId:v.heroId,ownerVersion:v.ownerVersion};
+ }
+ s.d08Runtime.governorDefense=out;
+}
+// Called only from territoryThreatTick, never the shared NPC/convoy callback.
+// Legacy resolver remains untouched if no valid explicitly assigned commander.
+function resolveGovernorTerritoryDefense(s,input,legacy){
+ const q=quoteGovernorDefense(s,input.site.id);
+ if(!q.armed||!q.available)return legacy(input);
+ if(Object.keys(input.sent).length!==1||input.sent[q.unitId]!==q.count)throw Error('GOV_DEFENSE_GARRISON_CHANGED');
+ if(s.combatReceipts.includes(input.battleId))throw Error('GOV_DEFENSE_ALREADY_SETTLED');
+ const rt=combat().runtime,c=q.commander,npc=Object.values(rt.index.heroes)[0];
+ const own={...c,stacks:[{id:q.unitId,count:q.count}],armyAttack:-.3*input.shortage,armyDefense:q.guard-.3*input.shortage,stance:'balanced'};
+ const enemy={heroId:npc.id,level:Math.max(1,npc.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks:input.enemy};
+ const battle=rt.army({battleId:input.battleId,seed:input.seed,sides:[own,enemy],policy:{...PRODUCT_POLICY,defenderSide:0}});
+ const st=battle.settlement[0];if((st.remaining[q.unitId]||0)+(st.wounded[q.unitId]||0)+(st.dead[q.unitId]||0)!==q.count)throw Error('GOV_DEFENSE_CASUALTY_MISMATCH');
+ const final=battle.commanders?.[0]?.find(x=>x.instanceId===q.heroId),h=s.heroes.find(x=>x.id===q.heroId);
+ if(!final||!h)throw Error('GOV_DEFENSE_COMMANDER_MISSING');
+ // Same HP/MP, artifact mastery and exact settlement intents as native march;
+ // no field loot, XP, fame, capture, or reserve deposit invented for defense.
+ for(const e of battle.settlementIntents||[])if(e.targetSide===0&&(!['loyalty','durability'].includes(e.kind)||e.heroId!==final.heroId))throw Error('GOV_DEFENSE_UNMAPPED_INTENT');
+ h.combatMana=final.mana;h.combatVitality=final.vitality;h.combatUpdatedAt=input.at;
+ for(const e of battle.settlementIntents||[])if(e.targetSide===0){
+ if(e.kind==='loyalty')h.combatLoyalty=clamp((h.combatLoyalty??100)+e.amount,0,100);
+ else {h.combatDurability={...(h.combatDurability||{})};for(const id of Object.values(h.equipment||{}))if(id&&ITEMS.find(i=>i.id===id)?.type!=='pháp bảo')h.combatDurability[id]=clamp((h.combatDurability[id]??100)+e.amount,0,100);}
+ }
+ recordArtifactMastery(s,battle,ITEMS);s.combatReceipts.push(input.battleId);
+ battle.governorDefense={heroId:q.heroId,unitId:q.unitId,count:q.count,weight:q.weight,H:q.H,siteCap:q.siteCap,guard:q.guard,shortage:input.shortage,artifactIds:c.equippedArtifactIds,initialMana:c.mana,finalMana:final.mana,initialVitality:c.vitality,finalVitality:final.vitality};
+ return battle;
+}
+
 // P01 conservative goal suggestions. Only a verified pending receipt path or an actual
 // legal quote is promoted. Unknown world targets remain in the complete task list.
 export function foundationQuestPlan(s,q,cycle,now=s.lastTickAt){
@@ -2318,12 +2375,13 @@ function advanceSegment(state, now, productionBudget, salaryBudget, finalTick) {
     next.items.push(...Array(job.count).fill(item.id));delete craft.job;note(next,cityId+' · hoàn thành '+job.count+' bản vẽ.');
   }
   const defendNpc=({sent,enemy,seed,battleId,shortage=0})=>{const rt=combat().runtime,h=Object.values(rt.index.heroes)[0],side=(stacks)=>({heroId:h.id,level:Math.max(1,h.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks});return rt.army({battleId,seed,sides:[{...side(Object.entries(sent).map(([id,count])=>({id,count}))),armyAttack:-.3*shortage,armyDefense:-.3*shortage},side(enemy)],policy:{maxRounds:50,damageScale:.24,enableBalanceV12:true,nativeHp:true,exactD02:true,defenderSide:0,defenderWinsTimeout:true}});};
+  const defendTerritory=input=>resolveGovernorTerritoryDefense(next,input,defendNpc);
   // Process already-due ownership loss before simultaneous expedition arrivals.
   for(let i=0;i<64;i++){
     const threat=next.world.territoryThreat,defenseAt=threat?.finishAt<=now?threat.finishAt:Infinity;
     const supplyAt=Math.min(Infinity,...Object.values(next.d08Runtime?.convoys||{}).filter(q=>q.supplyArmyId&&q.status==='MOVING'&&q.arriveAt<=now).map(q=>q.arriveAt));
     const at=Math.min(defenseAt,supplyAt);if(!Number.isFinite(at))break;
-    if(defenseAt===at){advanceG03(next,at-1);const hit=interceptConvoy(next,at,storageCapacity,TROOPS,defendNpc);if(hit)report(next,hit);else{const defense=territoryThreatTick(next,at,defendNpc,(s,site,force,wounds,when)=>stageDefenseReturn(s,site,force,wounds,when,TROOPS));if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}}}
+    if(defenseAt===at){advanceG03(next,at-1);const hit=interceptConvoy(next,at,storageCapacity,TROOPS,defendNpc);if(hit)report(next,hit);else{const defense=territoryThreatTick(next,at,defendTerritory,(s,site,force,wounds,when)=>stageDefenseReturn(s,site,force,wounds,when,TROOPS));if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}}}
     advanceG03(next,at);settleConvoys(next,at,storageCapacity,TROOPS);
   }
   advanceG03(next,now);registerWounds(next,TROOPS,now);
@@ -2332,7 +2390,7 @@ function advanceSegment(state, now, productionBudget, salaryBudget, finalTick) {
   settleConvoys(next,now,storageCapacity,TROOPS);
   settleLandMoves(next,now,TROOPS);
   settleReturnCargo(next,storageCapacity);
-  if(next.settings.combatV13&&(finalTick||next.world.territoryThreat)){const beforeThreat=next.world.territoryThreat?.nodeId;const defense=territoryThreatTick(next,now,defendNpc,(s,site,force,wounds,at)=>stageDefenseReturn(s,site,force,wounds,at,TROOPS));if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}else if(!beforeThreat&&next.world.territoryThreat)note(next,'Quân NPC đang tiến tới '+(territorySite(next.world.territoryThreat.nodeId,next)?.name||'lãnh thổ')+'!');}
+  if(next.settings.combatV13&&(finalTick||next.world.territoryThreat)){const beforeThreat=next.world.territoryThreat?.nodeId;const defense=territoryThreatTick(next,now,defendTerritory,(s,site,force,wounds,at)=>stageDefenseReturn(s,site,force,wounds,at,TROOPS));if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}else if(!beforeThreat&&next.world.territoryThreat)note(next,'Quân NPC đang tiến tới '+(territorySite(next.world.territoryThreat.nodeId,next)?.name||'lãnh thổ')+'!');}
   settleLandMoves(next,now,TROOPS);
   tickTreatment(next,TROOPS,now);
   tickCityTreatment(next,TROOPS,now);
@@ -2634,7 +2692,8 @@ function doActionCore(state, action, now, prepared=false) {
     case 'paySalary': {settleSalary(s,0);break;}
     case 'setNationalPolicy':case 'setCapitalRole': {setGovernance(s,action.type==='setNationalPolicy'?'nationalPolicy':'capitalRole',String(action.policyId),now);break;}
     case 'setSatelliteRole': {const c=s.cities.find(c=>c.id===action.cityId);if(!cityRoleQuote(s,c,action.policyId,now).available)throw Error('Chưa đủ cấp hoặc chưa hết 7 ngày đổi chuyên môn');c.role={id:action.policyId,at:now};break;}
-    case 'assignGovernor': {const cityId=String(action.cityId),heroId=action.heroId||null,q=quoteGovernorAppointment(s,cityId,heroId);if(!q.available)throw Error(q.reason);assignGovernor(s,cityId,heroId);break;}
+    case 'assignGovernor': {const cityId=String(action.cityId),heroId=action.heroId||null,q=quoteGovernorAppointment(s,cityId,heroId);if(!q.available)throw Error(q.reason);assignGovernor(s,cityId,heroId);normalizeGovernorDefense(s);break;}
+    case 'setGovernorDefense': {const id=String(action.cityId),r=s.d08Runtime.governorDefense??={};if(action.enabled===false){delete r[id];break;}if(action.enabled!==true)throw Error('Lệnh thủ thành không hợp lệ');const q=quoteGovernorDefense(s,id);if(!q.available)throw Error(q.reason);r[id]={heroId:q.heroId,ownerVersion:s.world.territory[id].ownerVersion||0};break;}
     case 'setSatelliteEconomy': {
       const city=s.cities.find(c=>c.id===action.cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId));
       if(!city)throw Error('Không sở hữu thành phụ');

@@ -199,13 +199,13 @@ export function territoryThreatTick(s,now,resolveBattle,returnDefense){
   if(n&&r?.owned&&threatAllowed(s,q,q.finishAt)){
    const sent=Object.fromEntries(Object.entries(r.garrison||{}).filter(([,v])=>v>0)),enemy=reserveNpcForce(s,q,n,q.finishAt);
    if(!enemy.length){releaseNpcForce(s,q);w.territoryThreat=null;w.territoryNextThreatAt=now+TERRITORY_NPC_INTERVAL;return null;}
-   const battle=Object.keys(sent).length?resolveBattle({site:n,sent,enemy,seed:q.seed,battleId:'territory-defense:'+q.nodeId+':'+q.startAt,shortage:Math.min(1,(r.shortageHours||0)/12)}):null;
+   const battle=Object.keys(sent).length?resolveBattle({site:n,sent,enemy,at:q.finishAt,seed:q.seed,battleId:'territory-defense:'+q.nodeId+':'+q.startAt,shortage:Math.min(1,(r.shortageHours||0)/12)}):null;
    const settlement=battle?.settlement?.[0]||{remaining:{},dead:{},wounded:{}},held=!!battle&&battle.winner!==1&&Object.values(settlement.remaining).some(v=>v>0);
    const at=q.finishAt,named=n.kind==='Danh thành';releaseNpcForce(s,q,battle?.settlement?.[1]??null,!held&&named?n.id:null);r.garrison=Object.fromEntries(Object.entries(settlement.remaining).filter(([,v])=>v>0));
    if(held&&named){const rt=s.d08Runtime??={};rt.satelliteWounds??={};const bs=rt.satelliteWounds[n.id]??=[];for(const [id,v] of Object.entries(settlement.wounded))if(v>0)bs.push({unitId:id,count:v,arrivedAt:at,availableAt:at,deadline:null,status:'WAITING'});}
    else if(Object.values(settlement.wounded).some(v=>v>0)||!held&&Object.values(r.garrison).some(v=>v>0)){if(!returnDefense)throw Error('DEFENSE_RETURN_HANDLER_REQUIRED');returnDefense(s,n,held?{}:r.garrison,settlement.wounded,at);}
    if(!held){if(named)revokeCity(s,n.id,at);r.garrison={};r.owned=false;r.scouted=false;r.withdrawing=false;r.ownerVersion=(r.ownerVersion||0)+1;}
-   result={type:'territoryDefense',target:'Phòng thủ · '+n.name,nodeId:n.id,at:now,victory:held,ownPower:Object.values(sent).reduce((a,b)=>a+b,0),enemyPower:enemy.reduce((a,b)=>a+b.count,0),troopsSent:sent,dead:settlement.dead,wounded:settlement.wounded,loot:{},rounds:battle?.rounds||[],combatBattleId:battle?.battleId,evidence:'SIMULATED',territoryOutcome:held?(n.kind==='Danh thành'?'Giữ thành':'Giữ đất'):(n.kind==='Danh thành'?'Mất thành':'Mất đất')};
+   result={type:'territoryDefense',target:'Phòng thủ · '+n.name,nodeId:n.id,at:now,victory:held,ownPower:Object.values(sent).reduce((a,b)=>a+b,0),enemyPower:enemy.reduce((a,b)=>a+b.count,0),troopsSent:sent,dead:settlement.dead,wounded:settlement.wounded,loot:{},rounds:battle?.rounds||[],combatBattleId:battle?.battleId,...(battle?.governorDefense?{governorDefense:battle.governorDefense,events:battle.events}:{}),evidence:'SIMULATED',territoryOutcome:held?(n.kind==='Danh thành'?'Giữ thành':'Giữ đất'):(n.kind==='Danh thành'?'Mất thành':'Mất đất')};
    w.territoryDefenseLog.unshift({nodeId:n.id,name:n.name,at:now,held,dead:Object.values(settlement.dead).reduce((a,b)=>a+b,0),wounded:Object.values(settlement.wounded).reduce((a,b)=>a+b,0)});
    w.territoryDefenseLog=w.territoryDefenseLog.slice(0,30);
   }

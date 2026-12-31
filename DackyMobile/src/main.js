@@ -1371,6 +1371,7 @@ document.body.addEventListener('click', async event => {
     case 'upgradeCity': return perform('upgradeCity',{cityId:button.dataset.city});
     case 'upgradeSatelliteBuilding':return perform(action,{cityId:button.dataset.city,buildingId:button.dataset.building,plotId:button.dataset.plot});
     case 'paySalary':return perform(action,{});
+    case 'setGovernorDefense':return perform(action,{cityId:button.dataset.city,enabled:button.dataset.enabled==='true'});
     case 'assignGovernor':{const selected=button.dataset.selectGovernor==='true',heroId=selected?button.closest('[data-governor-city]')?.querySelector('[data-governor-candidate]')?.value:button.dataset.hero||null;if(selected&&!heroId)return showToast('Chọn thần tiên để bổ nhiệm.','warning');return perform(action,{cityId:button.dataset.city,heroId});}
     case 'setSatelliteRole':return perform(action,{cityId:button.dataset.city,policyId:button.dataset.policy});
     case 'setNationalPolicy':case 'setCapitalRole':return perform(action,{policyId:button.dataset.policy});
