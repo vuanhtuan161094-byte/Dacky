@@ -70,7 +70,7 @@ import {quoteBattleArtifacts} from '../src/battle-command-ui.js';
 import {ITEMS} from '../src/catalog.js';
 test('Live artifact quote follows paid absorbed casts and commander scoped persistent seal',()=>{
  const s=createNewGame('artifact quote',1000),h=s.heroes[0],item=ITEMS.find(i=>i.type==='pháp bảo'&&String(i.mobileSourceId)==='5040');
- assert.ok(item);h.level=50;h.equipment={...h.equipment,artifact1:item.id};
+ assert.ok(item);h.level=50;h.equipment={...h.equipment,artifact:item.id};
  // Use actual commander snapshot and quote, with a prepared evolution receipt.
  const base=service.commander(h,s),a=service.runtime.index.artifacts['5040'];
  const c={...base,mana:1000,maxMana:1000,vitality:1000,maxVitality:1000,level:50,equippedArtifactIds:['5040'],ownedArtifactIds:['5040'],artifactEvolution:{'5040':{kind:'first_cast_mana_discount',localMana:90}}};
