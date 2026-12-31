@@ -65,3 +65,33 @@ test('duel receipts persist, no duplicate reward, no troop deduction',()=>{
 test('explicit recovery progresses only on elapsed minute ticks',()=>{const s=createNewGame('test',1000),h=s.heroes[0];h.combatMana=0;h.combatVitality=0;h.combatUpdatedAt=1000;const a=service.recover(s,61000);assert.ok(a.heroes[0].combatVitality>0);assert.equal(s.heroes[0].combatVitality,0);assert.deepEqual(service.recover(a,61000),a);});
 
 test('source 41/42 consume cumulative D08 percentages without changing army command ratios or base costs',()=>{const s=createNewGame('research',1000),h=s.heroes[0],base=service.commander(h,s),a=service.runtime.index.artifacts['8906'];for(const lv of [0,1,10,30]){const next={...s,technologies:{...s.technologies,'tech-18':lv,'tech-19':lv}},c=service.commander(h,next);assert.equal(c.finalStats.defense,Math.round(base.finalStats.defense*(100+2*lv)/100));assert.equal(c.commandDefense,base.commandDefense);assert.equal(c.finalStats.resistance,base.finalStats.resistance);assert.equal(c.maxMana,base.maxMana);assert.equal(artifactManaCost(a,PRODUCT_POLICY,c),Math.ceil(artifactManaCost(a,PRODUCT_POLICY,base)*(100-2*lv)/100));}assert.equal(artifactManaCost(a,PRODUCT_POLICY),250);});
+
+import {quoteBattleArtifacts} from '../src/battle-command-ui.js';
+import {ITEMS} from '../src/catalog.js';
+test('Live artifact quote follows paid absorbed casts and commander scoped persistent seal',()=>{
+ const s=createNewGame('artifact quote',1000),h=s.heroes[0],item=ITEMS.find(i=>i.type==='pháp bảo'&&String(i.mobileSourceId)==='5040');
+ assert.ok(item);h.level=50;h.equipment={...h.equipment,artifact1:item.id};
+ // Use actual commander snapshot and quote, with a prepared evolution receipt.
+ const base=service.commander(h,s),a=service.runtime.index.artifacts['5040'];
+ const c={...base,mana:1000,maxMana:1000,vitality:1000,maxVitality:1000,level:50,equippedArtifactIds:['5040'],ownedArtifactIds:['5040'],artifactEvolution:{'5040':{kind:'first_cast_mana_discount',localMana:90}}};
+ const get=(rounds=[],policy=PRODUCT_POLICY,commander=c)=>quoteBattleArtifacts(h,commander,rounds,policy).find(q=>q.id==='5040');
+ assert.ok(get()?.eligible,'fixture artifact must be eligible');const discount=get().cost,full=artifactManaCost(a,PRODUCT_POLICY,c);assert.ok(discount<full);
+ const paid={type:'artifactCast',side:0,artifactId:'5040',castSlot:1,sideSquadId:c.instanceId,manaCost:discount},cancel={type:'artifactCanceled',side:0,artifactId:'5040',castSlot:1,by:'8909',sideSquadId:c.instanceId};
+ const absorbed=[{events:[paid,cancel],sides:[c,{}]}];assert.equal(get(absorbed).cost,full);assert.equal(get(absorbed,{...PRODUCT_POLICY,artifactPaidFirstCastV1:false}).cost,discount);
+ assert.equal(get([{events:[{...paid,sideSquadId:'other'}],sides:[c,{}]}]).cost,discount);
+ const seal={type:'battleSeal',side:1,targetSide:0,opposingSquadId:c.instanceId};
+ const r={events:[seal],sides:[c,{}]};assert.equal(get([r]).eligible,false);assert.match(get([r]).reason,/phong ấn/);
+ assert.ok(get([{events:[{...seal,opposingSquadId:'other'}],sides:[c,{}]}]).eligible);
+ assert.ok(get([{events:[{type:'cancelArtifactIntent',side:1,targetSide:0,opposingSquadId:c.instanceId}],sides:[c,{}]}]).eligible);
+ assert.ok(get([r,{events:[{type:'dispelSpells',side:0,sideSquadId:c.instanceId}],sides:[c,{}]}]).eligible);
+ // Native battle receipt: faster opponent consumes its 8909, our paid artifact
+ // is absorbed, and the following round uses normal MP. No settlement or grants.
+ const slow=TROOPS.find(t=>String(t.mobileSourceId)==='1000').id,fast=TROOPS.find(t=>String(t.mobileSourceId)==='1003').id;
+ const enemy={...c,instanceId:'npc:absorb',equippedArtifactIds:['8909'],ownedArtifactIds:['8909'],artifactEvolution:{},stacks:[{id:fast,count:10000}],roundCommands:{1:{artifactId:'8909',artifactId2:null},2:{artifactId:null,artifactId2:null}}};
+ const own={...c,stacks:[{id:slow,count:10000}],roundCommands:{1:{artifactId:'5040',artifactId2:null},2:{artifactId:'5040',artifactId2:null}}};
+ const battle=service.runtime.army({battleId:'ui-paid-absorption',seed:17,sides:[own,enemy],policy:{...PRODUCT_POLICY,maxRounds:2,damageScale:.001}});
+ assert.ok(battle.rounds[0].events.some(e=>e.type==='artifactCanceled'&&e.side===0&&String(e.artifactId)==='5040'&&String(e.by)==='8909'),'actual native absorption required');
+ const second=battle.rounds[1].events.find(e=>e.type==='artifactCast'&&e.side===0&&String(e.artifactId)==='5040');
+ assert.ok(second);assert.equal(second.manaCost,full);assert.equal(get([battle.rounds[0]]).cost,second.manaCost);
+ console.log('ARTIFACT_UI_RECEIPT',JSON.stringify({discount,full,absorbed:true,sealScoped:true,legacyDiscount:discount}));
+});

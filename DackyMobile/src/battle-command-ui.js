@@ -38,13 +38,23 @@ export function artifactVfxProfile(id){
 }
 export function quoteBattleArtifacts(hero,commander,rounds=[],policy=PRODUCT_POLICY){
  const idx=source(),id=String(commander?.heroId??''),mp=Number(commander?.mana??0),equipped=commander?.equippedArtifactIds||[];
- const prior=(rounds||[]).flatMap(r=>(r.events||[]).filter(e=>e.type==='artifactCast'&&e.side===0&&(e.sideSquadId!=null?String(e.sideSquadId)===String(commander?.instanceId):String(r.sides?.[0]?.instanceId)===String(commander?.instanceId))&&!r.events.some(x=>x.type==='artifactCanceled'&&x.side===0&&x.castSlot===e.castSlot&&String(x.artifactId)===String(e.artifactId)&&String(x.by)==='8909')));
+ // Match the native commander instance rather than the hero template or army.
+ const isCurrent=(id)=>id!=null&&commander?.instanceId!=null&&String(id)===String(commander.instanceId);
+ const history=(rounds||[]).flatMap(r=>(r.events||[]).filter(e=>e.type==='artifactCast'&&e.side===0&&isCurrent(e.sideSquadId??r.sides?.[0]?.instanceId)).map(e=>({e,absorbed:r.events.some(x=>x.type==='artifactCanceled'&&x.side===0&&x.castSlot===e.castSlot&&String(x.artifactId)===String(e.artifactId)&&String(x.by)==='8909')})));
+ const successful=history.filter(x=>!x.absorbed).map(x=>x.e),paid=policy.artifactPaidFirstCastV1===true?history.map(x=>x.e):successful;
+ // Engine persistent seal is scoped to the active commander and cleared only by
+ // that commander's dispel. Round-only cancellation must not leak into next turn.
+ let sealed=false;
+ for(const r of rounds||[])for(const e of r.events||[]){
+  if(e.type==='battleSeal'&&e.targetSide===0&&isCurrent(e.opposingSquadId??r.sides?.[0]?.instanceId))sealed=true;
+  if(e.type==='dispelSpells'&&e.side===0&&isCurrent(e.sideSquadId??r.sides?.[0]?.instanceId))sealed=false;
+ }
  return ARTIFACT_SLOTS.map((slot,i)=>{
   const item=ITEMS.find(x=>x.id===hero?.equipment?.[slot]),aid=item?.mobileSourceId==null?'':String(item.mobileSourceId),a=idx.artifacts[aid];
   if(!item)return {slot,index:i+1,item:null,id:'',reason:'Ô trống',eligible:false,cost:null,effect:''};
   let cost=null,effect=item.mobileDescription||item.effect||'',reason='';
   if(a){
-   const first=!prior.some(e=>String(e.artifactId)===aid),used=prior.some(e=>String(e.artifactId)===aid&&e.variant==='EXPANDED');
+   const first=!paid.some(e=>String(e.artifactId)===aid),used=successful.some(e=>String(e.artifactId)===aid&&e.variant==='EXPANDED');
    const actual=expandedArtifact(exclusiveCast(a,evolveCast(a,commander?.artifactEvolution?.[aid],first),id),id,used);
    cost=artifactManaCost(actual,policy,commander);
    effect=(policy.offlineBalanceV1===true&&d08Item(aid)?.localEffect)||actual.ops.map(opLabel).join(' · ')||a.text||effect;
@@ -52,6 +62,7 @@ export function quoteBattleArtifacts(hero,commander,rounds=[],policy=PRODUCT_POL
    reason=aid==='8906'&&policy.offlineBalanceV1!==true?'Bản ghi trận cũ · chưa mở pháp bảo':a.status!=='MAPPED'?'Hiệu ứng chưa mở':!eligibility.ok?rejectionText(eligibility.reason):!equipped.includes(aid)?'Không có trong bộ pháp bảo xuất trận':cost===null?'Chưa rõ MP':'';
   }else reason='Không có ánh xạ Engine';
   if(!reason&&Number(commander?.vitality)===0)reason='Tướng kiệt sức';
+  if(!reason&&sealed)reason=rejectionText('ROUND_SUPPRESSED');
   return {slot,index:i+1,item,id:aid,cost,effect,eligible:!reason,reason,affordable:cost!==null&&cost<=mp};
  });
 }
@@ -87,7 +98,7 @@ export function syncBattleDeck(root,draft){
  deck.querySelectorAll('[data-battle-choice="switch"]').forEach(b=>setSelected(b,b.dataset.value===(draft.switchTo||deck.dataset.activeCommander)));
  const duel=deck.querySelector('[data-battle-choice="challenge"]');if(duel){duel.disabled=switching||deck.dataset.challenge!=='1'||deck.dataset.exhausted==='1';setSelected(duel,challenge);}
  const summary=deck.querySelector('[data-cast-summary]');
- summary.textContent=switching?'Đổi chỉ huy: mất hành động trong hiệp này.':challenge?'Đấu pháp: thay lượt thi triển pháp bảo.':deck.dataset.exhausted==='1'?'Tướng kiệt sức: không thi triển.':draft.mode==='auto'?'Tự chọn theo Engine · MP thực tế theo diễn biến.':draft.mode==='none'||!selected.length?'Không thi triển pháp bảo.':'Thứ tự '+selected.map(id=>by.get(id).dataset.name).join(' → ')+' · MP dự kiến −'+nfmt(sum)+' / '+nfmt(mp)+' · còn '+nfmt(Math.max(0,mp-sum));
+ summary.textContent=switching?'Đổi chỉ huy: mất hành động trong hiệp này.':challenge?'Đấu pháp: thay lượt thi triển pháp bảo.':deck.dataset.exhausted==='1'?'Tướng kiệt sức: không thi triển.':deck.dataset.artifactSealed==='1'?'Pháp bảo của chỉ huy này đang bị phong ấn.':draft.mode==='auto'?'Tự chọn theo Engine · MP thực tế theo diễn biến.':draft.mode==='none'||!selected.length?'Không thi triển pháp bảo.':'Thứ tự '+selected.map(id=>by.get(id).dataset.name).join(' → ')+' · MP dự kiến −'+nfmt(sum)+' / '+nfmt(mp)+' · còn '+nfmt(Math.max(0,mp-sum));
  summary.title=summary.textContent;
  summary.setAttribute('data-native-tip',summary.textContent);
  deck.dataset.selection=JSON.stringify(selected);
