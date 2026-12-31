@@ -620,7 +620,7 @@ test('GOV-R3 future paid queue durations match specialization',()=>{
   const off=doAction(n,{type:'assignGovernor',cityId:'capital',heroId:null},at);assert.deepEqual(off.queues.research,n.queues.research);
  }else{
   const troop=TROOPS.find(t=>String(t.mobileSourceId)==='1000'),b=quoteTrainingOrder(base,troop.id,20,null,at),a=quoteTrainingOrder(active,troop.id,20,null,at);assert.ok(a.ready&&b.ready);assert.ok(a.durationMs<b.durationMs);
-  const n=doAction(active,{type:'train',troopId:troop.id,count:20},at);assert.equal(n.queues.training.finishAt-at,a.durationMs);
+  const n=doAction(active,{type:'train',troopId:troop.id,count:20},at);assert.ok(Math.abs((n.queues.training.finishAt-at)-a.durationMs)<.001,'epoch subtraction floating point precision (<0.001 ms)');
   const off=doAction(n,{type:'assignGovernor',cityId:'capital',heroId:null},at);assert.deepEqual(off.queues.training,n.queues.training);
  }
  }

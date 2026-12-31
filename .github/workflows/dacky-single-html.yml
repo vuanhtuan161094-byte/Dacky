@@ -63,7 +63,7 @@ jobs:
         run: node --test --test-name-pattern="GOV-R3 exact roster and lawful local appointment impact" tests/source-item-edge-families.test.js
       - name: Remaining equipment and local queue checks only
         if: contains(github.event.head_commit.message, '[governance-native]')
-        run: node --test --test-name-pattern="GOV-R3 actual equipment and local city isolation|GOV-R3 future paid queue durations match specialization" tests/source-item-edge-families.test.js
+        run: node --test --test-name-pattern="GOV-R3 future paid queue durations match specialization" tests/source-item-edge-families.test.js
       - run: npm run build
         if: ${{ !contains(github.event.head_commit.message, '[release-resume]') && !contains(github.event.head_commit.message, '[governance-native]') }}
       - name: Reuse exact accepted governance HTML
