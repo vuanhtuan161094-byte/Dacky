@@ -586,3 +586,42 @@ test('GOV-R3 exact roster and lawful local appointment impact',()=>{
  const dismissed=doAction(restored,{type:'assignGovernor',cityId:'capital',heroId:null},at);assert.deepEqual(productionPerHour(dismissed),productionPerHour(s));assert.equal(dismissed.d08Runtime.governors.capital,undefined);
  for(const mode of ['internal','military','guard']){const def=mapped.find(h=>governorRosterRow(h.id).primary===mode),x=structuredClone(s);x.heroes=[{...structuredClone(h),id:def.id,level:100,equipment:{},assigned:false,sourceSquad:{}}];x.d08Runtime.governors={capital:def.id};const p=activeGovernorProfile(x,'capital');assert.ok(p);assert.equal(governorQueueFactor(x,'capital','construction'),1+(mode==='internal'?.25*p.q:0));assert.equal(governorQueueFactor(x,'capital','research'),1+(mode==='internal'?.15*p.q:0));assert.equal(governorQueueFactor(x,'capital','training'),1+(mode==='military'?.25*p.q:0));}
 });
+
+import {cityTaxPerHour,cityPopulationGrowthPerHour,satelliteProduction} from '../src/d05-runtime.js';
+import {quoteBuilding,quoteResearch,quoteTrainingOrder,localTrainingQuote,localResearchQuote} from '../src/engine.js';
+test('GOV-R3 actual equipment and local city isolation',()=>{
+ const at=Date.parse('2026-12-31T08:00:00Z');let s=createNewGame('GOV gear',at),h=s.heroes[0],id=h.id;
+ h.level=50;h.highestLevel=50;h.assigned=false;h.sourceSquad={};
+ const ids=['8771','8772'].map(n=>ITEMS.find(i=>String(i.mobileSourceId)===n&&i.fieldProvenance?.mobileSourceId?.sourceTable==='vat-pham').id);
+ s.items.push(...ids);s=migrateSave(s,at);
+ for(const itemId of ids)s=doAction(s,{type:'equip',heroId:id,itemId},at);
+ assert.equal(governorItemPoints(s.heroes[0]),200);
+ const q=quoteGovernorImpact(s,'capital',id);assert.equal(q.after.taxGrowthBonus,.1);assert.equal(q.after.profile.E,200);assert.equal(q.after.profile.G,q.after.profile.G0+200);
+ const preTax=cityTaxPerHour(s),preGrowth=cityPopulationGrowthPerHour(s);
+ s=doAction(s,{type:'assignGovernor',cityId:'capital',heroId:id},at);
+ assert.equal(governorBonus(s,'capital'),.1);assert.ok(cityTaxPerHour(s)>=preTax);assert.ok(Math.abs(cityPopulationGrowthPerHour(s)/preGrowth-1.1)<1e-9);
+ const broken=structuredClone(s);broken.heroes[0].combatDurability={...broken.heroes[0].combatDurability,[ids[0]]:0};assert.equal(governorItemPoints(broken.heroes[0]),0);assert.equal(governorBonus(broken,'capital'),0);
+ const off=doAction(s,{type:'unequipGear',heroId:id,slot:'helmet'},at);assert.equal(governorBonus(off,'capital'),0);assert.equal(activeGovernorProfile(off,'capital').E,0);
+ const invalid=structuredClone(s);invalid.levels.government=0;assert.equal(governorBonus(invalid,'capital'),0);assert.equal(activeGovernorProfile(invalid,'capital'),null);
+ const town='node-001';let x=doAction(s,{type:'assignGovernor',cityId:'capital',heroId:null},at);x.levels.citadel=8;x.world.captures.push(town);x.cities.push({id:town,nodeId:town,name:WORLD_NODES.find(n=>n.id===town).name,level:5,population:200,morale:82,taxRate:20,laborRate:100,resources:{food:1000,timber:1000,stone:1000,iron:1000,gold:1000,jade:0},buildings:{government:1,grove:2,mine:2,foundryfield:2,farm:2,storehouse:2},isCapital:false});x.d08Runtime.g03.heroStation[id]=town;x=migrateSave(x,at);
+ const cap=productionPerHour(x),local=quoteGovernorImpact(x,town,id);assert.ok(local);assert.equal(quoteGovernorAppointment(x,'capital',id).available,false);
+ x=doAction(x,{type:'assignGovernor',cityId:town,heroId:id},at);
+ assert.deepEqual(productionPerHour(x),cap);const city=x.cities.find(c=>c.id===town);const actual=satelliteProduction(city,x);for(const k of ['food','timber','stone','iron','gold','jade'])assert.equal(actual[k],local.after.rates[k]);
+ const lost=structuredClone(x);lost.world.captures=lost.world.captures.filter(v=>v!==town);assert.equal(governorBonus(lost,town),0);assert.equal(activeGovernorProfile(lost,town),null);
+});
+test('GOV-R3 future paid queue durations match specialization',()=>{
+ const at=Date.parse('2026-12-31T08:00:00Z'),prepare=mode=>{const s=createNewGame('Queue GOV',at),h=s.heroes[0],def=HEROES.find(h=>governorRosterRow(h.id)?.primary===mode);h.id=def.id;h.level=50;h.highestLevel=50;h.assigned=false;h.sourceSquad={};s.d08Runtime.g03.heroStation={[h.id]:'capital'};return migrateSave(s,at);};
+ for(const mode of ['internal','military']){
+ const base=prepare(mode),id=base.heroes[0].id,active=doAction(base,{type:'assignGovernor',cityId:'capital',heroId:id},at),p=activeGovernorProfile(active,'capital');
+ if(mode==='internal'){
+  const b=quoteBuilding(base,'farm'),a=quoteBuilding(active,'farm');assert.ok(Math.abs(b.seconds/a.seconds-(1+.25*p.q))<1e-8);
+  const bq=quoteResearch(base,'tech-01'),aq=quoteResearch(active,'tech-01');assert.ok(Math.abs(bq.seconds/aq.seconds-(1+.15*p.q))<1e-8);
+  const n=doAction(active,{type:'research',techId:'tech-01'},at);assert.ok(n.queues.research);assert.ok(n.queues.research.finishAt>at);
+  const off=doAction(n,{type:'assignGovernor',cityId:'capital',heroId:null},at);assert.deepEqual(off.queues.research,n.queues.research);
+ }else{
+  const troop=TROOPS.find(t=>String(t.mobileSourceId)==='1000'),b=quoteTrainingOrder(base,troop.id,20,null,at),a=quoteTrainingOrder(active,troop.id,20,null,at);assert.ok(a.ready&&b.ready);assert.ok(a.durationMs<b.durationMs);
+  const n=doAction(active,{type:'train',troopId:troop.id,count:20},at);assert.equal(n.queues.training.finishAt-at,a.durationMs);
+  const off=doAction(n,{type:'assignGovernor',cityId:'capital',heroId:null},at);assert.deepEqual(off.queues.training,n.queues.training);
+ }
+ }
+});

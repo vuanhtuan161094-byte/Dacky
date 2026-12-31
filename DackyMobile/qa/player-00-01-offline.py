@@ -2722,6 +2722,63 @@ def outer_civic_release(page,result):
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'isolated native runtime no errors')
     report['status']='PASS'
 
+
+def governance_native_closure(page,result):
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[]}
+    result["governanceNative"]=report
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    # Prepared legal equipment fixture, then actual browser appointment/dismissal.
+    # No injected appointment, no alteration of the compiled HTML.
+    now=int(datetime.now(timezone.utc).timestamp()*1000)
+    fixture=json.loads(subprocess.check_output(["node","--input-type=module","-e","""import {createNewGame,migrateSave,doAction,quoteGovernorImpact} from './src/engine.js';
+import {ITEMS} from './src/catalog.js';
+const at=Number(process.argv[1]);let s=createNewGame('Triều Ca GOV',at),h=s.heroes[0];h.level=50;h.highestLevel=50;h.assigned=false;h.sourceSquad={};
+const ids=['8771','8772'].map(n=>ITEMS.find(i=>String(i.mobileSourceId)===n&&i.fieldProvenance?.mobileSourceId?.sourceTable==='vat-pham').id);
+s.items.push(...ids);s=migrateSave(s,at);
+for(const itemId of ids)s=doAction(s,{type:'equip',heroId:h.id,itemId},at);
+console.log(JSON.stringify({save:s,quote:quoteGovernorImpact(s,'capital',h.id)}));""",str(now)],text=True))
+    page.clock.set_fixed_time(datetime.fromtimestamp(now/1000,timezone.utc))
+    page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",fixture["save"])
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    def saved():
+        return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    page.locator('[data-governor-quick]').click()
+    card=page.locator('[data-governor-city="capital"]')
+    candidate=card.locator('[data-governor-card="hero-01"]')
+    candidate.wait_for(state="visible",timeout=15000)
+    candidate.locator('details > summary').click()
+    table=candidate.locator('[data-governor-impact]')
+    check(table.is_visible() and table.locator('tbody tr').count()==11,'All 11 actual before/after metrics visible')
+    check('Đề cử theo chuyên môn' in candidate.inner_text(),'Specialization recommendation visible')
+    check('Nền 40' in candidate.inner_text() and '200 trang bị' in candidate.inner_text(),'Actual equipment score breakdown visible')
+    wood=table.locator('[data-governor-metric="timber"] td').all_text_contents()
+    check(wood[2].startswith('+'),'Signed wood impact visible')
+    capture(page,path=str(OUT/'governance-before.png'),animations='disabled')
+    candidate.locator('[data-governor-appoint="1"]').click()
+    page.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.governors.capital==='hero-01'",timeout=20000)
+    check(saved()['version']==4,'Real appointment persisted in Save v4')
+    if not card.is_visible():
+        page.locator('[data-governor-quick]').click()
+    active=card.locator('[data-governor-active="hero-01"]')
+    active.wait_for(state="visible",timeout=15000)
+    check('10%' in active.inner_text() and 'Nội chính +200' in active.inner_text(),'Actual set tax and population bonus active')
+    card.locator('[data-governor-active-impact] > summary').click()
+    check(card.locator('[data-governor-active-impact] [data-governor-metric="timber"] td').all_text_contents()==wood,'Preview and actual local governor impact agree')
+    capture(page,path=str(OUT/'governance-active.png'),animations='disabled')
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    check(saved()['d08Runtime']['governors']['capital']=='hero-01','Appointment survives reload')
+    page.locator('[data-governor-quick]').click()
+    card.locator('[data-governor-dismiss="1"]').click()
+    page.wait_for_function("()=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.governors.capital",timeout=20000)
+    check(not saved()['d08Runtime']['governors'].get('capital'),'Real dismissal removes appointment')
+    check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'No native errors or dependencies')
+    report['status']='PASS'
+
 try:
     result["interfaces"] = [name for _, name in socket.if_nameindex()]
     result["routes"] = Path("/proc/net/route").read_text().splitlines()
@@ -2767,7 +2824,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'outer-civic':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'governance-native':
+                    result['scope']='governance-native'
+                    governance_native_closure(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'outer-civic':
                     result['scope']='outer-civic'
                     outer_civic_release(page,result)
                     result['status']='PASS'
@@ -3013,7 +3074,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'outer-civic':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'governance-native':
+    if result['status']!='PASS' or result.get('governanceNative',{}).get('status')!='PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'outer-civic':
     if result['status']!='PASS' or result.get('outerCivic',{}).get('status')!='PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'concept-competition':
