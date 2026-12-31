@@ -109,7 +109,7 @@ if(process.env.DACKY_CITY_3D_PILOT==='1'){
   const rel='assets/city-3d-pilot/'+name+'.png';
   sourceAssetUrls.set('./'+rel,await dataUrlFile(path.join(root,'qa/city-3d-render',name+'.png')));
   await mkdir(path.join(dist,'assets/city-3d-pilot'),{recursive:true});
-  await copyFile(path.join(root,'qa/city-3d-render',name+'.png'),path.join(dist,rel));
+  await cp(path.join(root,'qa/city-3d-render',name+'.png'),path.join(dist,rel));
  }
 }
 for(const name of ['outer-city-ground','inner-city-ground','inner-city-2-ground']){
