@@ -240,6 +240,7 @@ export function itemUseRule(item){
  if(item?.localMatrix)return {kind:'matrix',evidence:'SIMULATED_LOCAL_POLICY'};
  if(!item||item.type!=='vật phẩm')return null;
  const name=norm(item.name),d=norm(item.mobileDescription??''),sid=String(item.mobileSourceId);
+ if(sid==='6115'&&item.useEffect?.kind==='troopToken')return item.useEffect;
  if(heldHeroProgression.has(sid))return null;
  if(sourceFixedHeroXp.has(sid)&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')return {kind:'heroXp',scope:'hero',amount:sourceFixedHeroXp.get(sid),evidence:'VERIFIED_MOBILE',sourceId:sid};
  const spell=sourceFirstSpell(sid);

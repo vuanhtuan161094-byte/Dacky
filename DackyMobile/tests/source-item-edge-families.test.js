@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, quoteEarnedItem, storageCapacity } from '../src/engine.js';
+import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, quoteEarnedItem, storageCapacity, quoteGearStar, quoteTroopToken } from '../src/engine.js';
+import {d04Gear} from '../src/d04-runtime.js';
+import {mountMarchBonus} from '../src/combat/gem-d04.js';
 import {officialRank} from '../src/official-rank.js';
 import { HEROES, IMMORTAL_MOUNTAINS, ITEMS, TROOPS, WORLD_NODES } from '../src/catalog.js';
 import { cityEffects, claimSourceQuest, gameplayQuestList, itemBuff, itemUseRule, reservedQuestItemCount, sourceGearGemRule } from '../src/gameplay-p15.js';
@@ -396,4 +398,39 @@ test('item practical food pack exact source ceiling and real food storage',()=>{
  const cap=storageCapacity(s,'food');assert.notEqual(cap,storageCapacity(s,'gold'));s.resources.food=cap-1000;
  s=doAction(s,{type:'useItem',itemId:food.id},now);assert.equal(s.resources.food,cap);assert.ok(!s.items.includes(food.id));
  s.items.push(food.id);assert.throws(()=>doAction(s,{type:'useItem',itemId:food.id},now),/Kho tài nguyên đã đầy/);assert.ok(s.items.includes(food.id));
+});
+
+test('remaining practical source token 6115 exact 500 reserve, guarded and paid once',()=>{
+ const item=sourceItem('6115'),troop=TROOPS.find(t=>String(t.mobileSourceId)==='1021');
+ assert.ok(troop);assert.equal(itemUseRule(item).count,500);assert.equal(itemUseRule(item).troopSourceId,'1021');
+ let s=createNewGame('Token source',now);s.levels.market=1;s.heroes[0].level=50;s.heroes[0].highestLevel=50;s.gameplay.questVouchers=500;s=migrateSave(s,now);
+ assert.ok(quoteEarnedItem(s,'6115',now)?.available);s=doAction(s,{type:'buyEarnedItem',sourceId:'6115'},now);assert.equal(s.gameplay.questVouchers,478);
+ assert.throws(()=>doAction(s,{type:'useItem',itemId:item.id,cityId:'not-owned'},now),/không thuộc quyền sở hữu/);
+ const before=s.army[troop.id]||0,trained=s.stats.troopsTrained,pop=s.population;
+ const full=structuredClone(s);full.army[troop.id]=9_999_900;
+ assert.equal(quoteTroopToken(full,item.id,'capital').available,false);assert.throws(()=>doAction(full,{type:'useItem',itemId:item.id,cityId:'capital'},now),/500 quân/);
+ s=doAction(s,{type:'useItem',itemId:item.id,cityId:'capital'},now);
+ assert.equal(s.army[troop.id],before+500);assert.equal(s.stats.troopsTrained,trained);assert.equal(s.population,pop);assert.ok(!s.items.includes(item.id));
+ s=migrateSave(JSON.parse(JSON.stringify(s)),now);assert.equal(s.version,4);assert.equal(s.army[troop.id],before+500);
+ assert.throws(()=>doAction(s,{type:'useItem',itemId:item.id,cityId:'capital'},now),/Không thể sử dụng/);
+});
+test('remaining practical mount star 95605 existing D04 cost and actual march effect',()=>{
+ const stone=sourceItem('95605'),mount=sourceItem('7512'),row=d04Gear('7512');
+ assert.equal(row.local.starMaterial[0][0],'95605');assert.equal(row.local.starMaterial[0][1],1);
+ let s=createNewGame('Mount source',now);Object.assign(s.levels,{market:1,foundry:1,storehouse:20});
+ s.heroes[0].level=60;s.heroes[0].highestLevel=60;s.gameplay.questVouchers=500;s.items.push(mount.id);s=migrateSave(s,now);
+ s=doAction(s,{type:'equip',heroId:s.heroes[0].id,itemId:mount.id},now);
+ const h=s.heroes[0];h.gearEnhancements[mount.id]={rank:5,stars:0,gems:[],pity:{}};s.resources.gold=storageCapacity(s,'gold');
+ const old=mountMarchBonus(h,ITEMS,d04Gear);assert.ok(old>0);
+ assert.ok(quoteEarnedItem(s,'95605',now)?.available);s=doAction(s,{type:'buyEarnedItem',sourceId:'95605'},now);assert.equal(s.gameplay.questVouchers,405);
+ const q=quoteGearStar(s,h.id,mount.id);assert.ok(q?.available);assert.equal(q.stoneSourceId,'95605');assert.equal(q.cost.gold,row.local.starGold[0]);
+ const gold=s.resources.gold;s=doAction(s,{type:'starUpGear',heroId:h.id,itemId:mount.id},now);
+ assert.equal(s.resources.gold,gold-q.cost.gold);assert.ok(!s.items.includes(stone.id));assert.equal(s.heroes[0].gearEnhancements[mount.id].stars,1);assert.ok(mountMarchBonus(s.heroes[0],ITEMS,d04Gear)>old);
+ s=migrateSave(JSON.parse(JSON.stringify(s)),now);assert.equal(s.heroes[0].gearEnhancements[mount.id].stars,1);
+ assert.equal(quoteEarnedItem(s,'95604',now),null,'artifact star material no approved existing cost consumer');
+});
+test('remaining practical socket protection restores earned acquisition only',()=>{
+ let s=createNewGame('Protection source',now);s.levels.market=1;s.heroes[0].level=20;s.heroes[0].highestLevel=20;s.gameplay.questVouchers=100;s=migrateSave(s,now);
+ const item=sourceItem('4715');const q=quoteEarnedItem(s,'4715',now);assert.ok(q?.available);
+ s=doAction(s,{type:'buyEarnedItem',sourceId:'4715'},now);assert.equal(s.gameplay.questVouchers,89);assert.ok(s.items.includes(item.id));assert.equal(quoteEarnedItem(s,'4715',now).available,false);
 });

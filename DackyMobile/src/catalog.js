@@ -277,8 +277,10 @@ export const ITEMS = Object.freeze([
   ...adaptedItemRows.map(item => {
     if(item.mobileSourceId){
       // Exact source description overrides the generic chest inference.
-      const fixedFood=String(item.mobileSourceId)==='6315'&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE'&&item.fieldProvenance?.mobileSourceId?.sourceTable==='vat-pham';
-      return {...item,bonus:0,bonusEvidence:'SIMULATED',mobileOpening:normalizeMobileOpeningQuantity(item.mobileOpening),...(fixedFood?{useEffect:{kind:'resourcePackFixed',resources:{food:10_000_000},evidence:'VERIFIED_MOBILE',sourceId:'6315',sourceTable:'vat-pham',sourceField:'Description'}}:{})};
+      const exactMobile=item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE'&&item.fieldProvenance?.mobileSourceId?.sourceTable==='vat-pham';
+      const fixedFood=String(item.mobileSourceId)==='6315'&&exactMobile;
+      const troopToken=String(item.mobileSourceId)==='6115'&&exactMobile&&MOBILE_SOURCE_DATABASE.categories['vat-pham'].find(x=>String(x.id)==='6115')?.details.some(d=>d.k==='icon'&&d.ds?.some(r=>r.lk==='binh-chung/1021'&&r.p==='×500'))&&TROOPS.some(x=>String(x.mobileSourceId)==='1021');
+      return {...item,bonus:0,bonusEvidence:'SIMULATED',mobileOpening:normalizeMobileOpeningQuantity(item.mobileOpening),...(fixedFood?{useEffect:{kind:'resourcePackFixed',resources:{food:10_000_000},evidence:'VERIFIED_MOBILE',sourceId:'6315',sourceTable:'vat-pham',sourceField:'Description'}}:{}),...(troopToken?{useEffect:{kind:'troopToken',troopSourceId:'1021',count:500,evidence:'VERIFIED_MOBILE',sourceId:'6115',sourceTable:'vat-pham',sourceField:'Description+linked troop quantity'}}:{})};
     }
     const e=item.useEffect,resourceNames={food:'lương thực',gold:'vàng',jade:'linh ngọc',timber:'gỗ',stone:'đá',iron:'đồng'};
     if(item.type==='vật phẩm'&&e)return {...item,effect:e.kind==='resource'?'+'+e.amount+' '+resourceNames[e.resource]:e.kind==='heroXp'?'+'+e.amount+' EXP mỗi thần tiên đang sở hữu':e.kind==='morale'?'+'+e.amount+' dân tâm':item.effect};

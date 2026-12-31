@@ -308,3 +308,6 @@ Refine palace art hierarchy, terrain previews, map margin information, quest fir
 
 ### 2026-12-31 — Construction UX R4
 Shared read-only building-first/plot-first planner, actual eligible site highlighting and alternate site list, one quote per selected type. Quest navigation uses same planner. Existing native runner checks 27 catalog routes and representative paid actions; pending CI.
+
+### 2026-12-31 — Construction R4.2 scoped LOCK, remaining item candidate
+Inherit CI52884086818 and HTML18295094519. Source 6115 exact 500 troops to owned-city reserve; 95605 existing mount-star earned route; 4715 existing socket protection earned route. 95604 and unsupported mechanisms stay unavailable. Focused tests only; pending CI. No city presentation change.
