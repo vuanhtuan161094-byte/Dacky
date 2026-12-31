@@ -2800,10 +2800,10 @@ html[data-master-art-kit="jade"] body.native-ui #scene[data-native-view="invento
 /* CITY PURPOSE R2 — bound the command strip; actual CI52877797024
    showed a long quest forcing the map down to 44 px. All actions/art retained. */
 @media(min-width:1024px) and (min-height:600px){
-body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) #scene .city-tcr01:not(:has(.city175-management[open])) .art07-body.city174-stage{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 104px!important;min-height:0!important;gap:5px!important}
-body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) #scene .city-tcr01:not(:has(.city175-management[open])) .art07-body.city174-stage:has(>.city174-context[data-city175-mode="detail"]){grid-template-columns:minmax(0,1fr) clamp(350px,31vw,408px)!important}
+
+
 body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) #scene .city-tcr01:not(:has(.city175-management[open])) .art07-body.city174-stage>.art07-map{grid-column:1;grid-row:1;min-width:0;min-height:0;overflow:hidden}
-body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) #scene .city-tcr01:not(:has(.city175-management[open])) .city174-stage>.city174-dock{grid-column:1/-1!important;grid-row:2!important;display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:6px!important;height:104px!important;min-height:0!important;max-height:104px!important;padding:4px!important;overflow:hidden!important;align-items:stretch!important}
+
 body.native-ui #scene .city-tcr01 .city174-dock>.city-control-heading{display:none!important}
 body.native-ui #scene .city-tcr01 .city174-dock>.city174-activity{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;min-height:0!important;min-width:0!important;width:100%!important;max-width:none!important;overflow:hidden!important;order:0!important}
 body.native-ui #scene .city-tcr01 .city174-dock .art01-guide{display:grid!important;grid-template-columns:minmax(0,1fr) 150px!important;align-items:center!important;gap:9px!important;padding:6px 9px!important;min-height:0!important;height:100%!important;width:100%!important;max-width:none!important;overflow:hidden!important}
@@ -2855,8 +2855,8 @@ body.native-ui #scene .city-tcr01 .city-palace-zone span{font-size:12px!importan
 body.native-ui #scene .city-tcr01 .city-palace-zone small{font-size:11px!important;color:#d8c38c}
 body.native-ui #scene .city-tcr01 .city-palace-zone:hover{outline:1px solid #f1d18c!important}
 @media(min-width:1200px) and (min-height:650px){
- body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) #scene .city-tcr01 .city174-stage:has(>.city174-context[hidden])>.art07-map:has(>.art01-overview)>.art01-camera{left:210px!important;right:210px!important}
- body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) #scene .city-tcr01 .city174-stage:has(>.city174-context[hidden])>.art07-map:has(>.art01-overview)>.city-region-rail{display:flex!important;flex-direction:column;position:absolute!important;top:44px;bottom:42px;width:198px;box-sizing:border-box;padding:12px;gap:10px;z-index:2;color:#eadfca;background:linear-gradient(160deg,#243d35,#162c29);border:1px solid #aa95675c}
+
+
  body.native-ui #scene .city-tcr01 .city-region-left{left:5px}
  body.native-ui #scene .city-tcr01 .city-region-right{right:5px}
  body.native-ui #scene .city-tcr01 .city-region-rail>small{font-size:11px;color:#d6bd81;letter-spacing:.8px}
@@ -3025,3 +3025,15 @@ body.native-ui:not(.battle-mode) #scene[data-native-view="world"] .world-layout.
 .wc-command-dialog[data-mode="march"] .wc-hero-troops .wc12-troop-art{width:22px!important;height:22px!important}
 .wc-command-dialog[data-mode="march"] .wc-heading h2{font-size:24px!important}
 .wc-command-dialog[data-mode="march"] .wc-title-art{height:42px!important;width:60px!important}
+
+/* R3: one stable city viewport across inspector and management states. */
+body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .art07-body.city174-stage{
+ grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 66px!important;
+}
+body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .art07-body.city174-stage>.art07-map{
+ position:relative!important;inset:auto!important;width:100%!important;height:100%!important;grid-column:1!important;grid-row:1!important;visibility:visible!important;
+}
+body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .art07-body.city174-stage>.art07-map>.art01-camera{position:absolute!important;inset:0!important;width:auto!important;height:auto!important}
+body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city174-dock>.city174-action-group{display:grid!important;grid-template-columns:minmax(0,1fr) 116px!important}
+body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city174-dock .city-r3-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city174-context[hidden]{display:none!important}

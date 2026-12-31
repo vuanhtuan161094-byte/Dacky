@@ -3470,7 +3470,7 @@ body.native-ui .city-reset-r174 .city174-context :is(.art01-upgrade,.city-r1-bui
  body.native-ui .city-reset-r174 .art07-toolbar{display:grid;grid-template-columns:minmax(145px,1fr) auto auto auto auto!important;min-height:46px}
  body.native-ui .city-reset-r174 .art06-zone-tabs{gap:3px}
  body.native-ui .city-reset-r174 .art06-zone-tabs button{min-height:33px;font-size:11px;padding:4px 7px}
- body.native-ui .city-reset-r174 .art07-body.city174-stage:has(>.city174-context.art07-expanded){grid-template-columns:minmax(0,1fr) clamp(350px,32vw,430px)!important}
+
  body.native-ui.hud-focus .city-reset-r174 .art07-body.city174-stage{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
  body.native-ui.hud-hide-cityCommands .city-reset-r174 .city174-dock,body.native-ui.hud-focus .city-reset-r174 .city174-dock{display:none!important}
  body.native-ui.hud-focus .city-reset-r174 .city174-context.art07-expanded{display:none!important}
@@ -3543,8 +3543,8 @@ body.native-ui .city-reset-r174 #native-city-page-governor .city175-administrati
 body.native-ui .city-reset-r174 #native-city-page-governor .city175-administration .field-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
 body.native-ui .city-reset-r174 #native-city-page-governor .city175-administration .button{min-height:30px;font-size:12px}
 @media(min-width:1024px) and (min-height:600px){
- body.native-ui .city-reset-r174 .art07-body.city174-stage:has(>.city174-context[data-city175-mode="catalog"]){grid-template-columns:minmax(0,1fr)!important}
- body.native-ui .city-reset-r174 .city174-stage:has(>.city174-context[data-city175-mode="catalog"])>.art07-map{visibility:hidden;pointer-events:none}
+
+
  body.native-ui .city-reset-r174 .city174-stage>.city174-context[data-city175-mode="catalog"]{grid-column:1;grid-row:1;background:#192f3a!important}
  body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"]>.art07-command-head{padding:7px 9px!important}
  body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .art01-directory>header{display:none}
@@ -3563,7 +3563,7 @@ body.native-ui .city-reset-r174 #native-city-page-governor .city175-administrati
  body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .city174-building-tile>i{font-size:11px}
  body.native-ui .city-reset-r174 .city175-management{position:static!important}
  body.native-ui .city-reset-r174 .city175-management[open]>.city-drawer-content{position:absolute!important;top:calc(100% + 4px)!important;left:5px!important;right:5px!important;bottom:auto!important;width:auto!important;height:calc(100dvh - 275px);min-height:240px;max-height:calc(100dvh - 218px)!important;box-sizing:border-box;overflow:auto;background:#192f39!important;border:1px solid #b6a077;box-shadow:0 6px 18px #0718209e;padding:6px!important;z-index:1300}
- body.native-ui .city-reset-r174:has(.city175-management[open]) .city174-stage>.art07-map{visibility:hidden;pointer-events:none}
+
 }
 @media(max-width:1023px),(max-height:599px){
  body.native-ui .city-reset-r174 #native-city-page-governor .city175-governor-layout{grid-template-columns:minmax(0,1fr)}
@@ -3807,29 +3807,22 @@ body.native-ui .city-tcr01 #native-city-page-governor .city175-candidates{border
 body.native-ui .city-tcr01 #native-city-page-governor .governor-candidate-card{border:1px solid #aeb59b40!important;background:radial-gradient(ellipse at 25% 25%,#53664f,#24413c 65%,#162e38)!important}
 body.native-ui .city-tcr01 #native-city-page-governor .governor-empty{padding:18px 9px;color:#b6cbc4;background:#19373c;border:1px dashed #9ab3a050;border-radius:5px}
 @media(min-width:1024px) and (min-height:600px){
- /* Default game view: use formerly wasted width for the live command rail;
-    reserve the entire remaining height for sharp, unchanged R6 map art. */
- body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) .city-tcr01:not(:has(.city175-management[open])) .art07-body.city174-stage:has(>.city174-context[hidden]){
-   grid-template-columns:minmax(0,1fr) clamp(228px,19.5vw,250px)!important;grid-template-rows:minmax(0,1fr)!important
- }
- body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden])>.city174-dock{
-   grid-column:2;grid-row:1;display:flex!important;flex-direction:column;align-items:stretch;padding:9px!important;overflow:auto;min-height:0
- }
+
+
  body.native-ui .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden]) .city-control-heading{display:flex}
- body.native-ui .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden]) .city174-action-group{display:contents!important}
+
  body.native-ui .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden]) .city174-governor{order:0;min-height:84px;padding:6px!important}
- body.native-ui .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden]) .city174-governor .governor-quick{grid-template-columns:58px minmax(0,1fr);min-height:68px;gap:7px;padding:3px!important}
+
  body.native-ui .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden]) .city174-governor .governor-quick>:is(img,.premium-icon){width:58px!important;height:66px!important;object-fit:contain}
- body.native-ui .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden]) .city174-activity{order:1;grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
- body.native-ui .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden]) .city174-activity .art01-queue{padding:8px!important;grid-template-columns:36px minmax(0,1fr)!important;min-height:61px}
- body.native-ui .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden]) .city174-activity .art01-guide{grid-template-columns:minmax(0,1fr)!important;padding:8px!important}
+
+
+
  body.native-ui .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden]) .city174-activity .art01-guide>.button{width:100%;max-width:none;min-height:32px!important}
- body.native-ui .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden]) .city-r3-shortcuts{order:2;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}
- body.native-ui .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden]) .city-r3-shortcut{min-height:58px;grid-template-rows:38px auto}
+
+
  body.native-ui .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden]) .city-r3-shortcut>img{height:38px;max-height:38px}
  body.native-ui .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden]) .city-r3-shortcut>b{font-size:11px}
- /* On contextual work, keep the inspector and dock separate. */
- body.native-ui .city-tcr01 .art07-body.city174-stage:has(>.city174-context[data-city175-mode="detail"]){grid-template-columns:minmax(0,1fr) clamp(330px,29vw,388px)!important}
+
  body.native-ui .city-tcr01 .city174-stage:has(>.city174-context.art07-expanded)>.city174-dock{padding:3px!important}
  body.native-ui .city-tcr01 .city174-stage:has(>.city174-context.art07-expanded) .city174-activity .art01-guide>div>span{display:-webkit-box!important;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
  body.native-ui .city-tcr01 .city174-context[data-city175-mode="catalog"] .art01-directory-body{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
@@ -3854,9 +3847,7 @@ body.native-ui .city-tcr01 .art07-toolbar .city174-map-tools>button.city-tool-pr
 body.native-ui .city-tcr01 .city175-management[open]>.city-drawer-content{
  background:#152d35!important;opacity:1!important;animation:none!important;isolation:isolate
 }
-body.native-ui .city-tcr01:has(.city175-management[open]) .city174-stage>.art07-map{
- visibility:hidden!important;opacity:0!important;pointer-events:none!important
-}
+
 body.native-ui .city-tcr01 .city175-management .native-city-tabs>.native-deck-tab[aria-selected="true"]{
  background:#345047!important;color:#fff0cb!important;box-shadow:inset 0 -2px #d2b879
 }
@@ -6061,7 +6052,7 @@ body.native-ui .city-tcr01 .city-queue-actions button{font-size:11px;min-height:
 body.native-ui .city-tcr01 .city-dock-toggle{position:absolute;right:6px;top:6px;z-index:30}
 body.hud-hide-cityQueue .city-queue-body{display:none!important}
 body.hud-focus .city-queue-hud,body.hud-focus .city-dock-toggle{display:none!important}
-body.native-ui.hud-hide-cityCommands .city-tcr01 .city174-stage:has(>.city174-context[hidden]){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+
 
 /* Compact queue actions, shared native dialog for capital and satellites. */
 .city-queue-actions{display:flex;flex-wrap:wrap;gap:4px}.construction-action-dialog{width:min(520px,calc(100vw - 32px));max-height:85vh;overflow:auto;background:#18323a;color:#f3e6cb;border:1px solid #a9b49a;border-radius:8px;padding:16px}.construction-action-dialog::backdrop{background:#0009}.construction-action-dialog h2{font-size:19px;margin:0 0 8px}.construction-action-dialog p{margin:8px 0}.construction-dialog-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #a9b49a44;flex-wrap:wrap}.construction-dialog-row>div,.construction-dialog-row>span{flex:1;min-width:130px}.construction-dialog-row small{display:block}.construction-dialog-row input{width:58px;background:#10262d;color:inherit;border:1px solid #a9b49a;padding:4px}.construction-dialog-preview{flex-basis:100%;text-align:right}.construction-action-dialog>button{margin:10px 6px 0 0}

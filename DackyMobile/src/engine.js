@@ -351,7 +351,21 @@ export function constructionCancelQuote(s,key,startAt,now=s.lastTickAt){
 export function demolitionReason(state,id){
  const p=cityPlotRecord(state,id);if(!p)return 'Ô đất không có công trình.';
  if(p.buildingId==='citadel')return 'Không thể phá dỡ Tử Vi Thành.';
- if(allConstructionQueues(state).some(({queue})=>!queue.cityId))return 'Thành chính đang thi công. Hãy hoàn tất hoặc hủy các lệnh xây dựng trước khi phá dỡ.';
+ const jobs=allConstructionQueues(state).filter(({queue})=>!queue.cityId).map(({queue})=>queue);
+ if(jobs.length){
+  if(jobs.some(q=>q.plotId===id||q.primarySite===id||(p.primary&&q.buildingId===p.buildingId)))return 'Ô đất này đang thi công. Hãy hoàn tất hoặc hủy lệnh xây dựng.';
+  // Only an independent extra resource plot is proven safe while other paid orders run.
+  // Keep all highest family levels and all pending total-building-level prerequisites.
+  const extraOuter=!p.primary&&['farm','grove','mine','foundryfield'].includes(p.buildingId);
+  if(!extraOuter)return 'Thành chính đang thi công. Chưa thể phá dỡ công trình này trong lúc có lệnh xây dựng.';
+  const plots={...state.cityPlots};delete plots[id];
+  const after={...state,cityPlots:plots};
+  if(buildingFamilyLevel(after,p.buildingId)!==buildingFamilyLevel(state,p.buildingId))return 'Phá dỡ làm giảm cấp công trình cao nhất của nhóm tài nguyên trong khi đang thi công.';
+  const total=Object.values(after.levels).reduce((n,v)=>n+(Number(v)||0),0)+Object.values(plots).reduce((n,v)=>n+(Number(v.level)||0),0);
+  const rows=jobs.map(q=>d08Level('building',q.buildingId,q.level));
+  if(state.queues.research)rows.push(d08Level('technology',state.queues.research.techId,state.queues.research.level));
+  if(rows.some(row=>!row||row.external.some(x=>x.kind==='totalBuildingLevels'&&total<x.need)))return 'Phá dỡ có thể ảnh hưởng điều kiện tổng cấp của lệnh đang thực hiện.';
+ }
  if(p.buildingId==='barracks'&&(p.primary?allTrainingQueues(state).length:trainingQueue(state,id)))return 'Doanh trại đang có lệnh luyện quân. Hãy chờ hoàn thành.';
  if(p.buildingId==='academy'&&state.queues.research)return 'Khoa kỹ đang nghiên cứu. Hãy chờ hoàn thành.';
  if(state.queues.march)return 'Đang có đạo quân hành quân. Hãy chờ hồi quân.';
