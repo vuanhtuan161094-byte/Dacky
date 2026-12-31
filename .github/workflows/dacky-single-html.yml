@@ -157,10 +157,56 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Preserve production and practical earned policy, verify existing UI scope only
+      - name: Preserve exact production, use only existing player policy and native test
         run: |
-          git -C .. diff --exit-code b78db3e0c71daa321092d68d311857d670577b63 HEAD -- . ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/PRACTICAL_CAMPAIGN_COMPLETION_20261231.md'
+          git -C .. diff --exit-code dc691f08c90d746a60a2e05a588813f851866607 HEAD -- . ':(exclude)DackyMobile/scripts/check-one-game-progression.mjs' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/PRACTICAL_CAMPAIGN_COMPLETION_20261231.md'
+          node --check scripts/check-one-game-progression.mjs
           python -m py_compile qa/player-00-01-offline.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: dacky-practical-campaign-b78db3e0c71daa321092d68d311857d670577b63
+          run-id: 52927432711
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/current-earned
+      - name: Continue earned day169 with rested commanders and military upgrades
+        env:
+          DACKY_ENDGAME_ONLY: '1'
+          DACKY_PRACTICAL_CAMPAIGN: '1'
+          DACKY_ENDGAME_DAYS: '183,197'
+          DACKY_EARNED_CHECKPOINT: qa/product-completion/earned-checkpoint.json
+        run: |
+          mkdir -p qa/product-completion
+          mapfile -t matches < <(find qa/current-earned -type f -name earned-checkpoint.json)
+          test "${#matches[@]}" -eq 1
+          echo 'ba9189bc31aca56c6556621860f36ddfc9d9adbe882d8fba3a9cf835d908abb3  '"${matches[0]}" | sha256sum -c -
+          export DACKY_EARNED_RESUME="$PWD/${matches[0]}"
+          node scripts/check-one-game-progression.mjs > qa/product-completion/release-earned-route.json
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const j=JSON.parse(readFileSync("qa/product-completion/release-earned-route.json","utf8")),s=j.strategies[0];if(JSON.stringify(s.history.map(x=>x.day))!=="[183,197]")throw Error("incomplete practical continuation");for(const h of s.history){const {day,chapter,maxHeroLevel,readyArmy,marchingArmy,population,populationCapacity,trained,trainedTypes,research,workshop,housing,governor,governorMode,tower,buzhou,pveWins,campaignComplete,guide,lastBattle,resources,armyRoster,mixedMarches}=h;console.log("PRACTICAL_DAY",JSON.stringify({day,chapter,maxHeroLevel,readyArmy,marchingArmy,population,populationCapacity,trained,trainedTypes,research,workshop,housing,governor,governorMode,tower,buzhou,pveWins,campaignComplete,guide,lastBattle,resources,armyRoster,mixedMarches}));}console.log("PRACTICAL_FAILURES",JSON.stringify(s.failures));'
+          sha256sum qa/product-completion/*.json
+      - name: Retain only earned checkpoint and route
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-practical-campaign-${{ github.sha }}
+          path: |
+            DackyMobile/qa/product-completion/release-earned-route.json
+            DackyMobile/qa/product-completion/earned-checkpoint.json
+          if-no-files-found: warn
+  rare-training-ui:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[functional-audit]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Build private test candidate
         run: |
           python -m pip install Pillow playwright fonttools

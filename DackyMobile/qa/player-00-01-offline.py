@@ -2981,7 +2981,7 @@ const q=quoteTrainingOrder(s,t.id,20);if(!q.ready||q.maxCount!==40||q.siteId!=='
     page.clock.set_fixed_time(datetime.fromtimestamp((q['finishAt']+1000)/1000,timezone.utc))
     page.wait_for_function("(id)=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).army[id]===20",arg=fixture['id'],timeout=30000)
     page.reload(wait_until="domcontentloaded",timeout=90000)
-    page.locator('.city174-stage').wait_for(timeout=60000)
+    page.locator('#primary-nav').wait_for(state='visible',timeout=60000)
     check(page.evaluate("(id)=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).army[id]===20",fixture['id']),'Completed troops survive native reload')
     check(True,'Native offline completion yields exactly twenty troops')
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'No runtime or offline dependency errors')

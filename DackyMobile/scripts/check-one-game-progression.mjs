@@ -226,6 +226,16 @@ function run(policy){
     const id=[...needs,'market'].find(id=>{const sq=quoteBuilding(state,id);return sq&&!sq.locked&&!sq.maxed&&affordable(sq.cost)&&Object.entries(sq.cost).every(([k,n])=>n<=storageCapacity(state,k));});
     if(id)act('upgrade',{buildingId:id});return;
    }
+   if(practical&&guideObjective()?.event==='mountainFloorWon'){
+     // Strengthen the actual roster and storage rather than indefinitely repeating low-tier training.
+     for(const [id,goal] of [['citadel',12],['clinic',5],['housing',12],['workshop',5]]){
+       if((state.levels[id]||0)>=goal)continue;
+       const q=quoteBuilding(state,id),support=constructionSupport(state,q);
+       if(support?.kind==='technology'){const z=quoteResearch(state,support.id);if(!state.queues.research&&z.requirementSatisfied&&!z.maxed&&affordable(z.cost)){act('research',{techId:support.id});return;}}
+       else if(support){const z=quoteBuilding(state,support.id);if(z&&!z.locked&&!z.maxed&&affordable(z.cost)){act('upgrade',{buildingId:support.id});return;}}
+       if(q&&!q.locked&&!q.maxed&&affordable(q.cost)){act('upgrade',{buildingId:id});return;}
+     }
+   }
    const order=practical?[...buildingOrder().slice(0,3),...endgameEconomyNeeds(),...buildingOrder()]:[...endgameEconomyNeeds(),...buildingOrder()];
    const id=order.filter((x,i,a)=>a.indexOf(x)===i).find(id=>{const q=quoteBuilding(state,id);return !q.maxed&&!q.locked&&q.requirementStatus!=='LOCKED'&&affordable(q.cost);});
    if(id)act('upgrade',{buildingId:id});
@@ -262,11 +272,12 @@ function run(policy){
    const queuedTroops=new Set();
    if(practical){
      for(const site of trainingSites(state).filter(row=>!trainingQueue(state,row.id))){
-       const desired=state.army[starter?.id]||0,priority=desired<6000?[starter,...order.filter(t=>t!==starter)]:order;
+       const shield=sourceTroops.find(t=>String(t.mobileSourceId)==='1001'),archer=sourceTroops.find(t=>String(t.mobileSourceId)==='1002'),cavalry=sourceTroops.find(t=>String(t.mobileSourceId)==='1003');
+       const goals=[[starter,5000],[shield,1500],[archer,1500],[cavalry,800]];
+       const priority=[...goals.filter(([t,n])=>t&&(state.army[t.id]||0)<n).sort((a,b)=>((state.army[a[0].id]||0)/a[1])-((state.army[b[0].id]||0)/b[1])).map(([t])=>t),...order].filter((t,i,a)=>t&&a.indexOf(t)===i);
        const candidates=priority.filter(Boolean).map(t=>{const b=quoteTraining(state,t.id,1,site.id).batchSize||1,q=quoteTrainingOrder(state,t.id,b,site.id,now);return {t,b,q};}).filter(({q})=>q.ready&&q.maxCount>0);
        for(const {t,b,q} of candidates){
-         let n=Math.floor(q.maxCount/b)*b;
-         while(n>=b){const v=quoteTrainingOrder(state,t.id,n,site.id,now);if(v.ready&&state.population-v.populationCost>=civilianReserve()&&state.resources.gold-(v.cost.gold||0)>=500)break;n-=b;}
+         let lo=0,hi=Math.floor(q.maxCount/b);while(lo<hi){const mid=Math.ceil((lo+hi)/2),v=quoteTrainingOrder(state,t.id,mid*b,site.id,now);if(v.ready&&state.population-v.populationCost>=civilianReserve()&&state.resources.gold-(v.cost.gold||0)>=500)lo=mid;else hi=mid-1;}const n=lo*b;
          if(n>=b&&act('train',{troopId:t.id,count:n,barracksId:site.id})){troopTypes.add(t.id);break;}
        }
      }
@@ -353,7 +364,7 @@ function run(policy){
    if(g.action==='upgrade')return {kind:'building',id:g.data.buildingId};
    for(let i=1;i<D07_CHAPTERS.length;i++){if(!d07ChapterOpen(state,i))break;for(const task of D07_CHAPTERS[i].tasks.filter(t=>t.required)){const o=d07TaskQuote(state,task).objectives.find(o=>o.current<o.goal);if(o)return o;}}return null;};
  const chooseArmy=()=>{
-   const candidates=sortedHeroes().filter(h=>ready(h)&&!Object.values(h.sourceSquad||{}).some(n=>n>0)).slice(0,deploymentCapacity(state));
+   const candidates=sortedHeroes().filter(h=>ready(h)&&!Object.values(h.sourceSquad||{}).some(n=>n>0)&&(!practical||guideObjective()?.event!=='mountainFloorWon'||(()=>{const c=heroCombatDetails(h,state).commander;return c.mana>=c.maxMana*.9&&c.vitality>=c.maxVitality*.9;})())).slice(0,deploymentCapacity(state));
    const commanders=candidates.map(h=>h.id);
    let best=null;
    for(const [id,total] of Object.entries(state.army).filter(([,n])=>n>0)){
@@ -413,10 +424,11 @@ function run(policy){
      return;
    }
    if(o?.event==='mountainFloorWon'){
-     const route=mountainQuestTarget(state,o.minTargetLevel||1,chapter,{maxDefenders:army.count*.8});
+     const previous=practical?getMountainBattles(116).find(n=>n.id==='elfland:116:3'&&Number(o.minTargetLevel)===3&&legal(n)&&state.world.pveWins?.['elfland:116:2']&&!state.world.pveWins?.[n.id]):null;
+     const route=previous?{node:previous,peakHeads:enemyCount(previous),priorLoss:true}:mountainQuestTarget(state,o.minTargetLevel||1,chapter,{maxDefenders:army.count*.8});
      if(!state.levels.clinic)return;
      const target=route?.node;
-     if(target&&(!practical||army.count>=Math.ceil(route.peakHeads*1.25))){dispatch(target,army);return;}
+     if(target&&(!practical||army.count>=Math.ceil(route.peakHeads*(route.priorLoss?1.65:1.25))&&army.commanders.length>=Math.min(3,deploymentCapacity(state)))){dispatch(target,army);return;}
      return;
    }
    if(o?.event==='armyDispatchSettled'&&army.commanders.length>=2){
@@ -475,7 +487,7 @@ function run(policy){
    if(objective?.kind==='technology'&&!state.queues.research){const q=quoteResearch(state,objective.id);if(!q.maxed&&q.requirementSatisfied&&affordable(q.cost))act('research',{techId:objective.id});}
    addTrainingSite();addFoodSite();startBuild();startResearch();gearOne();startTraining(day);
    const admission=quoteTreatmentAdmission(state,TROOPS,now);if(admission.count>0)act('heal',{count:admission.count});
-   if(!starter){tower();march(day);cultivate();}
+   if(!starter){if(!practical||guideObjective()?.event!=='mountainFloorWon')tower();march(day);cultivate();}
    if(days.includes(day)){
      state=migrateSave(JSON.parse(JSON.stringify(state)),now);
      const research=Object.values(state.technologies).reduce((a,b)=>a+b,0),eligible=TECHNOLOGIES.filter(t=>{const q=quoteResearch(state,t.id);return !q.maxed&&q.requirementSatisfied;}).length;
