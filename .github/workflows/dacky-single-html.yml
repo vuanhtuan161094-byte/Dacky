@@ -98,42 +98,38 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Preserve exact game code and inherited engine receipts
+      - name: Preserve exact gameplay and inherited transaction receipts
         run: |
-          git -C .. diff --exit-code 692dac89139a1f13bd25146fe9acf157dcf82865 HEAD -- . ':(exclude).github/workflows/dacky-single-html.yml'
-          echo 'Inherit CI52779852678 wood/housing + royal keys and CI52782815521 food pack + G01 audit PASS; no repeated engine QA.'
-      - name: Verify all building purpose labels against actual catalog
+          git -C .. diff --exit-code 49df9efc01d68948802141f5d309fc6921b963c4 HEAD -- . ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude)DackyMobile/docs/CITY_PURPOSE_FIRST_20261230.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
+          python -m py_compile qa/player-00-01-offline.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: dacky-practical-building-49df9efc01d68948802141f5d309fc6921b963c4
+          run-id: 52877797024
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/city-prior
+      - name: Verify inherited exact native receipt, no replay of paid transactions
         run: |
-          node --input-type=module <<'JS'
-          import {readFileSync} from 'node:fs';
-          import {BUILDINGS} from './src/catalog.js';
-          const src=readFileSync('src/ui.js','utf8'),body=src.match(/const P2_BUILDING_ROLES=\{([\s\S]*?)\n\};/)[1];
-          const labels=Object.fromEntries([...body.matchAll(/([a-z]+):'([^']+)'/g)].map(m=>[m[1],m[2]]));
-          const missing=BUILDINGS.filter(b=>!labels[b.id]);if(missing.length)throw Error(JSON.stringify(missing));
-          console.log('CITY PURPOSES '+JSON.stringify(BUILDINGS.map(b=>({id:b.id,name:b.name,purpose:labels[b.id]}))));
-          JS
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('qa/city-prior/00.01-receipt.json').read_text())
+          assert r['head']=='49df9efc01d68948802141f5d309fc6921b963c4' and r['sha256']=='bacd7cb3e0f968c571f354ccba33189fb2d74d8192517c8c1a9832ed9da91168'
+          assert r['status']=='PASS' and r['practicalBuilding']['status']=='PASS' and len(r['practicalBuilding']['checks'])==4
+          assert not any(r[k] for k in ('errors','networkAttempts','localDependencies','failedRequests'))
+          print('Inherited native receipt PASS; CI failed only because scope omitted from exit dispatcher.')
+          PY
       - name: Build exact scoped candidate
         run: |
           python -m pip install Pillow playwright fonttools
           npm ci
           npm run build
           sha256sum dist/offline.html | tee dist/offline.sha256
-      - name: Existing native building runner — only new interactions
+      - name: Actual new layout only, four areas and guide geometry
         run: |
           mkdir -p qa/player-00-01-evidence
-          node --input-type=module <<'JS'
-          import {writeFileSync} from 'node:fs';
-          import {createNewGame,migrateSave,doAction,storageCapacity,newPlayerGuide} from './src/engine.js';
-          const now=1797400000000;
-          let s=createNewGame('QA Xay dung',now);Object.assign(s.levels,{citadel:10,storehouse:20,government:2,lumber:1,grove:1});
-          s=migrateSave(s,now);for(const k of Object.keys(s.resources))s.resources[k]=storageCapacity(s,k);
-          s=doAction(s,{type:'upgradePlot',plotId:s.cityPrimarySites.grove,buildingId:'grove'},now);
-          let guideSave=createNewGame('QA Huong dan',now);
-          for(let i=0;i<3;i++){const g=newPlayerGuide(guideSave);if(g.action==='upgrade')break;if(g.action!=='claimD07Task')throw Error('Unexpected fresh guide '+JSON.stringify(g));guideSave=doAction(guideSave,g.action?{type:g.action,...g.data}:{},now);}
-          const guide=newPlayerGuide(guideSave);if(guide.action!=='upgrade')throw Error('No fresh build guide');
-          writeFileSync('qa/player-00-01-evidence/practical-build-fixture.json',JSON.stringify({now,save:s,guideSave,guideTarget:guide.data.buildingId}));
-          JS
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE=practical-building "$(command -v python)" qa/player-00-01-offline.py
+          cp qa/city-prior/practical-build-fixture.json qa/player-00-01-evidence/
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE=practical-layout "$(command -v python)" qa/player-00-01-offline.py
       - name: Preserve native scope evidence
         if: always()
         uses: actions/upload-artifact@v4

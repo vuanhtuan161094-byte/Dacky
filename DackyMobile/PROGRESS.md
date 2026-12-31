@@ -299,3 +299,6 @@ Inherit CI52775936001 PASS 495 quotes. Owner reports wood/house issues. Fix obst
 
 ### 2026-12-30 — Palace and purpose-first city UX candidate
 CI52779852678 wood/housing and seven royal key transactions PASS; food quote failed due to generic chest inference. Exact source food override at catalog. User requests palace, inner I/II and outer orientation plus construction quest navigation before paid command. Existing cityGuide upgrade now routes to inspector; purpose, target, explicit confirmation, no auto debit. Palace overview and area purpose, retain all art and source/economy/Save. New scoped browser acceptance pending.
+
+### 2026-12-31 — City native visual R2
+CI52877797024 actual receipt four checks PASS; exit dispatcher omission caused CI failure. Downloaded and inspected runtime screenshots: dock stretches and collapses map, no visual LOCK. Bound command strip to 104px, preserve map and inspector; verify only new visual geometry and four areas, inherit engine/transaction receipts. Pending actual acceptance.

@@ -794,15 +794,7 @@ console.log(JSON.stringify({low,max:prepared(),profiles:Object.fromEntries(ids.m
         p.wait_for_timeout(1800)
         return ctx,p
     def outer(p):
-        p.locator('.art06-zone-tabs [data-zone="palace"]').click()
-        p.locator('[data-city-palace]').wait_for()
-        need(p.locator('.city-palace-zone').count()==3,'palace zone navigation')
-        capture(p,path=str(OUT/'practical-palace.png'),animations='disabled')
-        report['checks'].append('palace overview three zones')
-        p.locator('.city-palace-zone[data-zone="inner2"]').click()
-        need(p.locator('[data-zone-purpose]').is_visible() and 'Nội thành II' in p.locator('[data-zone-purpose]').inner_text(),'inner II purpose')
-        capture(p,path=str(OUT/'practical-inner2.png'),animations='disabled')
-        p.locator('.art06-zone-tabs [data-zone="outer"]').click()
+        p.locator('[data-zone="outer"]').click()
         toggle=p.locator('.city-queue-toggle[data-hud-key="cityQueue"]')
         if toggle.get_attribute("aria-pressed")=="true":toggle.click()
     def select(p,site):
@@ -905,6 +897,67 @@ console.log(JSON.stringify({low,max:prepared(),profiles:Object.fromEntries(ids.m
     check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"clean offline runtime")
     report["status"]="PASS"
 
+
+def practical_layout_resume(page,result):
+    from datetime import datetime, timezone
+    fixture=json.loads(Path('qa/player-00-01-evidence/practical-build-fixture.json').read_text())
+    report={"status":"FAIL","checks":[],"geometry":[],"inherited":"CI52877797024 exact prior native transaction receipt"}
+    result['practicalLayout']=report
+    for key in ('save','guideSave'):
+        ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
+        try:
+            ctx.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(fixture[key],ensure_ascii=False))+");")
+            p=ctx.new_page()
+            p.on("pageerror",lambda e:result["errors"].append(str(e)))
+            p.on("console",lambda msg:result["errors"].append(msg.text[:500]) if msg.type=="error" else None)
+            ctx.on("request",lambda req:result["networkAttempts"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme in ("http","https","ws","wss","ftp") else result["localDependencies"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme=="file" and req.url.split("#")[0]!=page.url.split("#")[0] else None)
+            p.clock.set_fixed_time(datetime.fromtimestamp(fixture['now']/1000,tz=timezone.utc))
+            p.goto(page.url.split("#")[0]+"#city",wait_until="domcontentloaded",timeout=90000)
+            p.locator('.city174-stage').wait_for(timeout=60000)
+            def shot(label):
+                p.wait_for_timeout(350)
+                m=p.locator('.art07-map').bounding_box()
+                d=p.locator('.city174-dock').bounding_box()
+                report['geometry'].append({"label":label,"map":m,"dock":d})
+                capture(p,path=str(OUT/('practical-'+label+'.png')),animations='disabled')
+                need(m and m['height']>=350 and d and d['height']<=112,'map/dock bounds '+label+' '+str((m,d)))
+                need(d['y']+d['height']<=655,'dock overlaps navigation '+label)
+                report['checks'].append(label+' map and dock visible')
+            if key=='save':
+                p.locator('.art06-zone-tabs [data-zone="palace"]').click()
+                p.locator('[data-city-palace]').wait_for()
+                need(p.locator('.city-palace-zone').count()==3,'three area entrances')
+                shot('palace')
+                p.locator('.city-palace-zone[data-zone="inner2"]').click()
+                need('Nội thành II' in p.locator('[data-zone-purpose]').inner_text(),'inner II purpose')
+                shot('inner2')
+                p.locator('.art06-zone-tabs [data-zone="inner"]').click()
+                shot('inner1')
+                p.locator('.art06-zone-tabs [data-zone="outer"]').click()
+                shot('outer')
+                p.locator('.city-extra-plot[data-plot="'+fixture['save']['cityPrimarySites']['lumber']+'"]').click(timeout=20000)
+                benefit=p.locator('.art10-plot-inspector:visible [data-building-benefit="lumber"]')
+                need(benefit.is_visible(),'wood detail visible')
+                shot('wood')
+                p.locator('.art10-plot-inspector:visible [data-action="cityClose"]').click()
+                p.locator('.art06-zone-tabs [data-zone="inner"]').click()
+                p.locator('.city-extra-plot[data-plot="i1"]').click(timeout=20000)
+                benefit=p.locator('.art10-plot-inspector:visible [data-building-benefit="housing"]')
+                benefit.scroll_into_view_if_needed()
+                shot('housing')
+            else:
+                guide=p.locator('.city174-dock [data-action="cityGuide"][data-g00-action="upgrade"]')
+                guide.wait_for(timeout=20000)
+                shot('guide-before')
+                guide.click()
+                p.locator('.art01-inspector:visible').wait_for(timeout=20000)
+                target=p.locator('.art01-inspector:visible [data-building-benefit="'+fixture['guideTarget']+'"]')
+                target.scroll_into_view_if_needed()
+                shot('guide-after')
+                need(p.locator('.art01-inspector:visible [data-action="upgradePlot"][data-building="'+fixture['guideTarget']+'"],.art01-inspector:visible [data-action="upgrade"][data-building="'+fixture['guideTarget']+'"]').count()==1,'exact paid confirmation retained')
+        finally:
+            ctx.close()
+    report['status']='PASS'
 
 def practical_building_resume(page,result):
     from datetime import datetime, timezone
@@ -2653,6 +2706,10 @@ try:
                     result['scope']='05-premium-ux-viewport'
                     city_management_resume(page,result)
                     result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'practical-layout':
+                    result['scope']='practical-layout'
+                    practical_layout_resume(page,result)
+                    result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'practical-building':
                     result['scope']='practical-building'
                     practical_building_resume(page,result)
@@ -2823,6 +2880,10 @@ elif os.getenv('DACKY_PLAYER_SCOPE') == 'gs01':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-management':
     if result['status'] != 'PASS' or result.get('cityManagement',{}).get('status') != 'PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') in ('practical-building','practical-layout'):
+    key='practicalLayout' if os.getenv('DACKY_PLAYER_SCOPE')=='practical-layout' else 'practicalBuilding'
+    if result['status']!='PASS' or result.get(key,{}).get('status')!='PASS' or any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')):
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-remaining':
     if result['status'] != 'PASS' or result.get('outerRemaining',{}).get('status') != 'PASS':
