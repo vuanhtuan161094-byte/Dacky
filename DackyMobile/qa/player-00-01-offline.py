@@ -3091,32 +3091,51 @@ def city_map_first_native(page,result):
         page.keyboard.press('Escape')
         page.locator('.art07-toolbar [data-action="cityZoom"]').click()
         capture(page,path=str(OUT/'map-first-outer-zoom.png'),animations='disabled')
-    if os.getenv('DACKY_CITY_ART_R3')=='1':
-        cp=json.loads(Path(os.environ['DACKY_CITY_POPULATED']).read_text(encoding='utf-8'))
-        check(cp['day']==197 and cp['state']['version']==4,'Exact earned populated day197 Save v4')
-        page.clock.set_fixed_time(datetime.fromtimestamp(cp['now']/1000,timezone.utc))
-        page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",cp['state'])
-        page.reload(wait_until='domcontentloaded',timeout=90000)
-        page.locator('#primary-nav [data-view="city"]').click()
-        page.locator('.city174-stage').wait_for(timeout=60000)
-        report['populated']={}
-        for zone in ('inner','inner2','outer','palace'):
-            page.locator('.art06-zone-tabs [data-zone="'+zone+'"]').click()
-            page.mouse.move(5,715)
-            page.wait_for_timeout(450)
-            capture(page,path=str(OUT/('map-first-populated-'+zone+'.png')),animations='disabled')
-            if zone!='palace':
-                report['populated'][zone]=page.locator('.art01-camera .city-building[data-building-state="built"]').count()
-        check(report['populated']['inner']>=8 and report['populated']['outer']>=4,'Actual developed city populated with built infrastructure')
-        page.locator('.art06-zone-tabs [data-zone="outer"]').click()
-        popbase=bounds()
-        page.locator('.art01-camera .city-extra-plot[data-occupied="true"]').first.click()
-        check(bounds()[:4]==popbase[:4],'Populated inspector retains camera geometry')
-        capture(page,path=str(OUT/'map-first-populated-inspector.png'),animations='disabled')
-        page.keyboard.press('Escape')
-        page.locator('.city-management-drawer > summary').click()
-        page.locator('#native-city-tab-queue').click(timeout=15000)
-        capture(page,path=str(OUT/'map-first-populated-queue.png'),animations='disabled')
+    check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline runtime clean')
+    report['status']='PASS'
+
+
+def city_immersive_populated_native(page,result):
+    from datetime import datetime, timezone
+    report={'status':'FAIL','checks':[]};result['cityMapFirst']=report
+    def check(ok,label):
+        need(ok,label);report['checks'].append(label)
+    cp=json.loads(Path(os.environ['DACKY_CITY_POPULATED']).read_text(encoding='utf-8'))
+    check(cp['day']==197 and cp['state']['version']==4,'Exact earned populated day197 Save v4')
+    page.clock.set_fixed_time(datetime.fromtimestamp(cp['now']/1000,timezone.utc))
+    page.locator('form[data-form="new-game"]').wait_for(state="visible",timeout=60000)
+    page.wait_for_function("document.documentElement.dataset.offlineBoot === 'loaded'",timeout=30000)
+    payload=json.dumps({"format":"dacky-mobile-save","version":1,"save":cp['state']},ensure_ascii=False).encode('utf-8')
+    page.locator('#import-file').set_input_files({'name':'earned-day197.json','mimeType':'application/json','buffer':payload})
+    modal=page.locator('.native-modal[open]')
+    modal.wait_for(timeout=30000)
+    modal.locator('[data-dialog-confirm]').click()
+    page.locator('#primary-nav [data-view="city"]').wait_for(timeout=60000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    check(page.locator('#realm-title').inner_text()==cp['state']['profile']['name'],'Actual imported earned city identity')
+    report['populated']={'name':cp['state']['profile']['name'],'citadel':cp['state']['levels']['citadel']}
+    check(report['populated']['citadel']>=10,'Expected developed citadel level in source save')
+    page.locator('.art06-zone-tabs [data-zone="palace"]').click()
+    check(('Cấp '+str(report['populated']['citadel'])) in page.locator('.city-palace-title h2').inner_text(),'Actual rendered citadel level matches earned save')
+    def bounds():
+        return page.locator('.art01-camera').evaluate("(e)=>{const r=e.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height),e.scrollLeft,e.scrollTop,getComputedStyle(e).visibility]}")
+    for zone in ('inner','inner2','outer','palace'):
+        page.locator('.art06-zone-tabs [data-zone="'+zone+'"]').click()
+        page.mouse.move(5,715)
+        page.wait_for_timeout(450)
+        capture(page,path=str(OUT/('map-first-populated-'+zone+'.png')),animations='disabled')
+        if zone!='palace':
+            report['populated'][zone]=page.locator('.art01-camera .city-building[data-building-state="built"]').count()
+    check(report['populated']['inner']>=8 and report['populated']['outer']>=4,'Actual developed city populated with built infrastructure')
+    page.locator('.art06-zone-tabs [data-zone="outer"]').click()
+    popbase=bounds()
+    page.locator('.art01-camera .city-extra-plot[data-occupied="true"]').first.click()
+    check(bounds()[:4]==popbase[:4],'Populated inspector retains camera geometry')
+    capture(page,path=str(OUT/'map-first-populated-inspector.png'),animations='disabled')
+    page.keyboard.press('Escape')
+    page.locator('.city-management-drawer > summary').click()
+    page.locator('#native-city-tab-queue').click(timeout=15000)
+    capture(page,path=str(OUT/'map-first-populated-queue.png'),animations='disabled')
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline runtime clean')
     report['status']='PASS'
 
@@ -3232,7 +3251,8 @@ try:
                 if os.getenv('DACKY_PLAYER_SCOPE') == 'city-map-first':
                     result['scope']='city-map-first'
                     # City geometry and demolition engine already passed CI52940804175; capture compact queue and current world interaction.
-                    city_map_first_native(page,result)
+                    if os.getenv('DACKY_CITY_POPULATED_ONLY')=='1':city_immersive_populated_native(page,result)
+                    else:city_map_first_native(page,result)
                     if os.getenv('DACKY_CITY_RESET')!='1':world_map_first_native(page,result)
                     result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'rare-training-native':
