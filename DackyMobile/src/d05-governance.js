@@ -75,11 +75,13 @@ export function governorProfile(h,mode=null){
  const affinity=selected==='guard'?row.guardAffinity:selected===row.primary?1:selected===row.secondary ? .85 : .70;
  return {...row,points,G0,E,G,q,mode:selected,affinity};
 }
-// No new saved mode/role. Existing lawful appointment uses deterministic primary;
-// other modes are quote-only until separately authorized state consumer.
+// GOV-D03: one selected mode per appointment. Old saves default to primary.
+// Explicit choice is legal only through the existing appointment transaction.
+export function governorModeAllowed(h,mode){return mode==null||mode===''||!!governorRosterRow(h?.id)&&Object.hasOwn(GOVERNOR_MODES,mode);}
+export function governorSelectedMode(s,cityId,h){const r=s.d08Runtime?.governorModes?.[cityId];return r?.heroId===h?.id&&governorModeAllowed(h,r.mode)?r.mode:null;}
 export function activeGovernorProfile(s,cityId){
  if((s.lastTickAt??0)<GOV_R3_EFFECTIVE_AT)return null;
- return governorProfile(activeGovernorHero(s,cityId));
+ const h=activeGovernorHero(s,cityId);return governorProfile(h,governorSelectedMode(s,cityId,h));
 }
 const productionSpecialty=Object.freeze({food:'agriculture',timber:'industry',stone:'industry',iron:'industry',gold:'trade'});
 export function governorIndustryBonus(profile,key){
@@ -102,12 +104,13 @@ export function governorBonus(s,cityId){
  const points=governorItemPoints(h);
  return Math.min(15,Math.floor(Math.max(0,points)/20))/100;
 }
-export function assignGovernor(s,cityId,heroId){
- const r=s.d08Runtime.governors??={};
- if(!heroId){if(!governorHall(s,cityId)&&!r[cityId])throw Error('Không có chức Thành chủ để miễn nhiệm');delete r[cityId];return;}
+export function assignGovernor(s,cityId,heroId,mode=null){
+ const r=s.d08Runtime.governors??={},m=s.d08Runtime.governorModes??={};
+ if(!heroId){if(!governorHall(s,cityId)&&!r[cityId])throw Error('Không có chức Thành chủ để miễn nhiệm');delete r[cityId];delete m[cityId];return;}
  if(!governorHall(s,cityId))throw Error('Cần Phủ Quan cấp 1 tại thành');
  const h=s.heroes.find(h=>h.id===heroId);if(!governorEligible(s,h,cityId))throw Error('Thần tiên phải ở đúng thành, nghỉ, không phối quân và chưa quản thành khác');
- r[cityId]=heroId;
+ if(!governorModeAllowed(h,mode))throw Error('Chuyên môn không hợp lệ hoặc chưa có hồ sơ GOV-R3');
+ r[cityId]=heroId;delete m[cityId];if(mode)m[cityId]={heroId,mode};
 }
 export function normalizeGovernors(s){
  const out={},seen=new Set();
@@ -116,6 +119,7 @@ export function normalizeGovernors(s){
  if(c&&governorHall(s,city)&&governorIdle(s,h,city)&&!seen.has(id)){out[city]=id;seen.add(id);}
  }
  s.d08Runtime.governors=out;
+ const modes={};for(const [city,r] of Object.entries(s.d08Runtime.governorModes||{})){const h=s.heroes.find(h=>h.id===out[city]);if(h&&r?.heroId===h.id&&r.mode&&governorModeAllowed(h,r.mode))modes[city]={heroId:h.id,mode:r.mode};}s.d08Runtime.governorModes=modes;
 }
 export const salaryRate=s=>s.heroes.reduce((n,h)=>n+2+.15*Math.max(1,Number(h.level)||1),0);
 export function settleSalary(s,hours){

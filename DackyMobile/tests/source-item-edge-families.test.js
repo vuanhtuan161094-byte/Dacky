@@ -712,3 +712,29 @@ test('GOV multi defense physical roster and group guard',()=>{
  assert.equal(after.combatReceipts.filter(id=>id===battleId).length,1);assert.ok(g02Conservation(after).balanced);assert.equal(advance(migrateSave(after,end),end).state.reports.filter(x=>x.combatBattleId===battleId).length,1);
  console.log('GOV_MULTI_RECEIPT',JSON.stringify({groups:r.governorDefense.groups,rounds:r.rounds.length,victory:r.victory,dead:r.dead,wounded:r.wounded}));
 });
+
+import {GOVERNOR_MODES} from '../src/d05-governance.js';
+test('GOV final explicit appointment modes and civic gates',()=>{
+ const at=Date.parse('2026-12-31T08:00:00Z');let s=createNewGame('GOV final',at),h=s.heroes[0],id=h.id;h.assigned=false;h.sourceSquad={};
+ s=migrateSave(s,at);const before=JSON.stringify(s),p=governorProfile(s.heroes[0]);
+ assert.ok(p);assert.equal(quoteGovernorImpact(s,'capital',id,'invalid'),null);
+ assert.throws(()=>doAction(s,{type:'assignGovernor',cityId:'capital',heroId:id,mode:'invalid'},at));
+ for(const mode of Object.keys(GOVERNOR_MODES)){
+  const q=quoteGovernorImpact(s,'capital',id,mode);assert.equal(q.after.profile.mode,mode);assert.equal(JSON.stringify(s),before);
+  const active=doAction(s,{type:'assignGovernor',cityId:'capital',heroId:id,mode},at),actual=activeGovernorProfile(active,'capital');assert.equal(actual.mode,mode);assert.equal(actual.affinity,governorProfile(s.heroes[0],mode).affinity);
+  for(const k of ['food','timber','stone','iron','gold','jade'])assert.equal(productionPerHour(active)[k],q.after.rates[k]);
+  assert.equal(activeGovernorProfile(migrateSave(JSON.parse(JSON.stringify(active)),at),'capital').mode,mode);
+  assert.throws(()=>doAction(active,{type:'assignGovernor',cityId:'capital',heroId:id,mode:p.mode},at));
+  const removed=doAction(active,{type:'assignGovernor',cityId:'capital',heroId:null},at);assert.equal(removed.d08Runtime.governorModes.capital,undefined);
+  const fresh=doAction(removed,{type:'assignGovernor',cityId:'capital',heroId:id},at);assert.equal(activeGovernorProfile(fresh,'capital').mode,p.mode);
+ }
+ const selected=doAction(s,{type:'assignGovernor',cityId:'capital',heroId:id,mode:'guard'},at);const old=structuredClone(selected);delete old.d08Runtime.governorModes;assert.equal(activeGovernorProfile(migrateSave(old,at),'capital').mode,p.mode);
+ const bad=structuredClone(selected);bad.d08Runtime.governorModes.capital={heroId:'wrong',mode:'guard'};assert.equal(activeGovernorProfile(migrateSave(bad,at),'capital').mode,p.mode);
+ const broken=structuredClone(selected);broken.levels.government=0;assert.equal(migrateSave(broken,at).d08Runtime.governorModes.capital,undefined);
+ const civic=structuredClone(s);civic.morale=99;civic.population=capitalPopulationCapacity(civic)-1;civic.resources.gold=500;civic.resources.food=500;
+ assert.equal(civicActionQuote(civic,'bless',at).moraleDelta,1);assert.equal(civicActionQuote(civic,'settlePopulation',at).populationDelta,1);
+ for(const type of ['sacrifice','disciplineLabor']){assert.equal(civicActionQuote(civic,type,at).available,false);assert.throws(()=>doAction(civic,{type},at));}
+ const x=doAction(civic,{type:'bless'},at);assert.equal(x.morale,100);assert.equal(x.resources.gold,470);assert.equal(civicActionQuote(x,'settlePopulation',at).available,false);
+ const tax=doAction(x,{type:'collectLaborTaxes'},at);assert.equal(tax.morale,98);assert.equal(tax.resources.gold,x.resources.gold+civicActionQuote(x,'collectLaborTaxes',at).gold);assert.throws(()=>doAction(tax,{type:'collectLaborTaxes'},at));
+ console.log('GOV_FINAL_MODES',JSON.stringify(Object.keys(GOVERNOR_MODES).map(mode=>({mode,affinity:governorProfile(s.heroes[0],mode).affinity}))));
+});

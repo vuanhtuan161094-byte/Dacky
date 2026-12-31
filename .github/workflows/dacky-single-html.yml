@@ -159,7 +159,7 @@ jobs:
           node-version: 24
       - name: Preserve accepted release and scoped changes only
         run: |
-          git -C .. diff --exit-code 8891b414160a1a18776c217986cf0cc77de043c5 HEAD -- . ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/GOV_R3_NATIVE_DEFENSE_20261231.md'
+          git -C .. diff --exit-code a6bca359f14b7b107773415a66d7ad8182d93129 HEAD -- . ':(exclude)DackyMobile/src/d05-governance.js' ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/src/d06-city-services.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/GOV_R3_FINAL_CITY_MANAGEMENT_CLOSURE_20261231.md'
           for f in src/catalog.js src/gameplay-p15.js src/engine.js src/ui.js src/main.js src/combat/army-battle.js src/combat/product-v13.js src/live-product-p2.js; do node --check "$f"; done
       - uses: actions/download-artifact@v4
         with:
@@ -178,24 +178,5 @@ jobs:
           assert len(r['practicalLayout']['checks'])==5 and r['practicalLayout']['status']=='PASS'
           print('LOCK scoped R4.2 inherited.')
           PY
-      - name: Verify inherited multi-commander engine acceptance
-        run: echo 'CI52917972672 PASS; unchanged production source; no repeated gameplay QA.'
-      - name: Build private native acceptance candidate only
-        run: |
-          python -m pip install Pillow playwright fonttools
-          npm ci
-          npm run build
-          (cd dist && sha256sum offline.html > offline.sha256)
-      - name: Existing offline Chromium roster and real report scope
-        run: |
-          mkdir -p qa/player-00-01-evidence
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=defense-roster-native "$(command -v python)" qa/player-00-01-offline.py
-      - name: Upload only native evidence, not playable HTML
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dacky-defense-roster-evidence-${{ github.sha }}
-          path: |
-            DackyMobile/qa/player-00-01-evidence/00.01-receipt.json
-            DackyMobile/qa/player-00-01-evidence/defense-roster-*.png
-          if-no-files-found: warn
+      - name: Scoped final appointment and civic gates
+        run: node --test --test-name-pattern="GOV final explicit appointment modes and civic gates" tests/source-item-edge-families.test.js

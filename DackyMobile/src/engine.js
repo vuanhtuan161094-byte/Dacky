@@ -10,7 +10,7 @@ import {g03ValidateDispatch,g03Scope,g03Begin,g03Consume,g03Freeze,g03Recall,g03
 import {normalizeG02,tickG02,g02PlayerBattle,g02BeforeSpell,g02AfterSpell,g02Empty,g02Site} from './g02-factions.js';
 import {sourceFirstSpell} from './combat/strategic-v6.js';
 import {normalizeLocalPveLoot,g01UnboundBagCount,moveG01BindingOnEquip,g01RewardContext,g01RewardBudget,settleLocalPveLoot,claimLocalPveLoot,grantBoundG01Gear} from './g01-pve-reward.js';
-import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,salaryRate,governorBonus,governorEligible,governorHall,activeGovernorHero,activeGovernorProfile,localEffect,governorProductionFactor,governorQueueFactor,GOV_R3_EFFECTIVE_AT} from './d05-governance.js';
+import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,salaryRate,governorBonus,governorEligible,governorHall,activeGovernorHero,activeGovernorProfile,governorModeAllowed,localEffect,governorProductionFactor,governorQueueFactor,GOV_R3_EFFECTIVE_AT} from './d05-governance.js';
 import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
 import {freezeManualBattle} from './combat/manual-snapshot.js';
@@ -1066,11 +1066,12 @@ export function quoteGovernorAppointment(s,cityId,heroId=null){
  return governorEligible(s,h,cityId)?{available:true,reason:''}:{available:false,reason:'Thần tiên phải ở đúng thành, nghỉ, không phối quân và chưa quản thành khác'};
 }
 // Appointment quote is read-only. Settlement and display share actual consumers.
-export function quoteGovernorImpact(s,cityId,heroId=null){
+export function quoteGovernorImpact(s,cityId,heroId=null,mode=null){
  const city=s.cities.find(c=>c.id===cityId&&(c.isCapital||s.world.captures.includes(c.nodeId)));
  if(!city)return null;
  const current=s.d08Runtime?.governors?.[cityId]||null;
  if(heroId&&heroId!==current&&!quoteGovernorAppointment(s,cityId,heroId).available)return null;
+ if(mode!=null&&(!heroId||!governorModeAllowed(s.heroes.find(h=>h.id===heroId),mode)))return null;
  const measure=x=>{
   const gross=city.isCapital?productionPerHour(x):satelliteProduction(city,x);
   const p=activeGovernorProfile(x,cityId);
@@ -1078,8 +1079,8 @@ export function quoteGovernorImpact(s,cityId,heroId=null){
   const speeds=Object.fromEntries(['construction','research','training'].map(k=>[k,governorQueueFactor(x,cityId,k)]));
   return {rates,speeds,profile:p,taxGrowthBonus:governorBonus(x,cityId),defenseActive:false};
  };
- const withGovernor=id=>{const governors={...s.d08Runtime?.governors};if(id)governors[cityId]=id;else delete governors[cityId];return {...s,d08Runtime:{...s.d08Runtime,governors}};};
- return {cityId,heroId,current,before:measure(s),after:measure(withGovernor(heroId)),vacant:measure(withGovernor(null))};
+ const withGovernor=(id,selected=null)=>{const governors={...s.d08Runtime?.governors},governorModes={...s.d08Runtime?.governorModes};if(id){governors[cityId]=id;if(selected)governorModes[cityId]={heroId:id,mode:selected};else if(id!==current)delete governorModes[cityId];}else {delete governors[cityId];delete governorModes[cityId];}return {...s,d08Runtime:{...s.d08Runtime,governors,governorModes}};};
+ return {cityId,heroId,current,before:measure(s),after:measure(withGovernor(heroId,mode)),vacant:measure(withGovernor(null))};
 }
 // GOV-R3 single-governor adapter. Explicit opt-in to the existing physical
 // named-city garrison only. Multi-commander, mixed groups, walls and capital
@@ -2737,7 +2738,7 @@ function doActionCore(state, action, now, prepared=false) {
     case 'paySalary': {settleSalary(s,0);break;}
     case 'setNationalPolicy':case 'setCapitalRole': {setGovernance(s,action.type==='setNationalPolicy'?'nationalPolicy':'capitalRole',String(action.policyId),now);break;}
     case 'setSatelliteRole': {const c=s.cities.find(c=>c.id===action.cityId);if(!cityRoleQuote(s,c,action.policyId,now).available)throw Error('Chưa đủ cấp hoặc chưa hết 7 ngày đổi chuyên môn');c.role={id:action.policyId,at:now};break;}
-    case 'assignGovernor': {const cityId=String(action.cityId),heroId=action.heroId||null,q=quoteGovernorAppointment(s,cityId,heroId);if(!q.available)throw Error(q.reason);assignGovernor(s,cityId,heroId);normalizeGovernorDefense(s);break;}
+    case 'assignGovernor': {const cityId=String(action.cityId),heroId=action.heroId||null,q=quoteGovernorAppointment(s,cityId,heroId);if(!q.available)throw Error(q.reason);assignGovernor(s,cityId,heroId,action.mode??null);normalizeGovernorDefense(s);break;}
     case 'setDefenseRoster': {const id=String(action.cityId);const q=quoteDefenseRoster(s,id,action.groups);if(!Array.isArray(action.groups)||!q.available)throw Error(q.reason||'Đội thủ thành không hợp lệ');s.d08Runtime.governorDefense[id]={heroId:q.heroId,ownerVersion:s.world.territory[id].ownerVersion||0,groups:q.rows.map(({heroId,unitId,count})=>({heroId,unitId,count}))};break;}
     case 'setGovernorDefense': {const id=String(action.cityId),r=s.d08Runtime.governorDefense??={};if(action.enabled===false){delete r[id];break;}if(action.enabled!==true)throw Error('Lệnh thủ thành không hợp lệ');const q=quoteGovernorDefense(s,id);if(!q.available)throw Error(q.reason);r[id]={heroId:q.heroId,ownerVersion:s.world.territory[id].ownerVersion||0};break;}
     case 'setSatelliteEconomy': {
