@@ -2,7 +2,7 @@
    Only layout, window geometry and compact HUD. Legacy material and asset styles remain in their existing sheets. */
 /* R3: one stable city viewport across inspector and management states. */
 body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .art07-body.city174-stage{
- position:relative;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 66px!important;gap:4px;min-height:0;
+ position:relative;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 66px!important;gap:4px!important;min-height:0;
 }
 body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .art07-body.city174-stage>.art07-map{
  position:relative!important;inset:auto!important;width:100%!important;height:100%!important;grid-column:1!important;grid-row:1!important;visibility:visible!important;opacity:1;pointer-events:auto;min-width:0;min-height:0;
@@ -59,4 +59,4 @@ body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city
 body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-dock .city174-governor .governor-quick>span>b{display:block!important;font-size:11px!important;line-height:1.25!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-dock .city174-governor .governor-quick>span>small{display:block!important;font-size:10px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 
-body.native-ui #scene[data-native-view="city"] .city-demolition-blocked{display:block;padding:4px 6px;font-size:12px;line-height:1.35;color:#e5c78e}
+body.native-ui #scene[data-native-view="city"] .city-demolition-blocked{flex:0 0 auto;display:block;margin:0 8px 4px;padding:5px 7px;background:#392f25;border:1px solid #b19b65;color:#f3d89e;font-size:12px;line-height:1.35;border-radius:3px}

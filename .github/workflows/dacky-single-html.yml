@@ -33,6 +33,7 @@ jobs:
           node --check src/d07-flex-runtime.js
           node --check src/engine.js
           node --check src/ui.js
+          node --check src/city-components.js
           node --check src/world-command.js
           node --check src/main.js
           python -m py_compile qa/hero01-chromium.py
@@ -191,7 +192,7 @@ jobs:
           node-version: 24
       - name: Verify city presentation ownership only
         run: |
-          git -C .. diff --exit-code a3ac629b8cc827f1f86752989b2a4079408cf8ae HEAD -- . ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/native-ui.css' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/index.html' ':(exclude)DackyMobile/scripts/build.mjs' ':(exclude)DackyMobile/sw.js' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/city-presentation.css' ':(exclude)DackyMobile/docs/PRESENTATION_ARCHITECTURE_RESET_R1.md'
+          git -C .. diff --exit-code a67615cf77aae9d9b45a73bf33f70fd288f445d7 HEAD -- . ':(exclude)DackyMobile/src/city-components.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/native-ui.css' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/index.html' ':(exclude)DackyMobile/scripts/build.mjs' ':(exclude)DackyMobile/sw.js' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/city-presentation.css' ':(exclude)DackyMobile/docs/PRESENTATION_ARCHITECTURE_RESET_R1.md'
           node --check src/main.js
           node --check src/ui.js
           node --check scripts/build.mjs

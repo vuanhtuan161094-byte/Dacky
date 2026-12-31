@@ -6,11 +6,11 @@ export function cityCommandDock({queue,guide,guideActive,shortcuts,governor,spec
  '<div class="art01-status-hud city174-activity" data-g00-active="'+guideActive+'">'+queue+guide+'</div>'+
  '<div class="city-r3-idle city174-action-group"><div class="city-r3-shortcuts">'+shortcuts+'</div><div class="city174-governor">'+governor+specialty+'</div></div></section>';
 }
-export function cityContext({mode,body}){
+export function cityContext({mode,body,notice=''}){
  const open=mode!=='idle',catalog=mode==='catalog';
  return '<aside class="art07-commands city-r3-rail city174-context '+(open?'art07-expanded':'')+'" data-city175-mode="'+mode+'" '+(open?'':'hidden')+' aria-label="Xây dựng và công trình">'+
  '<div class="art07-command-head"><div class="city174-context-title"><b>'+(catalog?'Danh mục xây dựng':'Công trình')+'</b></div><button data-action="cityDirectory" class="button ghost small" aria-expanded="'+catalog+'">'+(catalog?'Đóng danh mục':'Danh mục')+'</button></div>'+
- '<div class="art07-command-content city174-context-scroll">'+body+'</div></aside>';
+ notice+'<div class="art07-command-content city174-context-scroll">'+body+'</div></aside>';
 }
 export function cityCatalogueTile({id,art,name,level,status,tone}){
  return '<button data-action="cityLocate" data-building="'+id+'" class="art01-directory-item r3-building-choice city174-building-tile" data-city174-status="'+tone+'" aria-label="'+name+' · '+level+' · '+status+'"><img src="'+art+'" alt="" loading="eager" decoding="async"><span>'+name+'</span><small>'+level+'</small><i>'+status+'</i></button>';
