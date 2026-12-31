@@ -3042,6 +3042,57 @@ def city_map_first_native(page,result):
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline runtime clean')
     report['status']='PASS'
 
+
+def world_map_first_native(page,result):
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[]};result["worldMapFirst"]=report
+    def check(ok,label):
+        need(ok,label);report["checks"].append(label)
+    at=int(datetime.now(timezone.utc).timestamp()*1000)
+    fixture=json.loads(subprocess.check_output(["node","--input-type=module","-e","""import {createNewGame,doAction} from './src/engine.js';
+import {TROOPS} from './src/catalog.js';
+import {territoryFind,TERRITORY_HOME} from './src/territory-r5.js';
+const at=Number(process.argv[1]),s=createNewGame('Xuất chinh QA',at),h=s.heroes[0],t=TROOPS.find(t=>String(t.mobileSourceId)==='1000');
+const next=doAction(s,{type:'setSourceTroops',heroId:h.id,troopId:t.id,count:s.army[t.id]},at);
+const target=territoryFind('forest',3,TERRITORY_HOME.x,TERRITORY_HOME.y,null,next)||territoryFind('flat',1,TERRITORY_HOME.x,TERRITORY_HOME.y,null,next);
+if(!target)throw Error('No legal test target');console.log(JSON.stringify({save:next,hero:h.id,col:target.mapCol,row:target.mapRow,count:s.army[t.id]}));""",str(at)],text=True))
+    page.clock.set_fixed_time(datetime.fromtimestamp(at/1000,timezone.utc))
+    page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",fixture["save"])
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    page.locator('#primary-nav [data-view="world"]').click()
+    world=page.locator('[data-world-map]')
+    world.wait_for(timeout=30000)
+    def bounds():
+        return world.evaluate("(e)=>{const r=e.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]}")
+    if page.locator('[data-action="mapClose"]:visible').count():page.locator('[data-action="mapClose"]:visible').click()
+    base=bounds()
+    if not page.locator('#map11-col').is_visible():page.locator('[data-action="mapToolsToggle"]').click()
+    check(bounds()==base,'Opening world search leaves viewport unchanged')
+    page.locator('#map11-col').fill(str(fixture['col']))
+    page.locator('#map11-row').fill(str(fixture['row']))
+    page.locator('[data-action="mapGoCoordinate"]').click()
+    page.locator('[data-action="territoryRaid"]:visible').wait_for(timeout=20000)
+    check(bounds()==base,'Opening target leaves world viewport unchanged')
+    capture(page,path=str(OUT/'map-first-world-target.png'),animations='disabled')
+    page.locator('[data-action="territoryRaid"]:visible').click()
+    dialog=page.locator('#wc-command-dialog')
+    dialog.wait_for(timeout=15000)
+    select=dialog.locator('[data-wc-field="sourceOwned"]')
+    check(select.input_value()=='owned','Automatically recommends owned squads when reserve empty')
+    select.select_option('reserve')
+    card=dialog.locator('[data-wc-hero="'+fixture['hero']+'"]')
+    check(card.is_enabled(),'Already equipped commander selectable from reserve mode')
+    before=page.evaluate("localStorage.getItem('dacky-mobile-save-v1')")
+    card.click()
+    check(select.input_value()=='owned' and card.get_attribute('aria-pressed')=='true','Click changes source and selects commander')
+    check(str(fixture['count']) in dialog.locator('.wc-owned-summary').inner_text(),'Exact previously assigned troop count')
+    check(page.evaluate("localStorage.getItem('dacky-mobile-save-v1')")==before,'Selection does not spend troops or issue orders')
+    capture(page,path=str(OUT/'map-first-dispatch.png'),animations='disabled')
+    dialog.locator('[data-wc-close]').first.click()
+    check(bounds()==base,'Closing dispatch preserves world viewport')
+    check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline runtime clean')
+    report['status']='PASS'
+
 try:
     result["interfaces"] = [name for _, name in socket.if_nameindex()]
     result["routes"] = Path("/proc/net/route").read_text().splitlines()
@@ -3090,6 +3141,7 @@ try:
                 if os.getenv('DACKY_PLAYER_SCOPE') == 'city-map-first':
                     result['scope']='city-map-first'
                     city_map_first_native(page,result)
+                    world_map_first_native(page,result)
                     result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'rare-training-native':
                     result['scope']='rare-training-native'
@@ -3354,7 +3406,7 @@ finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
 if os.getenv('DACKY_PLAYER_SCOPE') == 'city-map-first':
-    if result['status']!='PASS' or result.get('cityMapFirst',{}).get('status')!='PASS':
+    if result['status']!='PASS' or result.get('cityMapFirst',{}).get('status')!='PASS' or result.get('worldMapFirst',{}).get('status')!='PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'rare-training-native':
     if result['status']!='PASS' or result.get('rareTrainingNative',{}).get('status')!='PASS':

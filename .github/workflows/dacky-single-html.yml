@@ -33,6 +33,7 @@ jobs:
           node --check src/d07-flex-runtime.js
           node --check src/engine.js
           node --check src/ui.js
+          node --check src/world-command.js
           node --check src/main.js
           python -m py_compile qa/hero01-chromium.py
           echo 'Inherit exact product and four engine/G03 PASS from CI52732388212; no repeated engine regression.'
@@ -190,7 +191,7 @@ jobs:
           node-version: 24
       - name: Verify only city map-first and demolition feedback changes
         run: |
-          git -C .. diff --exit-code 8e3756997c39b2e67211b2bd25e95dd773fcb757 HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/CITY_MAP_FIRST_R1_20261231.md'
+          git -C .. diff --exit-code 4c30c4cc43f542f898ad8bfea63b90c3e0edf124 HEAD -- . ':(exclude)DackyMobile/src/world-command.js' ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/CITY_MAP_FIRST_R1_20261231.md'
           node --check src/engine.js
           node --check src/ui.js
           python -m py_compile qa/player-00-01-offline.py
@@ -199,6 +200,7 @@ jobs:
           python -m pip install Pillow playwright fonttools
           npm ci
           npm run build
+          (cd dist && sha256sum offline.html > offline.sha256)
       - name: Existing native Chromium city map-first scope
         run: |
           mkdir -p qa/player-00-01-evidence

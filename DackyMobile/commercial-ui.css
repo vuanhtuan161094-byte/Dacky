@@ -2997,3 +2997,31 @@ body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city
 body.native-ui.hud-focus #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .art07-body.city174-stage,body.native-ui.hud-hide-cityCommands #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .art07-body.city174-stage{grid-template-rows:minmax(0,1fr)!important}
 body.native-ui.hud-focus #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-stage>.city174-dock,body.native-ui.hud-hide-cityCommands #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city174-stage>.city174-dock{display:none!important}
 @media(max-width:850px){body.native-ui #scene[data-native-view="city"] .city-reset-r174.city-tcr01 .city-queue-compact>.panel-body{grid-template-columns:minmax(0,1fr)!important}}
+
+/* MAP FIRST R2 — strategic target/search and operations are overlays, not layout columns. */
+body.native-ui:not(.battle-mode) #scene[data-native-view="world"] .world-layout.map11-strategic{
+ position:relative!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;min-height:0!important;
+}
+body.native-ui:not(.battle-mode) #scene[data-native-view="world"] .world-layout.map11-strategic>.world-screen-panel{grid-column:1!important;grid-row:1!important;width:100%!important;min-width:0!important;display:flex!important;visibility:visible!important}
+body.native-ui:not(.battle-mode) #scene[data-native-view="world"] .world-layout.map11-strategic .world-map-toolbar{position:relative!important;z-index:15!important;flex-wrap:nowrap!important;min-height:40px!important}
+body.native-ui:not(.battle-mode) #scene[data-native-view="world"] .world-layout.map11-strategic[data-inspector="open"]>.map-side{
+ position:absolute!important;inset:50px 10px 10px auto!important;width:min(345px,calc(100% - 20px))!important;height:auto!important;max-height:none!important;min-height:0!important;z-index:12!important;overflow:auto!important;box-shadow:0 8px 28px #0009!important;border:1px solid #b5a070!important;
+}
+body.native-ui:not(.battle-mode) #scene[data-native-view="world"] .world-layout.map11-strategic[data-inspector="open"]>.map11-city-destination{width:min(510px,calc(100% - 20px))!important}
+body.native-ui:not(.battle-mode) #scene[data-native-view="world"] .world-layout.map11-strategic[data-inspector="closed"]>.map-side{display:none!important}
+body.native-ui:not(.battle-mode) #scene[data-native-view="world"] .world-layout.map11-strategic[data-map-tools="open"] .map11-search-drawer{
+ position:absolute!important;inset:calc(100% + 5px) auto auto 8px!important;width:min(720px,calc(100% - 16px))!important;max-height:45vh!important;overflow:auto!important;z-index:20!important;box-shadow:0 8px 24px #0009!important;
+}
+body.native-ui:not(.battle-mode) #scene[data-native-view="world"] .world-layout.map11-strategic .world-map-toolbar .world-zoom-controls{flex-wrap:wrap}
+body.native-ui:not(.battle-mode) #scene[data-native-view="world"] .world-layout.map11-strategic .r3-mobile-map-tabs{display:none!important}
+body.native-ui:not(.battle-mode) #scene[data-native-view="world"] .world-layout.map11-strategic .march13-hud{max-height:30vh!important;overflow:auto!important}
+.wc-command-dialog[data-mode="march"]{width:min(850px,calc(100vw - 36px))!important;max-height:calc(100dvh - 52px)!important;padding:10px!important}
+.wc-command-dialog[data-mode="march"]>header{padding:4px 0 7px!important}
+.wc-command-dialog[data-mode="march"] .wc-main{gap:5px!important}
+.wc-command-dialog[data-mode="march"] .wc-hero-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important;max-height:min(240px,35vh)!important;gap:5px!important}
+.wc-command-dialog[data-mode="march"] .wc-hero.wc-premium-hero{min-height:85px!important;padding:4px!important;grid-template-columns:48px minmax(0,1fr)!important;gap:5px!important}
+.wc-command-dialog[data-mode="march"] .wc-portrait-stage{min-height:77px!important}
+.wc-command-dialog[data-mode="march"] .wc-vitals{gap:2px!important}
+.wc-command-dialog[data-mode="march"] .wc-hero-troops .wc12-troop-art{width:22px!important;height:22px!important}
+.wc-command-dialog[data-mode="march"] .wc-heading h2{font-size:24px!important}
+.wc-command-dialog[data-mode="march"] .wc-title-art{height:42px!important;width:60px!important}
