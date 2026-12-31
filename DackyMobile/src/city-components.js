@@ -8,7 +8,7 @@ export function cityCommandDock({queue,guide,guideActive,shortcuts,governor,spec
 }
 export function cityContext({mode,body,notice=''}){
  const open=mode!=='idle',catalog=mode==='catalog';
- return '<aside class="art07-commands city-r3-rail city174-context '+(open?'art07-expanded':'')+'" data-city175-mode="'+mode+'" '+(open?'':'hidden')+' aria-label="Xây dựng và công trình">'+
+ return '<aside class="art07-commands city-r3-rail city174-context '+(open?'art07-expanded':'')+'" data-city175-mode="'+mode+'" '+(open?'':'hidden')+' role="region" aria-label="Xây dựng và công trình">'+
  '<div class="art07-command-head"><div class="city174-context-title"><b>'+(catalog?'Danh mục xây dựng':'Công trình')+'</b></div><button data-action="cityDirectory" class="button ghost small" aria-expanded="'+catalog+'">'+(catalog?'Đóng danh mục':'Danh mục')+'</button></div>'+
  notice+'<div class="art07-command-content city174-context-scroll">'+body+'</div></aside>';
 }

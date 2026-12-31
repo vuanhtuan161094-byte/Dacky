@@ -192,7 +192,7 @@ jobs:
           node-version: 24
       - name: Verify city presentation ownership only
         run: |
-          git -C .. diff --exit-code a67615cf77aae9d9b45a73bf33f70fd288f445d7 HEAD -- . ':(exclude)DackyMobile/src/city-components.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/native-ui.css' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/index.html' ':(exclude)DackyMobile/scripts/build.mjs' ':(exclude)DackyMobile/sw.js' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/city-presentation.css' ':(exclude)DackyMobile/docs/PRESENTATION_ARCHITECTURE_RESET_R1.md'
+          git -C .. diff --exit-code eeacbbc12301795e7446612ada443f24aa3c62d7 HEAD -- . ':(exclude)DackyMobile/docs/CITY_COMMERCIAL_ART_DIRECTION_R2.md' ':(exclude)DackyMobile/src/city-components.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/native-ui.css' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/index.html' ':(exclude)DackyMobile/scripts/build.mjs' ':(exclude)DackyMobile/sw.js' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/city-presentation.css' ':(exclude)DackyMobile/docs/PRESENTATION_ARCHITECTURE_RESET_R1.md'
           node --check src/main.js
           node --check src/ui.js
           node --check scripts/build.mjs
@@ -206,12 +206,12 @@ jobs:
       - name: Existing offline Chromium city scope and new popup lifecycle
         run: |
           mkdir -p qa/player-00-01-evidence
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first DACKY_CITY_RESET=1 "$(command -v python)" qa/player-00-01-offline.py
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first DACKY_CITY_RESET=1 DACKY_CITY_ART_R2=1 "$(command -v python)" qa/player-00-01-offline.py
       - name: Retain actual city screenshot evidence only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dacky-city-presentation-reset-${{ github.sha }}
+          name: dacky-city-art-r2-${{ github.sha }}
           path: |
             DackyMobile/qa/player-00-01-evidence/00.01-receipt.json
             DackyMobile/qa/player-00-01-evidence/map-first-*.png

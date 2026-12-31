@@ -1233,6 +1233,7 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
     </header>
     <div class="art07-body city174-stage">
       <div class="art07-map">
+        ${palace?'':'<img class="city-scenic-backdrop" src="'+terrain(cityZone,innerPage)+'" alt="" aria-hidden="true" draggable="false"><div class="city-scenic-veil" aria-hidden="true"></div>'}
         ${queueHud}<button class="button small city-dock-toggle" data-hud-key="cityCommands" aria-pressed="true">Điều hành</button>
         ${palace?palaceOverview:`${regionInfo}${regionRight}<div class="city-zone-purpose" data-zone-purpose>${esc(zoneHelp)}</div><div class="city-landscape art01-camera ${uiState.cityOverview?'art01-overview':''}" aria-label="Bản đồ thành trì, kéo để di chuyển"><div class="art01-world"><img class="art01-terrain" src="${esc(assetUrl(cityTerrainArtPath(cityZone,innerPage)))}" alt="" draggable="false"><div class="p01-ambient" aria-hidden="true"><i></i><i></i><i></i></div><div class="city-building-grid">${markers}${freeMarkers}</div></div></div>
         ${cityZone==='outer'?`<div class="art06-production">${resources}</div>`:''}`}
