@@ -101,7 +101,7 @@ jobs:
           node-version: 24
       - name: Preserve exact gameplay and inherited transaction receipts
         run: |
-          git -C .. diff --exit-code 9e0da398bf3959468e19c9a8314c31db8f69338f HEAD -- . ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude)DackyMobile/docs/CITY_PURPOSE_FIRST_20261230.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
+          git -C .. diff --exit-code f318e69081cb70c580dc3bdf8fdd65afd13d3146 HEAD -- . ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude)DackyMobile/docs/CITY_PURPOSE_FIRST_20261230.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
           node --check src/ui.js
           python -m py_compile qa/player-00-01-offline.py
       - uses: actions/download-artifact@v4
@@ -123,8 +123,8 @@ jobs:
           PY
       - uses: actions/download-artifact@v4
         with:
-          name: dacky-practical-building-6818e2c96684e53590044a1c78cc0a8e02cc0b43
-          run-id: 52880543518
+          name: dacky-practical-building-f318e69081cb70c580dc3bdf8fdd65afd13d3146
+          run-id: 52882569450
           github-token: ${{ github.token }}
           path: DackyMobile/qa/city-accepted
       - name: Verify accepted layout baseline
@@ -133,7 +133,7 @@ jobs:
           import json
           from pathlib import Path
           r=json.loads(Path('qa/city-accepted/00.01-receipt.json').read_text())
-          assert r['head']=='6818e2c96684e53590044a1c78cc0a8e02cc0b43' and r['status']=='PASS'
+          assert r['head']=='f318e69081cb70c580dc3bdf8fdd65afd13d3146' and r['status']=='PASS' and r['sha256']=='63efdad12e7b90cc95456a3f0faa2cab9563573f260ce79e9c51e5898282d96c'
           assert r['practicalLayout']['status']=='PASS'
           print('Inherited accepted layout and no new gameplay tests.')
           PY
@@ -143,7 +143,7 @@ jobs:
           npm ci
           npm run build
           sha256sum dist/offline.html | tee dist/offline.sha256
-      - name: Native confirmation footer — inherit 27 route and 2 transaction receipt
+      - name: Native first-fold decision — inherit R4.1 footer and earlier transactions
         run: |
           mkdir -p qa/player-00-01-evidence
           cp qa/city-prior/practical-build-fixture.json qa/player-00-01-evidence/

@@ -901,7 +901,7 @@ console.log(JSON.stringify({low,max:prepared(),profiles:Object.fromEntries(ids.m
 def practical_layout_resume(page,result):
     from datetime import datetime, timezone
     fixture=json.loads(Path('qa/player-00-01-evidence/practical-build-fixture.json').read_text())
-    report={"status":"FAIL","checks":[],"paths":[],"geometry":[],"inherited":"CI52882121115 27/27 catalog routes and two paid transactions; footer-only delta"}
+    report={"status":"FAIL","checks":[],"paths":[],"geometry":[],"inherited":"CI52882121115 27 routes + two paid actions; CI52882569450 fixed footer PASS; R4.2 decision presentation only"}
     result['practicalLayout']=report
     for key in ('save','guideSave'):
         ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
@@ -934,6 +934,26 @@ def practical_layout_resume(page,result):
                 box=action.bounding_box()
                 rail=p.locator('.city174-context-scroll').bounding_box()
                 need(box and rail and box['y']>=rail['y']-1 and box['y']+box['height']<=rail['y']+rail['height']+1,'confirmation not visible '+label+' '+str((box,rail)))
+            def decision(id,label):
+                action=confirm(id)
+                need(action.count()==1,'single confirmation '+label)
+                first_fold(action,label)
+                head=p.locator('.city-build-decision[data-decision-building="'+id+'"]')
+                benefit=head.locator('[data-building-benefit="'+id+'"]')
+                requirements=head.locator('[data-build-requirements]')
+                detail=p.locator('.art01-inspector:visible .art01-building-detail')
+                footer=p.locator('.city-confirm-footer[data-confirm-building="'+id+'"]')
+                cost=footer.locator('.city-confirm-cost')
+                def inside(element,container,description):
+                    eb=element.bounding_box();rb=container.bounding_box()
+                    need(eb and rb and eb['y']>=rb['y']-1 and eb['y']+eb['height']<=rb['y']+rb['height']+1,description+' '+label+' '+str((eb,rb)))
+                inside(benefit,detail,'benefit first fold')
+                inside(requirements,detail,'requirements first fold')
+                inside(cost,p.locator('.city174-context-scroll'),'cost first fold')
+                need(cost.locator('.r3-resource-chip').count()>0,'actual resource chips '+label)
+                need(footer.locator('.city-confirm-summary').is_visible() and footer.locator('.city-confirm-queue').is_visible(),'duration/readiness/queue '+label)
+                report['checks'].append('first-fold decision '+label)
+                report.setdefault('decisions',[]).append({'id':id,'label':label,'benefit':benefit.inner_text(),'requirements':requirements.inner_text(),'cost':cost.inner_text(),'status':footer.locator('.city-confirm-summary').inner_text(),'queue':footer.locator('.city-confirm-queue').inner_text(),'enabled':action.is_enabled()})
             if key=='save':
                 before=saved()
                 for id in ('housing','lumber','citadel'):
@@ -941,20 +961,18 @@ def practical_layout_resume(page,result):
                     p.locator('.art01-directory-item[data-building="'+id+'"]').click()
                     action=confirm(id)
                     need(action.count()==1,'single confirmation '+id)
-                    first_fold(action,id)
-                    shot('footer-'+id)
+                    decision(id,id)
+                    shot('decision-'+id)
                     unchanged(before)
-                    report['checks'].append('fixed confirmation '+id)
                 p.locator('.art01-inspector:visible [data-action="cityClose"]').click()
                 p.locator('.art06-zone-tabs [data-zone="inner"]').click()
                 p.locator('.city-extra-plot[data-plot="i1"]').click(timeout=15000)
                 picker=p.locator('.city-plot-picker:visible')
                 need(picker.is_visible(),'plot picker remains accessible')
                 picker.locator('[data-building="housing"]').click()
-                first_fold(confirm('housing'),'plot-first')
-                shot('footer-plot-first')
+                decision('housing','plot-first')
+                shot('decision-plot-first')
                 unchanged(before)
-                report['checks'].append('plot-first confirmation fixed, no debit')
             else:
                 guide=p.locator('.city174-dock [data-action="cityGuide"][data-g00-action="upgrade"]')
                 guide.wait_for(timeout=20000)
@@ -964,9 +982,8 @@ def practical_layout_resume(page,result):
                 action=confirm(fixture['guideTarget'])
                 need(action.count()==1,'quest exact confirmation')
                 unchanged(before)
-                first_fold(action,'quest')
+                decision(fixture['guideTarget'],'quest')
                 shot('quest-confirm')
-                report['checks'].append('quest guide no debit, exact target, first-fold confirmation')
         finally:
             ctx.close()
     report['status']='PASS'
