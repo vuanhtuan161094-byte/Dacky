@@ -133,9 +133,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Preserve R4.2 city and all unrelated production data
+      - name: Preserve accepted release and scoped changes only
         run: |
-          git -C .. diff --exit-code d1fda2b717b694f3e53806477569da8222658105 HEAD -- . ':(exclude)DackyMobile/src/live-product-p2.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude)DackyMobile/docs/FINAL_FIVE_ARTIFACT_ACQUISITION_20261231.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
+          git -C .. diff --exit-code 6b275622d7e522f08ec98755087addfa4ec84f38 HEAD -- . ':(exclude)DackyMobile/src/catalog.js' ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/src/d05-runtime.js' ':(exclude)DackyMobile/src/d07-runtime.js' ':(exclude)DackyMobile/src/d08-runtime.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/src/gameplay-p15.js' ':(exclude)DackyMobile/docs/OUTER_CIVIC_CORRECTION_20261231.md'
           for f in src/catalog.js src/gameplay-p15.js src/engine.js src/ui.js src/main.js src/combat/army-battle.js src/combat/product-v13.js src/live-product-p2.js; do node --check "$f"; done
       - uses: actions/download-artifact@v4
         with:
@@ -154,5 +154,5 @@ jobs:
           assert len(r['practicalLayout']['checks'])==5 and r['practicalLayout']['status']=='PASS'
           print('LOCK scoped R4.2 inherited.')
           PY
-      - name: Final five acquisition regression only
-        run: node --test --test-name-pattern="final five acquisition closure" tests/source-item-edge-families.test.js
+      - name: Scoped construction and civic regression only
+        run: node --test --test-name-pattern="outer consolidation and civic actual paid gates" tests/source-item-edge-families.test.js

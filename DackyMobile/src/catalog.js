@@ -50,8 +50,8 @@ const buildingRows = [
   ['watch','Thiên Lý Đài','phòng thủ','望', 'scout', 0, 85, 55, 40],
   ['storehouse','Càn Khôn Khố','nội thành','庫', 'storage', 0, 80, 45, 25],
   ['farm','Ngũ Cốc Viên','ngoại thành','田', 'food', 0, 50, 20, 10],
-  ['grove','Thanh Long Lâm','ngoại thành','林', 'timber', 0, 55, 20, 10],
-  ['mine','Địa Mạch Khoáng','ngoại thành','礦', 'stone', 0, 75, 35, 15],
+  ['grove','Trại gỗ','ngoại thành','林', 'timber', 0, 55, 20, 10],
+  ['mine','Mỏ đá','ngoại thành','礦', 'stone', 0, 75, 35, 15],
   ['foundryfield','Xích Kim Quặng','ngoại thành','金', 'iron', 0, 80, 40, 15],
   ['embassy','Bát Phương Quán','ngoại thành','盟', 'diplomacy', 0, 75, 65, 30],
   ['caravan','Vạn Lý Trạm','ngoại thành','驛', 'trade', 0, 65, 50, 20]
@@ -101,6 +101,15 @@ const extraBuildings=MOBILE_SOURCE_DATABASE.categories['cong-trinh'].filter(r=>a
   return {id,name:r.name,zone:'nội thành',glyph:'城',effect,index:oldBuildings.length+Object.keys(additionalBuildings).indexOf(r.id),baseCost:levels[0]?.cost??{},seconds:20,maxLevel:runtimeMaxLevel,sourceMaxLevel,runtimeMaxEvidence:prerequisiteBridge?'SIMULATED_PREREQUISITE_BRIDGE':undefined,simulatedLevelCosts,evidence:'MIXED',mobileSourceId:r.id,mobileZone:'Nội thành',mobileDescription:r.description,mobileImage:r.image?'./assets/mobile-source/'+r.image.replace(/^https?:\/\/[^/]+\//,''):'',mobileLevelCosts:levels,sourceFieldStatus:'VERIFIED_MOBILE',fieldEvidence:{mobileLevelCosts:'VERIFIED_MOBILE'},fieldProvenance:r.fieldProvenance};
 });
 export const BUILDINGS=Object.freeze([...oldBuildings,...extraBuildings]);
+// Four source-cost resource families. The original one-per-city profiles remain
+// valid only for already constructed/paid save property; no destructive remap.
+export const OUTER_BUILD_FAMILIES=Object.freeze(['farm','grove','mine','foundryfield']);
+export const isRetiredOuterProfile=id=>id==='lumber'||id==='quarry';
+export const outerConstructionFamily=id=>id==='lumber'?'grove':id==='quarry'?'mine':id;
+export function buildingFamilyLevel(s,id){
+ const family=outerConstructionFamily(id),matches=x=>outerConstructionFamily(x)===family;
+ return Math.max(0,...Object.entries(s.levels||{}).filter(([k])=>matches(k)).map(([,v])=>Number(v)||0),...Object.values(s.cityPlots||{}).filter(p=>matches(p.buildingId)).map(p=>Number(p.level)||0));
+}
 
 const troopNames = [
   ['Dân binh','bộ binh','平'], ['Đao thuẫn thủ','bộ binh','盾'], ['Trường thương quân','bộ binh','槍'],

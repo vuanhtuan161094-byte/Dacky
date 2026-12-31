@@ -45,7 +45,7 @@ import {refreshR4,r4Action,R4_ACTIONS,titleBonus} from './completion-r4.js';
 import { refreshProduct,productAction,PRODUCT_ACTIONS,collectionBonus } from './live-product-p2.js';
 import { experienceForLevel, recruitmentPromotion, worldOffer } from './simulated-world.js';
 import { getPveEncounter, getMountainBattles, pveAssaultProgress, pveLock, rollPveLoot, resolvePveLootAward, pveSameDayCleared, isMountainEncounter } from './pve-campaign.js';
-import { BUILDINGS, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, MOBILE_SOURCE_DATABASE, QUESTS, RESOURCE_INFO, TECHNOLOGIES, TROOPS, WORLD_NODES, TOWER_FLOORS, BUZHOU_FLOORS } from './catalog.js';
+import { OUTER_BUILD_FAMILIES, isRetiredOuterProfile, buildingFamilyLevel, BUILDINGS, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, MOBILE_SOURCE_DATABASE, QUESTS, RESOURCE_INFO, TECHNOLOGIES, TROOPS, WORLD_NODES, TOWER_FLOORS, BUZHOU_FLOORS } from './catalog.js';
 
 import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot,equipmentSets,mountEligibilityReason } from './gameplay-p15.js';
 import {artifactEvolutionQuote,buyArtifactEvolution,normalizeArtifactProgress} from './combat/artifact-evolution.js';
@@ -239,7 +239,7 @@ export function cityPlotUnlocked(state,id){
  return zone==='inner'?(cityInnerPage(id)===1||Number(state.levels?.citadel)>=cityInnerRequiredLevel(id)):(zone==='outer'&&(id.startsWith('b-')||Number(id.slice(1))<=outerLandCapacity(state)-6));
 }
 export function extraBuildingLevels(state,id){return Object.values(state.cityPlots||{}).reduce((n,p)=>n+(p?.buildingId===id?Math.max(0,Number(p.level)||0):0),0);}
-export function highestBuildingLevel(state,id){return Math.max(Number(state.levels?.[id])||0,...Object.values(state.cityPlots||{}).filter(p=>p.buildingId===id).map(p=>Number(p.level)||0));}
+export function highestBuildingLevel(state,id){return buildingFamilyLevel(state,id);}
 export function cityPlotRecord(state,id){
  const extra=state.cityPlots?.[id];if(extra)return {...extra,primary:false};
  for(const [type,site] of Object.entries(state.cityPrimarySites||{}))if(site===id&&state.levels[type]>0)return {buildingId:type,level:state.levels[type],primary:true};
@@ -281,12 +281,13 @@ function normalizeCityPlots(s){
 export function cityPlotChoices(state,id){
  const z=cityPlotZone(id),p=cityPlotRecord(state,id);if(!z)return [];
  if(p)return [p.buildingId];
- return CITY_PLOT_TYPES[z].filter(type=>CITY_REPEATABLE.includes(type)||!highestBuildingLevel(state,type));
+ return (z==='outer'?OUTER_BUILD_FAMILIES:CITY_PLOT_TYPES[z]).filter(type=>CITY_REPEATABLE.includes(type)||!highestBuildingLevel(state,type));
 }
-export function quoteCityPlot(state,plotId,buildingId){
+export function quoteCityPlot(state,plotId,buildingId,preservePaid=false){
  const zone=cityPlotZone(plotId),existing=cityPlotRecord(state,plotId),id=existing?.buildingId||buildingId;
  if(!zone||!CITY_PLOT_TYPES[zone].includes(id)||existing&&buildingId&&buildingId!==existing.buildingId)return null;
- const uniqueLocked=!existing&&!CITY_REPEATABLE.includes(id)&&highestBuildingLevel(state,id)>0;
+ if(!existing&&isRetiredOuterProfile(id)&&!preservePaid&&cityPlotReservation(state,plotId)?.buildingId!==id)return null;
+ const uniqueLocked=!existing&&!CITY_REPEATABLE.includes(id)&&(Number(state.levels?.[id])||0)>0;
  const q=quoteBuilding(state,id,existing?.level||0);
  const landLocked=!cityPlotUnlocked(state,plotId),plotPending=Boolean(cityPlotReservation(state,plotId)),primary=existing?existing.primary:!(state.levels[id]>0);
  const primaryPending=!plotPending&&primary&&allConstructionQueues(state).some(({queue:j})=>!j.cityId&&j.buildingId===id&&(!j.plotId||j.primary));
@@ -480,7 +481,7 @@ export function migrateSave(input, now = Date.now()) {
     finishAt: clamp(Number(q.finishAt)||now,0,now+30*24*60*60*1000)
   } : null;
   const construction = safeQueue(rawQueues.construction);
-  if(construction?.plotId){const quote=quoteCityPlot(s,construction.plotId,construction.buildingId);if(!quote||quote.landLocked||quote.uniqueLocked||Number(construction.level)!==quote.level||quote.maxed){construction.buildingId=null;construction.cityId=null;}else{construction.primary=quote.primary;}}
+  if(construction?.plotId){const quote=quoteCityPlot(s,construction.plotId,construction.buildingId,true);if(!quote||quote.landLocked||quote.uniqueLocked||Number(construction.level)!==quote.level||quote.maxed){construction.buildingId=null;construction.cityId=null;}else{construction.primary=quote.primary;}}
   if(construction?.primarySite){const id=construction.primarySite,p=cityPlotRecord(s,id);if(!cityPlotUnlocked(s,id)||p&&p.buildingId!==construction.buildingId){construction.buildingId=null;construction.cityId=null;}}
   const training = safeQueue(rawQueues.training);
   const research = safeQueue(rawQueues.research);
@@ -567,6 +568,7 @@ export function migrateSave(input, now = Date.now()) {
     if(archivedLevels)s.notifications=[`Đã lưu trữ ${archivedLevels} cấp khoa kỹ cũ chưa có ánh xạ Mobile an toàn; các cấp này không cộng chỉ số runtime.`,...s.notifications].slice(0,12);
   }
   normalizeGameplay(s);
+  if(Number.isSafeInteger(s.gameplay.civicReadyAt)&&s.gameplay.civicReadyAt>0)s.gameplay.civicReadyAt=Math.min(s.gameplay.civicReadyAt,now+900000);else delete s.gameplay.civicReadyAt;
   s.gameplay.worldDays = Object.fromEntries(['daily', 'field', 'chat', 'laborTax'].flatMap(kind => {
     const day = s.gameplay.worldDays?.[kind];
     return Number.isSafeInteger(day) ? [[kind, day]] : [];
@@ -1166,6 +1168,27 @@ export function constructionSupport(s,q){
  if(shortage.length){const [k,v]=shortage[0],rq=quoteResearch(s,'tech-06');if(rq&&!rq.maxed&&rq.requirementSatisfied)return {kind:'technology',id:'tech-06',resource:k,required:v,capacity:storageCapacity(s,k),reason:'Sức chứa chưa đủ. Nghiên cứu khoa kỹ sức chứa trước.'};}
  return null;
 }
+// 90023: one shared 15-minute interval after an appeasement action.
+// Existing offline costs/morale amounts are retained, not claimed as exact legacy.
+// 10005 establishes +/-500 population but no chance; never silently substitute fame.
+export function civicActionQuote(s,action,now=s.lastTickAt){
+ const cap=capitalPopulationCapacity(s),remaining=Math.max(0,(Number(s.gameplay?.civicReadyAt)||0)-now),morale=Math.max(0,100-s.morale);
+ const specs={bless:{cost:{gold:30},moraleDelta:Math.min(5,morale),shared:true,label:'Cầu phúc'},relieveLabor:{cost:{food:100,gold:50},moraleDelta:Math.min(1,morale),shared:true,label:'Cứu tế'},settlePopulation:{cost:{food:100,gold:50},populationDelta:Math.max(0,Math.min(10,cap-s.population)),shared:true,label:'Thêm dân'},sacrifice:{cost:{},hold:'Nguồn ghi thành công +500 dân, thất bại -500 dân; chưa xác minh xác suất. Tạm khóa, không thu phí.',label:'Tế tự'},disciplineLabor:{cost:{},hold:'Chưa xác minh lợi ích; không thu vàng để giảm dân tâm.',label:'Kỷ luật'},collectLaborTaxes:{cost:{},gold:100+Math.floor(s.population*.02),moraleDelta:-2,label:'Trưng thu (1/ngày)'}};
+ const q=specs[action];if(!q)return null;
+ let reason=q.hold||(q.shared&&remaining?'Chờ '+formatDuration(remaining):'');
+ if(!reason){if(action==='settlePopulation'&&!q.populationDelta)reason='Dân số đã đạt sức chứa';else if(['bless','relieveLabor'].includes(action)&&!q.moraleDelta)reason='Dân tâm đã tối đa';else if(action==='collectLaborTaxes'){if(s.gameplay?.worldDays?.laborTax===Math.floor(now/86400000))reason='Đã trưng thu hôm nay';else if(s.morale<2)reason='Dân tâm quá thấp';else if(s.resources.gold+q.gold>storageCapacity(s,'gold'))reason='Kho vàng chưa đủ chỗ';}if(!reason&&!canAfford(s,q.cost))reason='Thiếu tài nguyên';}
+ return {...q,remaining:q.shared?remaining:0,available:!reason,reason};
+}
+function settleCivicAction(s,action,now){
+ const q=civicActionQuote(s,action,now);if(!q?.available)throw Error(q?.reason||'Lệnh an dân không hợp lệ');
+ debit(s,q.cost);
+ if(q.populationDelta)s.population+=q.populationDelta;
+ if(q.moraleDelta)s.morale=clamp(s.morale+q.moraleDelta,0,100);
+ if(q.gold){creditReward(s,{gold:q.gold});s.gameplay.worldDays.laborTax=Math.floor(now/86400000);}
+ if(q.shared)s.gameplay.civicReadyAt=now+900000;
+ note(s,q.label+(q.populationDelta?' · +'+formatNumber(q.populationDelta)+' dân':'')+(q.moraleDelta?' · dân tâm '+(q.moraleDelta>0?'+':'')+formatNumber(q.moraleDelta):'')+(q.gold?' · +'+formatNumber(q.gold)+' vàng':''));
+}
+
 export function quoteCityUpgrade(state, cityId) {
   const city=(state.cities||[]).find(row=>row.id===cityId&&!row.isCapital);
   if(!city)return null;
@@ -1838,7 +1861,7 @@ function completeQueue(state, key, now, extraConstructionId=null) {
       const city=state.cities.find(row=>row.id===q.cityId&&!row.isCapital);
       if(city&&state.world.captures.includes(city.nodeId)){if(q.satelliteBuilding){city.buildings??={};city.plots??={};const old=q.satellitePlot?city.plots[q.satellitePlot]?.level||0:city.buildings[q.satelliteBuilding]||0;if(old+1===q.level&&normalizeSatelliteBuildings({[q.satelliteBuilding]:q.level})[q.satelliteBuilding]===q.level){if(q.satellitePlot)city.plots[q.satellitePlot]={buildingId:q.satelliteBuilding,level:q.level};else city.buildings[q.satelliteBuilding]=q.level;state.stats.upgrades++;note(state,city.name+' · '+q.satelliteBuilding+' cấp '+q.level);}}else if(q.satelliteClinic){city.clinicLevel=q.level;state.stats.upgrades++;note(state,city.name+' · Hồi Xuân Đường cấp '+q.level);}else {city.level=Math.min(30,q.level);state.stats.upgrades++;note(state,`${city.name} đã hoàn thành nâng cấp thành phụ cấp ${city.level}.`);}}
     }else if(q.plotId){
-      const b=BUILDINGS.find(b=>b.id===q.buildingId),p=cityPlotRecord(state,q.plotId),quote=quoteCityPlot(state,q.plotId,q.buildingId);
+      const b=BUILDINGS.find(b=>b.id===q.buildingId),p=cityPlotRecord(state,q.plotId),quote=quoteCityPlot(state,q.plotId,q.buildingId,true);
       if(b&&quote&&!quote.landLocked&&!quote.uniqueLocked&&q.level===(p?.level||0)+1&&q.level<=b.maxLevel){
         if(quote.primary){state.levels[b.id]=q.level;state.cityPrimarySites[b.id]=q.plotId;}else state.cityPlots[q.plotId]={buildingId:b.id,level:q.level};
         state.stats.upgrades++;note(state,b.name+' · ô '+q.plotId.toUpperCase()+' đã hoàn thành cấp '+q.level+'.');
@@ -2486,13 +2509,8 @@ function doActionCore(state, action, now, prepared=false) {
     case 'setTaxRate': {s.gameplay.taxRate=clamp(Math.floor(Number(action.rate)||0),0,50);s.taxPolicy=s.gameplay.taxRate<=10?'relief':s.gameplay.taxRate>=35?'heavy':'balanced';break;}
     case 'setLaborAllocation': {const q=setCityLaborPolicy(s,String(action.cityId||''),action.mode,action.choices);note(s,'Đã áp dụng phân bổ lao động · '+({AUTO:'Tự động',MANUAL:'Theo tỷ lệ',PRIORITY:'Theo ưu tiên'}[q.mode]));break;}
     case 'setLaborRate': {s.gameplay.laborRate=clamp(Math.floor(Number(action.rate)||0),0,100);break;}
-    case 'bless': {debit(s,{gold:30});s.morale=clamp(s.morale+5,0,100);break;}
-    case 'sacrifice': {debit(s,{food:50});s.fame+=3;break;}
-    case 'settlePopulation': {const cap=capitalPopulationCapacity(s);if(s.population>=cap)throw Error('Dân số đã đạt sức chứa, cần thêm Nhà dân.');debit(s,{food:100,gold:50});s.population=Math.min(cap,s.population+10);break;}
+    case 'bless':case 'sacrifice':case 'settlePopulation':case 'disciplineLabor':case 'relieveLabor':case 'collectLaborTaxes': {settleCivicAction(s,action.type,now);break;}
     case 'worldChat': {throw Error('Truyền âm trực tuyến đã ngừng; không tiêu hao vàng.');}
-    case 'disciplineLabor': {debit(s,{gold:30});s.morale=clamp(s.morale-1,0,100);break;}
-    case 'relieveLabor': {debit(s,{food:100,gold:50});s.population=Math.min(Math.max(s.population,capitalPopulationCapacity(s)),s.population+10);s.morale=clamp(s.morale+1,0,100);break;}
-    case 'collectLaborTaxes': {const day=Math.floor(now/86400000);if(s.gameplay.worldDays.laborTax===day)throw Error('Đã trưng thu hôm nay.');if(s.morale<2)throw Error('Dân tâm quá thấp để trưng thu.');s.gameplay.worldDays.laborTax=day;credit(s,{gold:100+Math.floor(s.population*.02)});s.morale=clamp(s.morale-2,0,100);note(s,'Trưng thu một lần mỗi ngày (SIMULATED).');break;}
     case 'leaveMountain': {if((s.gameplay.mountainRank||0)<1)throw Error('Cần hoàn thành một chuyến Tiên Sơn trước khi rời núi.');break;}
     case 'changeFlag': {s.gameplay.flag=String(action.flag||'周').slice(0,4);break;}
     case 'setCosmetic': {
@@ -2565,6 +2583,7 @@ function doActionCore(state, action, now, prepared=false) {
       const b = BUILDINGS.find(x => x.id === action.buildingId);
       if (!b) throw new Error('Không tìm thấy công trình.');
       const plotId=action.type==='upgradePlot'?String(action.plotId||''):null;
+      if(isRetiredOuterProfile(b.id)&&!(plotId?cityPlotRecord(s,plotId)?.buildingId===b.id:s.levels[b.id]>0))throw Error('Hãy xây Trại gỗ hoặc Mỏ đá trong danh mục bốn loại mới; công trình cũ chỉ được nâng cấp khi đã tồn tại.');
       const quote=plotId?quoteCityPlot(s,plotId,b.id):action.type==='upgradePlot'?null:quoteBuilding(s,b.id);
       if(!quote)throw Error('Loại công trình không phù hợp với ô đất.');
       if(quote.plotPending)throw Error('Ô đất đã có lệnh xây dựng đang chờ.');

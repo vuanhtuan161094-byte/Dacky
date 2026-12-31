@@ -1,5 +1,6 @@
 import { D08_LEVELS, D08_TROOPS } from './d08-runtime-data.js';
 import { officialRank } from './official-rank.js';
+import {buildingFamilyLevel} from './catalog.js';
 const levels=new Map(D08_LEVELS.map(r=>[r.key,r]));
 const troops=new Map(D08_TROOPS.map(r=>[r.id,r]));
 export const d08Level=(kind,id,level)=>levels.get(kind+':'+id+':'+level)||null;
@@ -11,7 +12,7 @@ export function d08Effect(state,id,key){
 }
 export function d08Requirements(state,row,current,items){
  const unmet=[], requiredItems=[];
- const highest=id=>Math.max(state.levels?.[id]||0,...Object.values(state.cityPlots||{}).filter(p=>p.buildingId===id).map(p=>p.level));
+ const highest=id=>buildingFamilyLevel(state,id);
  for(const dep of row.dependencies){
   const [kind,id,needText]=dep.split(':'),need=Number(needText);
   const actual=kind===row.kind&&id===row.id?current:kind==='building'?highest(id):kind==='technology'?state.technologies?.[id]||0:0;

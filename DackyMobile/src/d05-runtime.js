@@ -3,7 +3,7 @@ import {INDUSTRIES,laborAllocation} from './p03-logistics.js';
 import {governanceEffect,synergy,buildingPolicyCost,localEffect,governorBonus,governorProductionFactor,governorQueueFactor} from './d05-governance.js';
 import { d08Level,d08Effect } from './d08-runtime.js';
 import {cityUpkeep} from './d06-city-services.js';
-import {TROOPS,TECHNOLOGIES,ITEMS,BUILDINGS} from './catalog.js';
+import {isRetiredOuterProfile,TROOPS,TECHNOLOGIES,ITEMS,BUILDINGS} from './catalog.js';
 import {d08Requirements} from './d08-runtime.js';
 export function capitalPopulationCapacity(s){return 180+d08Effect(s,'housing','populationCapacity')+d08Effect(s,'citadel','populationCapacity');}
 export function capitalStorage(s,key='gold'){
@@ -89,7 +89,7 @@ export function satelliteBuildingQuote(s,cityId,id,plotId=null){
  if(!city||!satelliteBuildingIds.includes(id))return null;
  const view=satelliteView(city,s),plot=plotId&&view.cityPlots[plotId];
  if(plotId&&(!satelliteRepeatable.includes(id)||plot&&plot.buildingId!==id||!plot&&plotId!==nextSatellitePlot(city)))return null;
- const current=plotId?plot?.level||0:view.levels[id]||0,level=current+1,row=d08Level('building',id,level);
+ const current=plotId?plot?.level||0:view.levels[id]||0;if(!current&&isRetiredOuterProfile(id))return null;const level=current+1,row=d08Level('building',id,level);
  const req=row?d08Requirements(view,row,current,ITEMS):{unmet:[],requiredItems:[],status:'LOCKED'};
  const owned=s.world.captures.includes(city.nodeId),cost=row?.cost||{};
  const adjustedCost=buildingPolicyCost(s,cost,false);
