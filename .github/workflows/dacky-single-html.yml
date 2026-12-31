@@ -100,7 +100,8 @@ jobs:
           node-version: 24
       - name: Preserve exact gameplay and inherited transaction receipts
         run: |
-          git -C .. diff --exit-code 49df9efc01d68948802141f5d309fc6921b963c4 HEAD -- . ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude)DackyMobile/docs/CITY_PURPOSE_FIRST_20261230.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
+          git -C .. diff --exit-code e3839eea1fab1ffe17709ded196f51f1e43940a6 HEAD -- . ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude)DackyMobile/docs/CITY_PURPOSE_FIRST_20261230.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
+          node --check src/ui.js
           python -m py_compile qa/player-00-01-offline.py
       - uses: actions/download-artifact@v4
         with:
@@ -118,6 +119,22 @@ jobs:
           assert r['status']=='PASS' and r['practicalBuilding']['status']=='PASS' and len(r['practicalBuilding']['checks'])==4
           assert not any(r[k] for k in ('errors','networkAttempts','localDependencies','failedRequests'))
           print('Inherited native receipt PASS; CI failed only because scope omitted from exit dispatcher.')
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: dacky-practical-building-e3839eea1fab1ffe17709ded196f51f1e43940a6
+          run-id: 52878795064
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/city-accepted
+      - name: Verify accepted layout baseline
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('qa/city-accepted/00.01-receipt.json').read_text())
+          assert r['head']=='e3839eea1fab1ffe17709ded196f51f1e43940a6' and r['status']=='PASS'
+          assert r['practicalLayout']['status']=='PASS'
+          print('Inherited accepted layout and no new gameplay tests.')
           PY
       - name: Build exact scoped candidate
         run: |

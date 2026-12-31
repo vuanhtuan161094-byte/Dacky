@@ -302,3 +302,6 @@ CI52779852678 wood/housing and seven royal key transactions PASS; food quote fai
 
 ### 2026-12-31 — City native visual R2
 CI52877797024 actual receipt four checks PASS; exit dispatcher omission caused CI failure. Downloaded and inspected runtime screenshots: dock stretches and collapses map, no visual LOCK. Bound command strip to 104px, preserve map and inspector; verify only new visual geometry and four areas, inherit engine/transaction receipts. Pending actual acceptance.
+
+### 2026-12-31 — City commercial art R3
+Refine palace art hierarchy, terrain previews, map margin information, quest first-fold confirmation and exact building names. Inherit accepted CI52878795064 and transactions. No changes to game rules or assets. Scoped Chromium visual acceptance only.

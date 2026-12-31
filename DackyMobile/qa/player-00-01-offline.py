@@ -901,7 +901,7 @@ console.log(JSON.stringify({low,max:prepared(),profiles:Object.fromEntries(ids.m
 def practical_layout_resume(page,result):
     from datetime import datetime, timezone
     fixture=json.loads(Path('qa/player-00-01-evidence/practical-build-fixture.json').read_text())
-    report={"status":"FAIL","checks":[],"geometry":[],"inherited":"CI52877797024 exact prior native transaction receipt"}
+    report={"status":"FAIL","checks":[],"geometry":[],"inherited":"CI52878795064 accepted city layout and inherited native transactions"}
     result['practicalLayout']=report
     for key in ('save','guideSave'):
         ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
@@ -927,11 +927,14 @@ def practical_layout_resume(page,result):
                 p.locator('.art06-zone-tabs [data-zone="palace"]').click()
                 p.locator('[data-city-palace]').wait_for()
                 need(p.locator('.city-palace-zone').count()==3,'three area entrances')
+                need(p.locator('.city-palace-art img').is_visible(),'palace master artwork')
+                need(p.locator('.city-palace-zone img').count()==3,'existing terrain previews')
                 shot('palace')
                 p.locator('.city-palace-zone[data-zone="inner2"]').click()
                 need('Nội thành II' in p.locator('[data-zone-purpose]').inner_text(),'inner II purpose')
                 shot('inner2')
                 p.locator('.art06-zone-tabs [data-zone="inner"]').click()
+                need(p.locator('.city-region-left').is_visible() and p.locator('.city-region-right').is_visible(),'region rails visible')
                 shot('inner1')
                 p.locator('.art06-zone-tabs [data-zone="outer"]').click()
                 shot('outer')
@@ -952,7 +955,13 @@ def practical_layout_resume(page,result):
                 guide.click()
                 p.locator('.art01-inspector:visible').wait_for(timeout=20000)
                 target=p.locator('.art01-inspector:visible [data-building-benefit="'+fixture['guideTarget']+'"]')
-                target.scroll_into_view_if_needed()
+                need(target.is_visible(),'quest purpose visible')
+                confirm=p.locator('.art01-inspector:visible [data-action="upgradePlot"][data-building="'+fixture['guideTarget']+'"],.art01-inspector:visible [data-action="upgrade"][data-building="'+fixture['guideTarget']+'"]')
+                need(confirm.count()==1,'single quest confirmation')
+                cb=confirm.bounding_box()
+                rail=p.locator('.art01-inspector:visible').bounding_box()
+                need(cb and rail and cb['y']>=rail['y'] and cb['y']+cb['height']<=rail['y']+rail['height']+1,'confirmation first fold '+str((cb,rail)))
+                report['checks'].append('quest confirm first fold, no auto transaction')
                 shot('guide-after')
                 need(p.locator('.art01-inspector:visible [data-action="upgradePlot"][data-building="'+fixture['guideTarget']+'"],.art01-inspector:visible [data-action="upgrade"][data-building="'+fixture['guideTarget']+'"]').count()==1,'exact paid confirmation retained')
         finally:
