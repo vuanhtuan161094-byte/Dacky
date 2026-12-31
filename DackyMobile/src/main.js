@@ -1371,6 +1371,7 @@ document.body.addEventListener('click', async event => {
     case 'upgradeCity': return perform('upgradeCity',{cityId:button.dataset.city});
     case 'upgradeSatelliteBuilding':return perform(action,{cityId:button.dataset.city,buildingId:button.dataset.building,plotId:button.dataset.plot});
     case 'paySalary':return perform(action,{});
+    case 'setDefenseRoster':{const panel=button.closest('[data-governor-defense]');const groups=[...panel.querySelectorAll('[data-defense-slot]')].map(e=>({heroId:e.querySelector('[data-defense-hero]').value,unitId:e.querySelector('[data-defense-unit]').value,count:Number(e.querySelector('[data-defense-count]').value)})).filter(g=>g.heroId||g.unitId||g.count);return perform(action,{cityId:button.dataset.city,groups});}
     case 'setGovernorDefense':return perform(action,{cityId:button.dataset.city,enabled:button.dataset.enabled==='true'});
     case 'assignGovernor':{const selected=button.dataset.selectGovernor==='true',heroId=selected?button.closest('[data-governor-city]')?.querySelector('[data-governor-candidate]')?.value:button.dataset.hero||null;if(selected&&!heroId)return showToast('Chọn thần tiên để bổ nhiệm.','warning');return perform(action,{cityId:button.dataset.city,heroId});}
     case 'setSatelliteRole':return perform(action,{cityId:button.dataset.city,policyId:button.dataset.policy});

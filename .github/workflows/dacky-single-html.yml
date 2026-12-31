@@ -159,7 +159,7 @@ jobs:
           node-version: 24
       - name: Preserve accepted release and scoped changes only
         run: |
-          git -C .. diff --exit-code 4754d60eee3d3f4efa619ed2cf09baae0d6215ce HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/territory-r5.js' ':(exclude)DackyMobile/src/d06-city-services.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/GOV_R3_NATIVE_DEFENSE_20261231.md'
+          git -C .. diff --exit-code 6fa0c848857a300a9cbf01c8c8bb499a069110ea HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/combat/army-battle.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/GOV_R3_NATIVE_DEFENSE_20261231.md'
           for f in src/catalog.js src/gameplay-p15.js src/engine.js src/ui.js src/main.js src/combat/army-battle.js src/combat/product-v13.js src/live-product-p2.js; do node --check "$f"; done
       - uses: actions/download-artifact@v4
         with:
@@ -179,4 +179,4 @@ jobs:
           print('LOCK scoped R4.2 inherited.')
           PY
       - name: Scoped native governor defense regression only
-        run: node --test --test-name-pattern="GOV native defense reinforced victory and paid artifact receipt" tests/source-item-edge-families.test.js
+        run: node --test --test-name-pattern="GOV multi defense physical roster and group guard" tests/source-item-edge-families.test.js

@@ -1103,16 +1103,61 @@ export function quoteGovernorDefense(s,cityId){
  if(detail.commander.vitality<=0)return {...facts,available:false,reason:'Thành chủ hết thể lực.'};
  return {...facts,available:true,reason:''};
 }
+// GOV-R3 explicit allocation of the existing physical garrison only.
+export function quoteDefenseRoster(s,cityId,groups=null){
+ const site=territorySite(cityId,s),r=s.world?.territory?.[cityId],gov=activeGovernorHero(s,cityId),p=activeGovernorProfile(s,cityId),stored=s.d08Runtime?.governorDefense?.[cityId];
+ const cap=site?.kind==='Danh thành'?1000+1000*site.level:0,slots=deploymentCapacity(s),troops=Object.entries(r?.garrison||{}).filter(([,n])=>n>0).map(([id,count])=>({id,count,pop:d08Troop(TROOPS.find(t=>t.id===id)?.mobileSourceId)?.population}));
+ const weight=troops.reduce((n,t)=>n+t.count*(t.pop||0),0),local=s.cities.find(c=>c.id===cityId),owned=!!(s.settings?.combatV13&&site?.kind==='Danh thành'&&site.mobileCityId&&r?.owned&&!r.withdrawing&&s.world.captures.includes(cityId));
+ const candidates=owned&&gov&&p?s.heroes.filter(h=>h.id===gov.id||governorEligible(s,h,cityId)).filter(h=>h.combatVitality!==0).map(h=>{const d=heroCombatDetails(h,s);return {heroId:h.id,H:leadership(h,HEROES,s,{...d.stats,commandCapacityBonus:0}).value,commander:d.commander,guard:h.id===gov.id&&p.mode==='guard'?.15*p.q*p.affinity:0};}).filter(h=>h.commander.vitality>0):[];
+ const raw=groups??stored?.groups??[],armed=!!stored?.groups&&stored.heroId===gov?.id&&stored.ownerVersion===(r?.ownerVersion||0);
+ const base={cityId,owned,heroId:gov?.id||null,cap,slots,weight,troops,candidates,groups:raw,armed,reserve:local?.army||{},wounded:(s.d08Runtime?.satelliteWounds?.[cityId]||[]).reduce((n,b)=>n+(b.count||0),0)},fail=reason=>({...base,available:false,reason});
+ if(!owned||!gov||!p)return fail('Cần danh thành sở hữu và Thành chủ hợp lệ tại chỗ.');
+ if(!troops.length||troops.some(t=>!Number.isSafeInteger(t.count)||!Number.isSafeInteger(t.pop)||t.pop<=0)||weight>cap)return fail('Thủ quân trống, thiếu dữ liệu hoặc vượt sức chứa thành.');
+ if(!Array.isArray(raw)||raw.length<1||raw.length>slots)return fail('Chọn 1–'+slots+' chỉ huy, gồm Thành chủ.');
+ const seen=new Set(),totals={},rows=[],copies=new Set();
+ for(const g of raw){const c=candidates.find(h=>h.heroId===g?.heroId),t=troops.find(t=>t.id===g?.unitId);
+ if(!c||seen.has(g.heroId)||!t||!Number.isSafeInteger(g.count)||g.count<=0||g.count*t.pop>c.H)return fail('Chỉ huy trùng, không đủ điều kiện, sai binh chủng hoặc vượt thống suất.');
+ seen.add(g.heroId);totals[t.id]=(totals[t.id]||0)+g.count;
+ for(const id of c.commander.equippedArtifactIds){const key=c.commander.artifactCopyIds?.[id]||'legacy:'+id;if(copies.has(key))return fail('Pháp bảo dùng trùng giữa các chỉ huy.');copies.add(key);}
+ rows.push({...g,...c,weight:g.count*t.pop});}
+ if(!seen.has(gov.id))return fail('Thành chủ phải chỉ huy một đạo.');
+ if(troops.some(t=>totals[t.id]!==t.count))return fail('Phân bổ đúng toàn bộ quân đồn trú. Xác nhận lại sau tăng viện hoặc thu quân.');
+ return {...base,available:true,reason:'',rows};
+}
+function settleMultiGovernorDefense(s,input,legacy){
+ const q=quoteDefenseRoster(s,input.site.id);if(!q.armed||!q.available)return legacy(input);
+ if(s.combatReceipts.includes(input.battleId))throw Error('GOV_DEFENSE_ALREADY_SETTLED');
+ if(q.troops.some(t=>input.sent[t.id]!==t.count)||Object.keys(input.sent).length!==q.troops.length)throw Error('GOV_DEFENSE_GARRISON_CHANGED');
+ const rt=combat().runtime,npc=Object.values(rt.index.heroes)[0],stacks=q.troops.map(({id,count})=>({id,count})),[first,...rest]=q.rows.map(g=>g.commander);
+ const own={...first,reserves:rest,stacks,squadStacks:q.rows.map(g=>[{id:g.unitId,count:g.count}]),armyAttack:-.3*input.shortage,armyDefense:0,stance:'balanced',commanderMode:'deplete'};
+ const enemy={heroId:npc.id,level:Math.max(1,npc.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks:input.enemy,squadStacks:[input.enemy]};
+ const govDefense={guard:Object.fromEntries(q.rows.map(g=>[g.heroId,g.guard])),shortage:.3*input.shortage};
+ const battle=rt.army({battleId:input.battleId,seed:input.seed,sides:[own,enemy],policy:{...PRODUCT_POLICY,defenderSide:0,govDefense}});
+ const st=battle.settlement[0],finals=battle.commanders?.[0],squads=battle.sides[0].squads;
+ if(!finals||!squads||finals.length!==q.rows.length)throw Error('GOV_DEFENSE_COMMANDER_MISSING');
+ for(const t of stacks)if((st.remaining[t.id]||0)+(st.wounded[t.id]||0)+(st.dead[t.id]||0)!==t.count)throw Error('GOV_DEFENSE_CASUALTY_MISMATCH');
+ const receipts=q.rows.map(g=>{const c=finals.find(x=>x.instanceId===g.heroId),sq=squads.find(x=>x.instanceId===g.heroId);if(!c||!sq||sq.stacks.some(t=>t.id!==g.unitId)||sq.troops>g.count)throw Error('GOV_DEFENSE_SQUAD_MISMATCH');return {heroId:g.heroId,unitId:g.unitId,count:g.count,remaining:sq.troops,weight:g.weight,H:g.H,guard:g.guard,artifactIds:g.commander.equippedArtifactIds,initialMana:g.commander.mana,finalMana:c.mana,initialVitality:g.commander.vitality,finalVitality:c.vitality};});
+ for(const t of stacks)if(receipts.filter(g=>g.unitId===t.id).reduce((n,g)=>n+g.remaining,0)!==(st.remaining[t.id]||0))throw Error('GOV_DEFENSE_SQUAD_CONSERVATION');
+ const intents=(battle.settlementIntents||[]).filter(e=>e.targetSide===0).map(e=>{const c=finals.find(c=>c.heroId===e.heroId);if(!c||!['loyalty','durability'].includes(e.kind))throw Error('GOV_DEFENSE_UNMAPPED_INTENT');return {...e,id:c.instanceId};});
+ for(const g of receipts){const h=s.heroes.find(h=>h.id===g.heroId);h.combatMana=g.finalMana;h.combatVitality=g.finalVitality;h.combatUpdatedAt=input.at;}
+ for(const e of intents){const h=s.heroes.find(h=>h.id===e.id);if(e.kind==='loyalty')h.combatLoyalty=clamp((h.combatLoyalty??100)+e.amount,0,100);else {h.combatDurability={...(h.combatDurability||{})};for(const id of Object.values(h.equipment||{}))if(id&&ITEMS.find(i=>i.id===id)?.type!=='pháp bảo')h.combatDurability[id]=clamp((h.combatDurability[id]??100)+e.amount,0,100);}}
+ recordArtifactMastery(s,battle,ITEMS);s.combatReceipts.push(input.battleId);
+ const remain=receipts.filter(g=>g.remaining>0).map(g=>({heroId:g.heroId,unitId:g.unitId,count:g.remaining}));
+ if(remain.some(g=>g.heroId===q.heroId))s.d08Runtime.governorDefense[q.cityId].groups=remain;else delete s.d08Runtime.governorDefense[q.cityId];
+ battle.governorDefense={heroId:q.heroId,groups:receipts,count:stacks.reduce((n,t)=>n+t.count,0),weight:q.weight,siteCap:q.cap,shortage:input.shortage};
+ return battle;
+}
 function normalizeGovernorDefense(s){
  const out={};for(const [id,v] of Object.entries(s.d08Runtime?.governorDefense||{})){
  const r=s.world?.territory?.[id],h=activeGovernorHero(s,id);
- if(v&&h?.id===v.heroId&&r?.owned&&!r.withdrawing&&(r.ownerVersion||0)===v.ownerVersion&&s.world.captures.includes(id))out[id]={heroId:v.heroId,ownerVersion:v.ownerVersion};
+ if(v&&h?.id===v.heroId&&r?.owned&&!r.withdrawing&&(r.ownerVersion||0)===v.ownerVersion&&s.world.captures.includes(id))out[id]={heroId:v.heroId,ownerVersion:v.ownerVersion,...(Array.isArray(v.groups)?{groups:v.groups.slice(0,6).map(g=>({heroId:g?.heroId,unitId:g?.unitId,count:g?.count}))}:{})};
  }
  s.d08Runtime.governorDefense=out;
 }
 // Called only from territoryThreatTick, never the shared NPC/convoy callback.
 // Legacy resolver remains untouched if no valid explicitly assigned commander.
 function resolveGovernorTerritoryDefense(s,input,legacy){
+ if(Array.isArray(s.d08Runtime?.governorDefense?.[input.site.id]?.groups))return settleMultiGovernorDefense(s,input,legacy);
  const q=quoteGovernorDefense(s,input.site.id);
  if(!q.armed||!q.available)return legacy(input);
  if(Object.keys(input.sent).length!==1||input.sent[q.unitId]!==q.count)throw Error('GOV_DEFENSE_GARRISON_CHANGED');
@@ -2693,6 +2738,7 @@ function doActionCore(state, action, now, prepared=false) {
     case 'setNationalPolicy':case 'setCapitalRole': {setGovernance(s,action.type==='setNationalPolicy'?'nationalPolicy':'capitalRole',String(action.policyId),now);break;}
     case 'setSatelliteRole': {const c=s.cities.find(c=>c.id===action.cityId);if(!cityRoleQuote(s,c,action.policyId,now).available)throw Error('Chưa đủ cấp hoặc chưa hết 7 ngày đổi chuyên môn');c.role={id:action.policyId,at:now};break;}
     case 'assignGovernor': {const cityId=String(action.cityId),heroId=action.heroId||null,q=quoteGovernorAppointment(s,cityId,heroId);if(!q.available)throw Error(q.reason);assignGovernor(s,cityId,heroId);normalizeGovernorDefense(s);break;}
+    case 'setDefenseRoster': {const id=String(action.cityId);const q=quoteDefenseRoster(s,id,action.groups);if(!Array.isArray(action.groups)||!q.available)throw Error(q.reason||'Đội thủ thành không hợp lệ');s.d08Runtime.governorDefense[id]={heroId:q.heroId,ownerVersion:s.world.territory[id].ownerVersion||0,groups:q.rows.map(({heroId,unitId,count})=>({heroId,unitId,count}))};break;}
     case 'setGovernorDefense': {const id=String(action.cityId),r=s.d08Runtime.governorDefense??={};if(action.enabled===false){delete r[id];break;}if(action.enabled!==true)throw Error('Lệnh thủ thành không hợp lệ');const q=quoteGovernorDefense(s,id);if(!q.available)throw Error(q.reason);r[id]={heroId:q.heroId,ownerVersion:s.world.territory[id].ownerVersion||0};break;}
     case 'setSatelliteEconomy': {
       const city=s.cities.find(c=>c.id===action.cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId));
