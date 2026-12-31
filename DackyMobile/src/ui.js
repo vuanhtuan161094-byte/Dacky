@@ -1233,10 +1233,9 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
     </header>
     <div class="art07-body city174-stage">
       <div class="art07-map">
-        ${palace?'':'<img class="city-scenic-backdrop" src="'+terrain(cityZone,innerPage)+'" alt="" aria-hidden="true" draggable="false"><div class="city-scenic-veil" aria-hidden="true"></div>'}
         ${queueHud}<button class="button small city-dock-toggle" data-hud-key="cityCommands" aria-pressed="true">Điều hành</button>
-        ${palace?palaceOverview:`${regionInfo}${regionRight}<div class="city-zone-purpose" data-zone-purpose>${esc(zoneHelp)}</div><div class="city-landscape art01-camera ${uiState.cityOverview?'art01-overview':''}" aria-label="Bản đồ thành trì, kéo để di chuyển"><div class="art01-world"><img class="art01-terrain" src="${esc(assetUrl(cityTerrainArtPath(cityZone,innerPage)))}" alt="" draggable="false"><div class="p01-ambient" aria-hidden="true"><i></i><i></i><i></i></div><div class="city-building-grid">${markers}${freeMarkers}</div></div></div>
-        ${cityZone==='outer'?`<div class="art06-production">${resources}</div>`:''}`}
+        ${palace?palaceOverview:`${regionInfo}${regionRight}<div class="city-zone-purpose" data-zone-purpose>${esc(zoneHelp)}</div><div class="city-landscape art01-camera ${uiState.cityOverview?'art01-overview':''}" tabindex="0" aria-label="Bản đồ thành trì, kéo hoặc cuộn để di chuyển"><div class="art01-world"><img class="art01-terrain" src="${esc(assetUrl(cityTerrainArtPath(cityZone,innerPage)))}" alt="" draggable="false"><div class="p01-ambient" aria-hidden="true"><i></i><i></i><i></i></div><div class="city-building-grid">${markers}${freeMarkers}</div></div></div>
+        ${cityZone==='outer'?`<div class="art06-production">${resources}</div>`:''}<small class="city-camera-hint">Kéo / cuộn bản đồ · Toàn cảnh ở thanh trên</small>`}
       </div>
       ${commands}
       ${dock}
@@ -2968,7 +2967,7 @@ export function renderScreen(state, activeView, uiState = {}) {
   const markup = liveBattle ? battle+(state.levels.citadel>=8?g03Panel(state,uiState,true):'') : ((['world','pve'].includes(activeView)||activeView==='army'&&state.levels.citadel>=8)?g03Panel(state,uiState,false,activeView):'')+battle+screen(state, activeView === 'world' ? uiState : Date.now(), uiState)+(['city','world'].includes(activeView)?'':renderGameplayExpansion(state,activeView,uiState)+(activeView==='quests'?liveEventPanel(state):''));
   if(keepMap)updateWorldScene(scene,markup);else scene.innerHTML=markup;
   const nextPanel=document.querySelector('[data-g03-panel]');if(nextPanel&&previousPanel&&!keepMap)nextPanel.scrollTop=panelScroll;
-  if(activeView==='city'&&!liveBattle){const camera=document.querySelector('.art01-camera');if(camera){const pos=uiState.cityResetCamera?null:uiState.cityScroll;uiState.cityResetCamera=false;camera.scrollLeft=pos?pos.left:(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=pos?pos.top:(camera.scrollHeight-camera.clientHeight)/2;}}
+  if(activeView==='city'&&!liveBattle){const camera=document.querySelector('.art01-camera');if(camera){const pos=uiState.cityResetCamera?null:uiState.cityScroll;uiState.cityResetCamera=false;camera.scrollLeft=pos?pos.left:(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=pos?pos.top:(!uiState.cityOverview&&window.innerWidth>=1024?0:(camera.scrollHeight-camera.clientHeight)/2);}}
   if(activeView==='world'){
     const side=document.querySelector('.map-side');
     side?.querySelectorAll('.panel').forEach(node=>{if(node.innerText.includes('Ngoại giao và liên minh NPC'))node.remove();});

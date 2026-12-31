@@ -3008,7 +3008,7 @@ def city_map_first_native(page,result):
     page.locator('#new-city-name').fill('Map first QA')
     page.locator('form[data-form="new-game"] button').click()
     page.locator('.city174-stage').wait_for(timeout=60000)
-    if os.getenv('DACKY_CITY_ART_R2')=='1':
+    if os.getenv('DACKY_CITY_ART_R2')=='1' or os.getenv('DACKY_CITY_ART_R3')=='1':
         capture(page,path=str(OUT/'map-first-inner.png'),animations='disabled')
         page.locator('.art06-zone-tabs [data-zone="palace"]').click()
         capture(page,path=str(OUT/'map-first-palace.png'),animations='disabled')
@@ -3020,11 +3020,25 @@ def city_map_first_native(page,result):
         return camera.evaluate("(e)=>{const r=e.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height),e.scrollLeft,e.scrollTop,getComputedStyle(e).visibility]}")
     base=bounds()
     report["cityIdleBounds"]=base
-    if os.getenv('DACKY_CITY_ART_R2')=='1':
+    if os.getenv('DACKY_CITY_ART_R2')=='1' or os.getenv('DACKY_CITY_ART_R3')=='1':
         report['terrain']=page.locator('.art01-terrain').evaluate("(e)=>{const r=e.getBoundingClientRect();return {width:Math.round(r.width),height:Math.round(r.height),naturalWidth:e.naturalWidth,naturalHeight:e.naturalHeight}}")
         check(report['terrain']['naturalWidth']>0 and report['terrain']['width']>880,'Original terrain loaded and usable overview')
         check(page.locator('.art06-production').evaluate("(e)=>e.getBoundingClientRect().top<document.querySelector('.art01-camera').getBoundingClientRect().top+40"),'Production ribbon above building rows')
         capture(page,path=str(OUT/'map-first-outer-fresh.png'),animations='disabled')
+    if os.getenv('DACKY_CITY_ART_R3')=='1':
+        terrain=report['terrain']
+        check(terrain['width']>=base[2]*.97 and abs(terrain['width']/terrain['height']-36/19)<.01,'Real terrain fills playable width at original aspect ratio')
+        check(page.locator('.city-scenic-backdrop,.city-scenic-veil').count()==0,'No duplicated scenic filler')
+        original=page.locator('.art01-camera .city-extra-plot').evaluate_all('(els)=>els.map(e=>e.dataset.plot)')
+        camera.evaluate('(e)=>e.scrollTop=e.scrollHeight')
+        check(camera.evaluate('(e)=>e.scrollTop>100'),'Lower plots accessible by native scrolling')
+        capture(page,path=str(OUT/'map-first-outer-bottom.png'),animations='disabled')
+        page.locator('.art07-toolbar [data-action="cityZoom"]').click()
+        check(page.locator('.art01-camera').evaluate('(e)=>e.scrollHeight<=e.clientHeight+2'),'Overview fits entire terrain')
+        check(page.locator('.art01-camera .city-extra-plot').evaluate_all('(els)=>els.map(e=>e.dataset.plot)')==original,'All plot IDs preserved in overview')
+        capture(page,path=str(OUT/'map-first-outer-overview.png'),animations='disabled')
+        page.locator('.art07-toolbar [data-action="cityZoom"]').click()
+        base=bounds()
     governor=page.locator('.city174-dock .governor-quick>span>b')
     check(governor.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'),'Governor shortcut title fits without clipping')
     capture(page,path=str(OUT/'map-first-idle.png'),animations='disabled')
@@ -3071,12 +3085,38 @@ def city_map_first_native(page,result):
     page.locator('.city-management-drawer > summary').click()
     check(bounds()[:4]==base[:4],'Closing popup does not resize map')
     capture(page,path=str(OUT/'map-first-idle.png'),animations='disabled')
-    if os.getenv('DACKY_CITY_ART_R2')=='1':
+    if os.getenv('DACKY_CITY_ART_R2')=='1' or os.getenv('DACKY_CITY_ART_R3')=='1':
         page.locator('.art07-toolbar [data-action="cityDirectory"]').click()
         capture(page,path=str(OUT/'map-first-catalog.png'),animations='disabled')
         page.keyboard.press('Escape')
         page.locator('.art07-toolbar [data-action="cityZoom"]').click()
         capture(page,path=str(OUT/'map-first-outer-zoom.png'),animations='disabled')
+    if os.getenv('DACKY_CITY_ART_R3')=='1':
+        cp=json.loads(Path(os.environ['DACKY_CITY_POPULATED']).read_text(encoding='utf-8'))
+        check(cp['day']==197 and cp['state']['version']==4,'Exact earned populated day197 Save v4')
+        page.clock.set_fixed_time(datetime.fromtimestamp(cp['now']/1000,timezone.utc))
+        page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",cp['state'])
+        page.reload(wait_until='domcontentloaded',timeout=90000)
+        page.locator('#primary-nav [data-view="city"]').click()
+        page.locator('.city174-stage').wait_for(timeout=60000)
+        report['populated']={}
+        for zone in ('inner','inner2','outer','palace'):
+            page.locator('.art06-zone-tabs [data-zone="'+zone+'"]').click()
+            page.mouse.move(5,715)
+            page.wait_for_timeout(450)
+            capture(page,path=str(OUT/('map-first-populated-'+zone+'.png')),animations='disabled')
+            if zone!='palace':
+                report['populated'][zone]=page.locator('.art01-camera .city-building[data-building-state="built"]').count()
+        check(report['populated']['inner']>=8 and report['populated']['outer']>=4,'Actual developed city populated with built infrastructure')
+        page.locator('.art06-zone-tabs [data-zone="outer"]').click()
+        popbase=bounds()
+        page.locator('.art01-camera .city-extra-plot[data-occupied="true"]').first.click()
+        check(bounds()[:4]==popbase[:4],'Populated inspector retains camera geometry')
+        capture(page,path=str(OUT/'map-first-populated-inspector.png'),animations='disabled')
+        page.keyboard.press('Escape')
+        page.locator('.city-management-drawer > summary').click()
+        page.locator('#native-city-tab-queue').click(timeout=15000)
+        capture(page,path=str(OUT/'map-first-populated-queue.png'),animations='disabled')
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline runtime clean')
     report['status']='PASS'
 

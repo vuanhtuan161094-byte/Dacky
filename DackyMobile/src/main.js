@@ -53,7 +53,7 @@ let busy = false;
 let campaignSwitching = false;
 const freshGrowthUi=()=>({hero:'assigned',mode:'repeat',floor:null,rotate:true,rest:true,hp:50,mp:30,running:false,cursor:0,nextAt:0,status:'',practiceOpen:false,pkA:'',pkB:'',session:newFarmSession()});
 const freshMountainUi=()=>({running:false,status:'',nextAt:0,cursor:0,orders:{},deaths:0,baseline:0,panelOpen:false,draft:null});
-const freshPlayerUi=()=>({fg:freshGrowthUi(),amd:freshMountainUi(),worldFocus:false,worldFocusTools:false,worldFocusNav:false,mapInspector:false,g03Origin:'capital',chapter:1,nodeId:'node-001',combatMode:'squad',opsOpen:false,opsTab:'all',battleSuppressed:false,cityOverview:window.innerWidth>900});
+const freshPlayerUi=()=>({fg:freshGrowthUi(),amd:freshMountainUi(),worldFocus:false,worldFocusTools:false,worldFocusNav:false,mapInspector:false,g03Origin:'capital',chapter:1,nodeId:'node-001',combatMode:'squad',opsOpen:false,opsTab:'all',battleSuppressed:false,cityOverview:false});
 const uiState=freshPlayerUi();
 const HUD_KEYS=['top','nav','heading','status','cityToolbar','cityCommands','cityQueue','cityTools','cityLabels','battleHeader','battleControls'];
 const HUD_STORAGE=(nativePreview?'dacky-native-hud-v1:':'dacky-hud-v1:')+location.pathname.replace(/index\.html$/,'').replace(/offline\.html$/,'');
@@ -1370,7 +1370,7 @@ document.body.addEventListener('click', async event => {
     }
     case 'cityClose': closeCitySelection();return;
     case 'cityLabels': {const board=document.querySelector('.city-ux-r1');if(!board)return;uiState.cityLabelsAll=board.dataset.cityLabels!=='all';board.dataset.cityLabels=uiState.cityLabelsAll?'all':'compact';button.setAttribute('aria-pressed',String(uiState.cityLabelsAll));return;}
-    case 'cityZoom': closeCityManagement();uiState.cityOverview=!uiState.cityOverview;renderCurrent();{const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;
+    case 'cityZoom': closeCityManagement();uiState.cityOverview=!uiState.cityOverview;uiState.cityResetCamera=true;renderCurrent();return;
     case 'cityCenter': {const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;
     case 'demolishPlot': if(window.confirm('Phá dỡ công trình này? Không hoàn trả tài nguyên; sức chứa và sản lượng có thể giảm.'))return perform('demolishPlot',{plotId:button.dataset.plot});return;
     case 'speedConstruction': case 'finishConstruction': case 'cancelConstruction': return openConstructionDialog(action==='speedConstruction'?'speed':action==='finishConstruction'?'finish':'cancel',button.dataset.queueKey,Number(button.dataset.queueStart));
