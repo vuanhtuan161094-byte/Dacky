@@ -192,9 +192,10 @@ jobs:
           node-version: 24
       - name: Verify city presentation ownership only
         run: |
-          git -C .. diff --exit-code ebde4edb8e8bb0139915db12b81573a5dc086004 HEAD -- . ':(exclude)DackyMobile/docs/CITY_PREMIUM_ART_R4.md' ':(exclude)DackyMobile/docs/CITY_IMMERSIVE_R3.md' ':(exclude)DackyMobile/docs/CITY_COMMERCIAL_ART_DIRECTION_R2.md' ':(exclude)DackyMobile/src/city-components.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/native-ui.css' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/index.html' ':(exclude)DackyMobile/scripts/build.mjs' ':(exclude)DackyMobile/sw.js' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/city-presentation.css' ':(exclude)DackyMobile/docs/PRESENTATION_ARCHITECTURE_RESET_R1.md'
+          git -C .. diff --exit-code da77bd15569807f6b7d8d4ec3d14cf0c3c81d2b9 HEAD -- . ':(exclude)DackyMobile/scripts/compose-city-art-reset.py' ':(exclude)DackyMobile/scripts/build.mjs' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/city-presentation.css' ':(exclude)DackyMobile/sw.js' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/TOTAL_CITY_ART_DIRECTION_RESET.md'
           node --check src/main.js
           node --check src/ui.js
+          python -m py_compile scripts/compose-city-art-reset.py
           node --check scripts/build.mjs
           python -m py_compile qa/player-00-01-offline.py
       - name: Build private current city candidate only
@@ -216,16 +217,17 @@ jobs:
           echo '05c60eed37246a29e362a86712eeb15c8f4bb960a1fc7b86ebf41dc81dcb8631  '"${matches[0]}" | sha256sum -c -
           export DACKY_CITY_POPULATED="$PWD/${matches[0]}"
           mkdir -p qa/player-00-01-evidence
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first DACKY_CITY_RESET=1 DACKY_CITY_ART_R4=1 "$(command -v python)" qa/player-00-01-offline.py
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first DACKY_CITY_RESET=1 DACKY_CITY_ART_R4=1 DACKY_CITY_ART_RESET=1 "$(command -v python)" qa/player-00-01-offline.py
           cp qa/player-00-01-evidence/00.01-receipt.json qa/player-00-01-evidence/r4-fresh-receipt.json
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first DACKY_CITY_RESET=1 DACKY_CITY_ART_R4=1 DACKY_CITY_POPULATED_ONLY=1 DACKY_CITY_POPULATED="$DACKY_CITY_POPULATED" "$(command -v python)" qa/player-00-01-offline.py
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first DACKY_CITY_RESET=1 DACKY_CITY_ART_R4=1 DACKY_CITY_ART_RESET=1 DACKY_CITY_POPULATED_ONLY=1 DACKY_CITY_POPULATED="$DACKY_CITY_POPULATED" "$(command -v python)" qa/player-00-01-offline.py
       - name: Retain actual city screenshot evidence only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dacky-city-premium-r4-${{ github.sha }}
+          name: dacky-total-city-art-reset-${{ github.sha }}
           path: |
             DackyMobile/qa/player-00-01-evidence/00.01-receipt.json
             DackyMobile/qa/player-00-01-evidence/r4-fresh-receipt.json
             DackyMobile/qa/player-00-01-evidence/map-first-*.png
+            DackyMobile/dist/assets/city-reset/manifest.json
           if-no-files-found: warn

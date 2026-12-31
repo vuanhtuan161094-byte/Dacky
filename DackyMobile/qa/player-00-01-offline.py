@@ -3106,7 +3106,7 @@ def city_premium_fresh_native(page,result):
     page.locator('#new-city-name').fill('Triều Ca R4')
     page.locator('form[data-form="new-game"] button').click()
     page.locator('.city174-stage').wait_for(timeout=60000)
-    for zone in ('inner','palace','outer'):
+    for zone in ('inner','inner2','palace','outer'):
         page.locator('.art06-zone-tabs [data-zone="'+zone+'"]').click()
         page.mouse.move(5,715)
         page.wait_for_timeout(500)
@@ -3115,6 +3115,10 @@ def city_premium_fresh_native(page,result):
     base=cam.evaluate("(e)=>{let r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),e.scrollTop]}")
     report['camera']=base
     check(base[:2]==[1270,486],'Inherited full-width camera')
+    if os.getenv('DACKY_CITY_ART_RESET')=='1':
+        check(page.locator('[data-city-reset-terrain]').evaluate('(e)=>e.complete && e.naturalWidth===1440 && e.naturalHeight===760'),'New source-composed native terrain loaded at full resolution')
+        check(page.locator('.city-developed-ground image').count()==1,'Real developed-site foundation layer')
+        check(page.locator('.city-developed-ground mask rect').count()>0,'Only actual developed or pending sites have foundations')
     locked=page.locator('.city-extra-plot[data-building-state="foundation"][data-unlocked="false"]').first
     free=page.locator('.city-extra-plot[data-building-state="foundation"][data-unlocked="true"]').first
     check(locked.locator('.city-plot-lock').count()==1 and locked.evaluate('(e)=>Number(getComputedStyle(e).opacity)>0') and free.locator('.city-building-level').inner_text()=='+','Locked and available lots have distinct actual state markers')
@@ -3162,6 +3166,9 @@ def city_immersive_populated_native(page,result):
         check(governor.evaluate("(e)=>e.scrollWidth<=e.clientWidth+1 && e.scrollHeight<=e.clientHeight+1"),'Full governor name without ellipsis clipping')
         check(page.locator('.city-palace-art>img').evaluate("(e)=>{let r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();return r.top>=p.top-1&&r.bottom<=p.bottom+1&&r.left>=p.left-1&&r.right<=p.right+1}"),'Palace artwork fits its visual region')
     page.locator('.art06-zone-tabs [data-zone="outer"]').click()
+    if os.getenv('DACKY_CITY_ART_RESET')=='1':
+        check(page.locator('[data-city-reset-terrain]').evaluate('(e)=>e.complete && e.naturalWidth===1440 && e.naturalHeight===760'),'Developed city uses actual new terrain')
+        check(page.locator('.city-developed-ground mask rect').count()>0,'Developed city uses source foundation mask')
     popbase=bounds()
     page.locator('.art01-camera .city-extra-plot[data-occupied="true"]').first.click()
     check(bounds()[:4]==popbase[:4],'Populated inspector retains camera geometry')

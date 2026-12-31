@@ -29,6 +29,7 @@ for (const name of ['index.html','styles.css','native-ui.css','commercial-ui.css
 // R6: restore the owner's clear district layout and exact AI render masters.
 // Do not synthesize R5 tiers or overwrite the new art at build time.
 execFileSync('python3',[path.join(root,'scripts/install-city-ai-r6.py'),path.join(dist,'assets','city-refinement')],{cwd:root,stdio:'inherit'});
+execFileSync('python3',[path.join(root,'scripts/compose-city-art-reset.py'),path.join(dist,'assets','city-reset')],{cwd:root,stdio:'inherit'});
 const sakugaDir=path.join(dist,'assets','reuse','sakuga');
 execFileSync('python3',[path.join(root,'scripts/prepare-sakuga-vfx.py'),sakugaDir],{cwd:root,stdio:'inherit'});
 const publicDocs=['BUILD_GUIDE.md','PLAY_GUIDE.md'];
@@ -103,6 +104,10 @@ for (const [name,url] of inlineImages) bundle = bundle.replaceAll(`./assets/${na
 for (const [name,url] of inlineImages) html = html.replaceAll(`./assets/${name}`,url);
 const sourceAssetManifests = await Promise.all(['mobile-source-manifest.json','visual-art-manifest.json','city-refinement/manifest.json','hero-refinement/manifest.json'].map(async file=>JSON.parse(await readFile(path.join(file==='city-refinement/manifest.json'?dist:root,'assets',file),'utf8'))));
 const sourceAssetUrls = new Map();
+for(const name of ['outer-city-ground','inner-city-ground','inner-city-2-ground']){
+ const rel='assets/city-reset/'+name+'.webp';
+ sourceAssetUrls.set('./'+rel,await dataUrlFile(path.join(dist,rel)));
+}
 // Factory R2 original and supplemental atlases are embedded offline.
 const factorySheets=["TT-R4B-01.webp","TT-R4B-02.webp","TT-R4B-03.webp","TT-R4B-04.webp","TT-R4B-05.webp","TT-R4B-06.webp","TT-R4B-07.webp","TT-R4B-08.webp","TT-R4B-09.webp","TT-R4B-10.webp","TT-R4B-11.webp","TT-R4B-12.webp","TT-R4B-13.webp","TT-R4B-14.webp","TT-R4B-15.webp","TT-R4B-16.webp","TT-R4B-17.webp","TT-R4B-18.webp","TT-R4B-19.webp","festival.webp","item0.webp","item1.webp","item2.webp","item3.webp","item4.webp","item5.webp","item6.webp","item7.webp","item8.webp","item9.webp","spirit0.webp","spirit1.webp","spirit2.webp","spirit3.webp","spirit4.webp","spirit5.webp","spirit6.webp","spirit7.webp","spirit8.webp","spirit9.webp","troop0.webp","troop1.webp","troop2.webp","troop3.webp","troop4.webp","troop5.webp","troop6.webp","fx2.webp","fx3.webp","fx18.webp","supplement-01/hud-map.webp","supplement-01/run-1000.webp","supplement-01/run-1010-1020.webp","supplement-01/run-1030-1040.webp","supplement-01/run-1050-1063.webp"];
 for(const sheet of factorySheets){
