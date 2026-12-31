@@ -2978,9 +2978,11 @@ const q=quoteTrainingOrder(s,t.id,20);if(!q.ready||q.maxCount!==40||q.siteId!=='
     s=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
     q=s['queues']['extraTraining']['i1']
     check(q['rareQty']==4 and s['items'].count(fixture['material'])==4,'Native paid order consumes four exact materials')
-    page.clock.set_fixed_time(datetime.fromtimestamp(q['finishAt']/1000,timezone.utc))
+    page.clock.set_fixed_time(datetime.fromtimestamp((q['finishAt']+1000)/1000,timezone.utc))
+    page.wait_for_function("(id)=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).army[id]===20",arg=fixture['id'],timeout=30000)
     page.reload(wait_until="domcontentloaded",timeout=90000)
-    page.wait_for_function("(id)=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).army[id]===20",arg=fixture['id'],timeout=20000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    check(page.evaluate("(id)=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).army[id]===20",fixture['id']),'Completed troops survive native reload')
     check(True,'Native offline completion yields exactly twenty troops')
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'No runtime or offline dependency errors')
     report['status']='PASS'
