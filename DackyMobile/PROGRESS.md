@@ -305,3 +305,6 @@ CI52877797024 actual receipt four checks PASS; exit dispatcher omission caused C
 
 ### 2026-12-31 — City commercial art R3
 Refine palace art hierarchy, terrain previews, map margin information, quest first-fold confirmation and exact building names. Inherit accepted CI52878795064 and transactions. No changes to game rules or assets. Scoped Chromium visual acceptance only.
+
+### 2026-12-31 — Construction UX R4
+Shared read-only building-first/plot-first planner, actual eligible site highlighting and alternate site list, one quote per selected type. Quest navigation uses same planner. Existing native runner checks 27 catalog routes and representative paid actions; pending CI.
