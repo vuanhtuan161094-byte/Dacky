@@ -3085,7 +3085,10 @@ if(!target)throw Error('No legal test target');console.log(JSON.stringify({save:
     capture(page,path=str(OUT/'map-first-world-target.png'),animations='disabled')
     check(bounds()==base,'Opening target leaves world viewport unchanged')
     capture(page,path=str(OUT/'map-first-world-target.png'),animations='disabled')
-    page.locator('[data-action="territoryRaid"]:visible').click()
+    raid=page.locator('[data-action="territoryRaid"]:visible')
+    report['targetHit']=raid.evaluate("(e)=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {rect:[r.x,r.y,r.width,r.height],hit:h?.outerHTML.slice(0,180),clickable:e===h||e.contains(h)}}")
+    check(report['targetHit']['clickable'],'Target popup action is topmost and clickable')
+    raid.click()
     dialog=page.locator('#wc-command-dialog')
     dialog.wait_for(timeout=15000)
     select=dialog.locator('[data-wc-field="sourceOwned"]')
@@ -3099,6 +3102,8 @@ if(!target)throw Error('No legal test target');console.log(JSON.stringify({save:
     check(str(fixture['count']) in dialog.locator('.wc-owned-summary').inner_text(),'Exact previously assigned troop count')
     check(page.evaluate("localStorage.getItem('dacky-mobile-save-v1')")==before,'Selection does not spend troops or issue orders')
     capture(page,path=str(OUT/'map-first-dispatch.png'),animations='disabled')
+    dialog.locator('[data-wc-output]').wait_for(state='visible')
+    report['dispatchQuote']=dialog.locator('[data-wc-output]').inner_text()
     dialog.locator('[data-wc-close]').first.click()
     check(bounds()==base,'Closing dispatch preserves world viewport')
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline runtime clean')
@@ -3151,6 +3156,7 @@ try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
                 if os.getenv('DACKY_PLAYER_SCOPE') == 'city-map-first':
                     result['scope']='city-map-first'
+                    # City geometry and demolition engine already passed CI52940804175; capture compact queue and current world interaction.
                     city_map_first_native(page,result)
                     world_map_first_native(page,result)
                     result['status']='PASS'
