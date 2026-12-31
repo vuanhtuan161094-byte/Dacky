@@ -1093,6 +1093,6 @@ test('Special troop batch quote chooses a legal free barracks and preserves paid
  assert.equal(next.population,s.population-q.populationCost);assert.equal(next.items.filter(i=>i===material.id).length,s.items.filter(i=>i===material.id).length-4);
  for(const [k,v] of Object.entries(q.cost))assert.equal(next.resources[k],s.resources[k]-v);
  assert.equal(quoteTrainingOrder(next,t.id,20).maxCount,0);
- const after=advance(next,job.finishAt).state;assert.equal(after.army[t.id],20);assert.equal(after.queues.extraTraining.i1,undefined);
+ const after=advance(next,job.finishAt).state;assert.equal(after.army[t.id],20);assert.equal(after.queues.extraTraining?.i1,undefined);
  const lost=structuredClone(s);lost.d08Runtime.events=lost.d08Runtime.events.filter(e=>e.event!=='buzhouFloorWon');assert.equal(quoteTrainingOrder(lost,t.id,20).maxCount,0);
 });
