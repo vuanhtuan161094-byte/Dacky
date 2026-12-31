@@ -203,21 +203,21 @@ jobs:
           const at=1800000000000;
           let s=createNewGame('Demolition safety',at);
           // Prepared spare outer field, same level as primary; no change to family level.
-          s.cityPlots.o8={buildingId:'farm',level:1};
+          s.cityPlots.o1={buildingId:'farm',level:1};
           s=migrateSave(s,at);
-          assert.ok(cityPlotRecord(s,'o8')&&!cityPlotRecord(s,'o8').primary);
+          assert.ok(cityPlotRecord(s,'o1')&&!cityPlotRecord(s,'o1').primary);
           s=doAction(s,{type:'upgrade',buildingId:'grove'},at);
           const orders=structuredClone(allConstructionQueues(s));
-          assert.equal(demolitionReason(s,'o8'),'');
+          assert.equal(demolitionReason(s,'o1'),'');
           assert.ok(demolitionReason(s,s.cityPrimarySites.grove));
-          const resources=structuredClone(s.resources),after=doAction(s,{type:'demolishPlot',plotId:'o8'},at);
-          assert.equal(cityPlotRecord(after,'o8'),null);
+          const resources=structuredClone(s.resources),after=doAction(s,{type:'demolishPlot',plotId:'o1'},at);
+          assert.equal(cityPlotRecord(after,'o1'),null);
           assert.deepEqual(allConstructionQueues(after),orders);
           assert.deepEqual(after.resources,resources);
           const q=orders[0].queue,done=advance(after,q.finishAt+1000).state;
           assert.equal(done.levels.grove,q.level);
           assert.equal(allConstructionQueues(done).length,0);
-          console.log('DEMOLITION_SAFETY',JSON.stringify({independentPlot:'o8',paidOrder:q.buildingId,completedLevel:q.level,unchangedPayment:true}));
+          console.log('DEMOLITION_SAFETY',JSON.stringify({independentPlot:'o1',paidOrder:q.buildingId,completedLevel:q.level,unchangedPayment:true}));
           JS
       - name: Build private verification candidate
         run: |
