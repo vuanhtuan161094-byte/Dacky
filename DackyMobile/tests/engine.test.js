@@ -1081,7 +1081,7 @@ test('Special troop batch quote chooses a legal free barracks and preserves paid
  let s=createProductionGame('Rare batch legal site',at);Object.assign(s.levels,{citadel:30,barracks:1,storehouse:30,granary:30,housing:30});
  s.cityPlots.i1={buildingId:'barracks',level:26};s.population=1000;
  for(const k of ['food','timber','stone','iron','gold'])s.resources[k]=10000;
- s.items.push(...Array(8).fill(material.id));s.d08Runtime.events.push({id:999,event:'buzhouFloorWon',count:1,floor:4,at});
+ s.items.push(...Array(8).fill(material.id));(s.d08Runtime.events??=[]).push({id:999,event:'buzhouFloorWon',count:1,floor:4,at});
  s=migrateSave(s,at);
  const invalid=quoteTrainingOrder(s,t.id,1),q=quoteTrainingOrder(s,t.id,20);
  assert.equal(invalid.ready,false);assert.equal(invalid.siteId,'i1');assert.equal(invalid.maxCount,40);
