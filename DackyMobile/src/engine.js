@@ -348,18 +348,19 @@ export function constructionCancelQuote(s,key,startAt,now=s.lastTickAt){
  if(Object.entries(refund).some(([k,v])=>v>0&&(stock[k]||0)+v>Math.max(stock[k]||0,cap(k))))return {available:false,reason:'Kho không đủ chỗ nhận tài nguyên hoàn trả.',refund};
  return {available:true,refund,returned,cityId:q.cityId||null,remaining};
 }
-export function canDemolishPlot(state,id){
- const p=cityPlotRecord(state,id);if(!p)return false;
- if(allConstructionQueues(state).some(({queue})=>!queue.cityId))return false;
- if(p.buildingId==='barracks'&&(p.primary?allTrainingQueues(state).length:trainingQueue(state,id)))return false;
- if(p.buildingId==='academy'&&state.queues.research)return false;
- if(state.queues.march)return false;
- return true;
+export function demolitionReason(state,id){
+ const p=cityPlotRecord(state,id);if(!p)return 'Ô đất không có công trình.';
+ if(p.buildingId==='citadel')return 'Không thể phá dỡ Tử Vi Thành.';
+ if(allConstructionQueues(state).some(({queue})=>!queue.cityId))return 'Thành chính đang thi công. Hãy hoàn tất hoặc hủy các lệnh xây dựng trước khi phá dỡ.';
+ if(p.buildingId==='barracks'&&(p.primary?allTrainingQueues(state).length:trainingQueue(state,id)))return 'Doanh trại đang có lệnh luyện quân. Hãy chờ hoàn thành.';
+ if(p.buildingId==='academy'&&state.queues.research)return 'Khoa kỹ đang nghiên cứu. Hãy chờ hoàn thành.';
+ if(state.queues.march)return 'Đang có đạo quân hành quân. Hãy chờ hồi quân.';
+ return '';
 }
+export function canDemolishPlot(state,id){return !demolitionReason(state,id);}
 function demolishPlotState(state,id){
  const p=cityPlotRecord(state,id);
- if(!p||!canDemolishPlot(state,id))throw Error('Không thể phá dỡ: ô trống hoặc đang có mệnh lệnh.');
- if(p.buildingId==='citadel')throw Error('Không thể phá dỡ Tử Vi Thành.');
+ const reason=demolitionReason(state,id);if(reason)throw Error(reason);
  if(p.primary){
   delete state.cityPrimarySites[p.buildingId];
   const promoted=Object.entries(state.cityPlots).filter(([,row])=>row.buildingId===p.buildingId).sort((a,b)=>b[1].level-a[1].level)[0];

@@ -188,10 +188,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Verify focused live battle presentation changes only
+      - name: Verify only city map-first and demolition feedback changes
         run: |
-          git -C .. diff --exit-code f90cbf5f94da86137b219514037d9c83a7d79827 HEAD -- . ':(exclude)DackyMobile/src/battle-command-ui.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/tests/combat-v13.test.js' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/FINAL_PRODUCT_COMPLETION_20261231.md'
-          node --check src/battle-command-ui.js
+          git -C .. diff --exit-code 8e3756997c39b2e67211b2bd25e95dd773fcb757 HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/commercial-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/CITY_MAP_FIRST_R1_20261231.md'
+          node --check src/engine.js
           node --check src/ui.js
-      - name: Only newly demonstrated artifact quote defects
-        run: node --test --test-name-pattern="Live artifact quote follows paid absorbed casts and commander scoped persistent seal" tests/combat-v13.test.js
+          python -m py_compile qa/player-00-01-offline.py
+      - name: Build private verification candidate
+        run: |
+          python -m pip install Pillow playwright fonttools
+          npm ci
+          npm run build
+      - name: Existing native Chromium city map-first scope
+        run: |
+          mkdir -p qa/player-00-01-evidence
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first "$(command -v python)" qa/player-00-01-offline.py
+      - name: Retain actual screenshots and receipt only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-city-map-first-${{ github.sha }}
+          path: |
+            DackyMobile/qa/player-00-01-evidence/00.01-receipt.json
+            DackyMobile/qa/player-00-01-evidence/map-first-*.png
+          if-no-files-found: warn

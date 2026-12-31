@@ -2997,6 +2997,51 @@ const q=quoteTrainingOrder(s,t.id,20);if(!q.ready||q.maxCount!==40||q.siteId!=='
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'No runtime or offline dependency errors')
     report['status']='PASS'
 
+
+def city_map_first_native(page,result):
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[]};result["cityMapFirst"]=report
+    def check(ok,label):
+        need(ok,label);report["checks"].append(label)
+    page.clock.set_fixed_time(datetime.now(timezone.utc))
+    page.locator('form[data-form="new-game"]').wait_for(timeout=60000)
+    page.locator('#new-city-name').fill('Map first QA')
+    page.locator('form[data-form="new-game"] button').click()
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    page.locator('.art06-zone-tabs [data-zone="outer"]').click()
+    camera=page.locator('.art01-camera')
+    def bounds():
+        return camera.evaluate("(e)=>{const r=e.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height),e.scrollLeft,e.scrollTop,getComputedStyle(e).visibility]}")
+    base=bounds()
+    check(base[2]>600 and base[3]>300 and base[-1]=='visible','Map is visible with usable viewport')
+    occupied=page.locator('.city-extra-plot[data-occupied="true"]').first
+    occupied.click()
+    check(bounds()[:4]==base[:4] and bounds()[-1]=='visible','Building detail leaves map geometry unchanged')
+    page.locator('.art01-inspector [data-action="cityClose"]').click()
+    page.locator('.art06-zone-tabs [data-zone="outer"]').click()
+    page.locator('.city-extra-plot[data-unlocked="true"][data-occupied="false"]').first.click()
+    page.locator('.city-plot-picker [data-building="grove"]').click()
+    page.locator('.art01-inspector [data-action="upgradePlot"]').click()
+    page.wait_for_function("()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return [s.queues.construction,...Object.values(s.queues.extraConstruction||{})].some(q=>q?.buildingId==='grove')}",timeout=20000)
+    if page.locator('.art01-inspector [data-action="cityClose"]:visible').count():page.locator('.art01-inspector [data-action="cityClose"]:visible').click()
+    occupied.click()
+    page.locator('.art11-plot-actions summary').click()
+    check(page.locator('[data-action="demolishPlot"]').is_disabled(),'Existing construction restriction retained')
+    check('đang thi công' in page.locator('[data-demolition-reason]').inner_text(),'Explicit visible demolition reason')
+    capture(page,path=str(OUT/'map-first-inspector.png'),animations='disabled')
+    page.locator('.art01-inspector [data-action="cityClose"]').click()
+    base=bounds()
+    page.locator('.city-management-drawer > summary').click()
+    page.locator('#native-city-tab-queue').click(timeout=15000)
+    check(bounds()[:4]==base[:4] and bounds()[-1]=='visible','Management overlay preserves map viewport')
+    check(page.locator('.city-queue-compact').is_visible(),'Compact queue panel visible')
+    capture(page,path=str(OUT/'map-first-queue.png'),animations='disabled')
+    page.locator('.city-management-drawer > summary').click()
+    check(bounds()[:4]==base[:4],'Closing popup does not resize map')
+    capture(page,path=str(OUT/'map-first-idle.png'),animations='disabled')
+    check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline runtime clean')
+    report['status']='PASS'
+
 try:
     result["interfaces"] = [name for _, name in socket.if_nameindex()]
     result["routes"] = Path("/proc/net/route").read_text().splitlines()
@@ -3042,7 +3087,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'rare-training-native':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-map-first':
+                    result['scope']='city-map-first'
+                    city_map_first_native(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'rare-training-native':
                     result['scope']='rare-training-native'
                     rare_training_native(page,result)
                     result['status']='PASS'
@@ -3304,7 +3353,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'rare-training-native':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'city-map-first':
+    if result['status']!='PASS' or result.get('cityMapFirst',{}).get('status')!='PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'rare-training-native':
     if result['status']!='PASS' or result.get('rareTrainingNative',{}).get('status')!='PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-management-final':
