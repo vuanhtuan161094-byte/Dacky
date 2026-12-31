@@ -157,30 +157,37 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Verify only demonstrated batch UI and quote scope
+      - name: Preserve all production bytes and inherited rare training engine receipt
         run: |
-          git -C .. diff --exit-code 917960404b4abc4c8a38fb85186ada170e1cbc50 HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/tests/engine.test.js' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/TOTAL_PRODUCT_FUNCTIONAL_ACCEPTANCE_20261231.md'
-          for f in src/engine.js src/ui.js src/main.js; do node --check "$f"; done
-      - name: Focused legal batch regression
-        run: node --test --test-name-pattern="Special troop batch quote chooses a legal free barracks and preserves paid order" tests/engine.test.js
+          git -C .. diff --exit-code 04bef32966d8fdc1c4d7d81d76faabb7772025d0 HEAD -- . ':(exclude)DackyMobile/scripts/check-one-game-progression.mjs' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/PRACTICAL_CAMPAIGN_COMPLETION_20261231.md'
+          node --check scripts/check-one-game-progression.mjs
       - uses: actions/download-artifact@v4
         with:
           name: dacky-current-earned-acceptance-917960404b4abc4c8a38fb85186ada170e1cbc50
           run-id: 52922253949
           github-token: ${{ github.token }}
           path: DackyMobile/qa/current-earned
-      - name: Read-only current bottleneck quotes on actual earned day134
+      - name: Continue earned day134 with bounded practical player policy
+        env:
+          DACKY_ENDGAME_ONLY: '1'
+          DACKY_PRACTICAL_CAMPAIGN: '1'
+          DACKY_ENDGAME_DAYS: '141,155'
+          DACKY_EARNED_CHECKPOINT: qa/product-completion/earned-checkpoint.json
         run: |
+          mkdir -p qa/product-completion
           mapfile -t matches < <(find qa/current-earned -type f -name earned-checkpoint.json)
           test "${#matches[@]}" -eq 1
-          node --input-type=module - "${matches[0]}" <<'JS'
-          import {readFileSync} from 'node:fs';
-          import {migrateSave,quoteTrainingOrder,trainingSites,unlockedChapter,quoteCityLabor} from './src/engine.js';
-          import {TROOPS} from './src/catalog.js';
-          import {capitalPopulationCapacity} from './src/d05-runtime.js';
-          const cp=JSON.parse(readFileSync(process.argv[2],'utf8')),s=migrateSave(cp.state,cp.now);
-          if(cp.day!==134)throw Error('Wrong earned checkpoint');
-          const rows=TROOPS.filter(t=>t.mobileSourceId).map(t=>{const q=quoteTrainingOrder(s,t.id,1),min=q.batchSize||1,v=quoteTrainingOrder(s,t.id,min);return {source:t.mobileSourceId,unit:t.name,batch:min,ready:v.ready,max:v.maxCount,reason:v.reason};});
-          const l=quoteCityLabor(s,'capital');
-          console.log('EARNED_TRAINING_BOTTLENECK',JSON.stringify({day:cp.day,chapter:unlockedChapter(s),population:s.population,capacity:capitalPopulationCapacity(s),policyCivilianReserve:Math.max(300,Math.ceil(capitalPopulationCapacity(s)*.25)),sites:trainingSites(s).length,labor:{available:l?.available,demand:l?.demand},legal:rows.filter(x=>x.ready),blocked:rows.filter(x=>!x.ready)}));
-          JS
+          echo '8e7f9b42defeaa4f1c870b0c3567db2880d1150988b4642bcb2361a6d605664e  '"${matches[0]}" | sha256sum -c -
+          export DACKY_EARNED_RESUME="$PWD/${matches[0]}"
+          node scripts/check-one-game-progression.mjs > qa/product-completion/release-earned-route.json
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const j=JSON.parse(readFileSync("qa/product-completion/release-earned-route.json","utf8")),s=j.strategies[0];if(JSON.stringify(s.history.map(x=>x.day))!=="[141,155]")throw Error("incomplete practical continuation");for(const h of s.history){const {day,chapter,maxHeroLevel,readyArmy,marchingArmy,population,populationCapacity,trained,trainedTypes,research,workshop,housing,governor,governorMode,tower,buzhou,pveWins,campaignComplete,guide,lastBattle,resources,armyRoster,mixedMarches}=h;console.log("PRACTICAL_DAY",JSON.stringify({day,chapter,maxHeroLevel,readyArmy,marchingArmy,population,populationCapacity,trained,trainedTypes,research,workshop,housing,governor,governorMode,tower,buzhou,pveWins,campaignComplete,guide,lastBattle,resources,armyRoster,mixedMarches}));}console.log("PRACTICAL_FAILURES",JSON.stringify(s.failures));'
+          sha256sum qa/product-completion/*.json
+      - name: Retain only earned checkpoint and route
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-practical-campaign-${{ github.sha }}
+          path: |
+            DackyMobile/qa/product-completion/release-earned-route.json
+            DackyMobile/qa/product-completion/earned-checkpoint.json
+          if-no-files-found: warn
