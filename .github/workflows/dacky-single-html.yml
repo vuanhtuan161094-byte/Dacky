@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   web:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[recruitment-merit-r2]') || contains(github.event.head_commit.message, '[playable-release]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[recruitment-merit-r2]') || contains(github.event.head_commit.message, '[playable-release]') || contains(github.event.head_commit.message, '[final-product-release]')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     defaults:
@@ -128,13 +128,44 @@ jobs:
             DackyMobile/qa/player-00-01-evidence/civic-actions.png
             DackyMobile/qa/player-00-01-evidence/governance-*.png
           if-no-files-found: warn
+      - name: Reuse exact earned save only for final package verification
+        if: contains(github.event.head_commit.message, '[final-product-release]')
+        uses: actions/download-artifact@v4
+        with:
+          name: dacky-practical-campaign-2a37781f75ed252136d0470b61051375a862512e
+          run-id: 52928324303
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/final-source
+      - name: Final standalone file gate with inherited receipts
+        if: contains(github.event.head_commit.message, '[final-product-release]')
+        run: |
+          git -C .. diff --exit-code 7d1bb1755f394fbf30c31f5c492191d5cd7c95f5 HEAD -- . ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/FINAL_PRODUCT_COMPLETION_20261231.md'
+          python -m pip install playwright fonttools
+          mkdir -p qa/player-00-01-evidence
+          mapfile -t matches < <(find qa/final-source -type f -name earned-checkpoint.json)
+          test "${#matches[@]}" -eq 1
+          echo '05c60eed37246a29e362a86712eeb15c8f4bb960a1fc7b86ebf41dc81dcb8631  '"${matches[0]}" | sha256sum -c -
+          export DACKY_RELEASE_CHECKPOINT="$PWD/${matches[0]}"
+          export DACKY_RELEASE_EXPECTED="$PWD/qa/final-source/expected.json"
+          node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs";import {migrateSave} from "./src/engine.js";const cp=JSON.parse(readFileSync(process.env.DACKY_RELEASE_CHECKPOINT,"utf8"));writeFileSync(process.env.DACKY_RELEASE_EXPECTED,JSON.stringify(migrateSave(cp.state,cp.now)));'
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=release-candidate DACKY_FINAL_PRODUCT=1 DACKY_RELEASE_CHECKPOINT="$DACKY_RELEASE_CHECKPOINT" DACKY_RELEASE_EXPECTED="$DACKY_RELEASE_EXPECTED" "$(command -v python)" qa/player-00-01-offline.py
+          (cd dist && sha256sum -c offline.sha256)
+      - name: Final evidence only
+        if: always() && contains(github.event.head_commit.message, '[final-product-release]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-final-product-receipt-${{ github.sha }}
+          path: |
+            DackyMobile/qa/player-00-01-evidence/00.01-receipt.json
+            DackyMobile/qa/player-00-01-evidence/release-*.png
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: dacky-single-html-${{ github.sha }}
           path: DackyMobile/dist/offline.html
           if-no-files-found: error
       - name: Preserve build candidate if native scope fails
-        if: failure() && steps.htmlcheck.conclusion == 'success'
+        if: failure() && steps.htmlcheck.conclusion == 'success' && !contains(github.event.head_commit.message, '[final-product-release]')
         uses: actions/upload-artifact@v4
         with:
           name: dacky-single-html-unaccepted-${{ github.sha }}

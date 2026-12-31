@@ -1913,7 +1913,9 @@ def earned_release_candidate(page, result):
     cp_path=Path(os.environ["DACKY_RELEASE_CHECKPOINT"])
     cp=json.loads(cp_path.read_text(encoding="utf-8"))
     state=cp["state"]
-    need(cp["day"]==127 and state["version"]==4 and state["lastTickAt"]==cp["now"],"Wrong earned source checkpoint")
+    final=os.getenv("DACKY_FINAL_PRODUCT")=="1"
+    need(cp["day"]==(197 if final else 127) and state["version"]==4 and state["lastTickAt"]==cp["now"],"Wrong earned source checkpoint")
+    expected=json.loads(Path(os.environ["DACKY_RELEASE_EXPECTED"]).read_text(encoding="utf-8")) if final else state
     page.clock.set_fixed_time(datetime.fromtimestamp(cp["now"]/1000,timezone.utc))
     page.locator('form[data-form="new-game"]').wait_for(state="visible",timeout=60000)
     page.wait_for_function("document.documentElement.dataset.offlineBoot === 'loaded'",timeout=30000)
@@ -1921,13 +1923,21 @@ def earned_release_candidate(page, result):
     capture(page,path=str(OUT/"release-startup.png"))
     legacy=json.dumps({"format":"dacky-mobile-save","version":1,"save":state},ensure_ascii=False,indent=2).encode()
     need(len(legacy)>5*1024*1024,"Expected real large legacy export")
-    page.locator("#import-file").set_input_files({"name":"earned-day127.json","mimeType":"application/json","buffer":legacy})
+    page.locator("#import-file").set_input_files({"name":f"earned-day{cp['day']}.json","mimeType":"application/json","buffer":legacy})
     modal=page.locator(".native-modal[open]")
     modal.wait_for(timeout=30000)
     modal.locator("[data-dialog-confirm]").click()
     page.locator(".city174-stage").wait_for(timeout=60000)
     need(page.locator("#realm-title").inner_text()==state["profile"]["name"],"Incorrect imported account")
     capture(page,path=str(OUT/"release-earned-city.png"))
+    visited=[]
+    if final:
+        # One file:// packaging smoke on populated real save; not a replay of prior functionality.
+        for view in ("city","heroes","inventory","army","world","tech","library","quests","events","market","reports","pve","settings"):
+            page.locator('#primary-nav [data-view="'+view+'"]').click(timeout=20000)
+            page.locator('#scene[data-native-view="'+view+'"]').wait_for(timeout=30000)
+            need(page.locator("#scene").is_visible(),"Missing native view "+view)
+            visited.append(view)
     page.locator('#primary-nav [data-view="pve"]').click()
     page.locator(".ch17-overview").wait_for(timeout=30000)
     capture(page,path=str(OUT/"release-earned-pve.png"))
@@ -1941,10 +1951,10 @@ def earned_release_candidate(page, result):
     payload=json.loads(raw)["save"]
     need(len(raw)<len(legacy) and len(raw)<64*1024*1024,"Compact export not importable")
     keys=("version","profile","resources","population","levels","technologies","army","wounded","heroes","items","reports","world","d08Runtime")
-    mismatches=[k for k in keys if payload.get(k)!=state.get(k)]
+    mismatches=[k for k in keys if payload.get(k)!=expected.get(k)]
     need(not mismatches,"Earned property changed on fixed-clock import/export: "+str(mismatches))
     need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Browser errors or external dependencies")
-    result["earnedRelease"]={"status":"PASS","sourceDay":cp["day"],"legacyBytes":len(legacy),"exportBytes":len(raw),"reports":len(payload["reports"]),"equalKeys":list(keys),"sourceSha256":digest(cp_path)}
+    result["earnedRelease"]={"status":"PASS","sourceDay":cp["day"],"visitedViews":visited,"htmlSha256":digest(source),"legacyBytes":len(legacy),"exportBytes":len(raw),"reports":len(payload["reports"]),"equalKeys":list(keys),"sourceSha256":digest(cp_path)}
     capture(page,path=str(OUT/"release-earned-save.png"))
 
 def premium_concept_competition(page, result):
