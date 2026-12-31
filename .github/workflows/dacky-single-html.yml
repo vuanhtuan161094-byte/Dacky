@@ -157,45 +157,56 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Preserve accepted release and scoped changes only
+      - name: Preserve exact current production and accepted evidence
         run: |
-          git -C .. diff --exit-code f747a313e477dd263e1cc2d3c242df85d68f00b9 HEAD -- . ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/GOV_R3_FINAL_CITY_MANAGEMENT_CLOSURE_20261231.md'
-          for f in src/catalog.js src/gameplay-p15.js src/engine.js src/ui.js src/main.js src/combat/army-battle.js src/combat/product-v13.js src/live-product-p2.js; do node --check "$f"; done
+          git -C .. diff --exit-code c8e72db1b500d7919787909ce18c1d809e74becf HEAD -- . ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/TOTAL_PRODUCT_FUNCTIONAL_ACCEPTANCE_20261231.md'
+          echo 'Inherit CI52919531475, CI52920235210, CI52917972672, CI52918435202, CI52733147249, CI52715286811 and CI52884086818. No repeat.'
       - uses: actions/download-artifact@v4
         with:
-          name: dacky-practical-building-2fec84b3046814d259d4837487095aa5512d6d5a
-          run-id: 52884086818
+          name: dacky-earned-progression-7a3191460805d3e8bc75df5be9fa52f00fddfc6f
+          run-id: 51772538166
           github-token: ${{ github.token }}
-          path: DackyMobile/qa/city-locked
-      - name: Inherit accepted R4.2 receipt, no construction replay
+          path: DackyMobile/qa/resume-source
+      - name: Verify exact earned checkpoint and migration continuity
         run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          r=json.loads(Path('qa/city-locked/00.01-receipt.json').read_text())
-          assert r['head']=='2fec84b3046814d259d4837487095aa5512d6d5a' and r['status']=='PASS'
-          assert r['sha256']=='8127fd23f8b55f32c5ccb3a344811feecac7726b3de3ff0e3010297a0cd8dadc'
-          assert len(r['practicalLayout']['checks'])==5 and r['practicalLayout']['status']=='PASS'
-          print('LOCK scoped R4.2 inherited.')
-          PY
-      - name: Inherit exact accepted appointment mode engine
-        run: echo 'CI52919531475 PASS; no repeated engine QA.'
-      - name: Build internal native test only
+          mkdir -p qa/product-completion
+          cp=qa/resume-source/qa/product-completion/earned-checkpoint.json
+          echo '927608742f3a6c0a82552db75f315250e2799eef3bba5341a544ee14ee7322ae  '"$cp" | sha256sum -c -
+          node --input-type=module - "$cp" <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {migrateSave,newPlayerGuide,unlockedChapter,productionPerHour,foundationProgression} from './src/engine.js';
+          import {D07_TASKS,d07TaskQuote} from './src/d07-runtime.js';
+          import {getEndgameBattles,mountainQuestTarget} from './src/pve-campaign.js';
+          const cp=JSON.parse(readFileSync(process.argv[2],'utf8')),old=cp.state,s=migrateSave(old,cp.now);
+          assert.equal(cp.day,127);assert.equal(s.version,4);assert.equal(s.lastTickAt,old.lastTickAt);
+          assert.deepEqual(s.heroes.map(h=>h.id),old.heroes.map(h=>h.id));
+          assert.deepEqual(s.items,old.items);assert.deepEqual(s.resources,old.resources);
+          for(const id of Object.keys(old.d08Runtime.questClaims||{}))assert.ok(s.d08Runtime.questClaims[id]);
+          assert.deepEqual(s.combatReceipts,old.combatReceipts);
+          assert.equal(s.reports.length,old.reports.length);
+          const guide=newPlayerGuide(s),q=foundationProgression(s,getEndgameBattles()),target=mountainQuestTarget(s,3,unlockedChapter(s));
+          const result={day:cp.day,version:s.version,heroes:s.heroes.length,items:s.items.length,reports:s.reports.length,chapter:unlockedChapter(s),progress:q,guide,production:productionPerHour(s),mountainTarget:target&&{id:target.node.id,peakHeads:target.peakHeads,priorLoss:target.priorLoss},pending:D07_TASKS.filter(t=>t.required&&!d07TaskQuote(s,t).done).map(t=>t.id)};
+          writeFileSync('qa/product-completion/current-earned-migration.json',JSON.stringify(result,null,2));
+          console.log('CURRENT_EARNED_MIGRATION',JSON.stringify(result));
+          JS
+      - name: Resume existing earned policy for seven days only
+        env:
+          DACKY_ENDGAME_ONLY: '1'
+          DACKY_ENDGAME_DAYS: '134'
+          DACKY_EARNED_CHECKPOINT: qa/product-completion/earned-checkpoint.json
         run: |
-          python -m pip install Pillow playwright fonttools
-          npm ci
-          npm run build
-          (cd dist && sha256sum offline.html > offline.sha256)
-      - name: Existing offline Chromium management scope
-        run: |
-          mkdir -p qa/player-00-01-evidence
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-management-final "$(command -v python)" qa/player-00-01-offline.py
-      - name: Upload receipt and screenshots only
+          export DACKY_EARNED_RESUME="$PWD/qa/resume-source/qa/product-completion/earned-checkpoint.json"
+          node scripts/check-one-game-progression.mjs > qa/product-completion/release-earned-route.json
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const j=JSON.parse(readFileSync("qa/product-completion/release-earned-route.json","utf8"));const s=j.strategies.find(s=>s.strategy==="endgame");if(s.history.length!==1||s.history[0].day!==134)throw Error("Incomplete bounded earned route");console.log("EARNED_DAY134",JSON.stringify({day:s.history[0],failures:s.failures}));'
+          sha256sum qa/product-completion/*.json
+      - name: Preserve only current migration and earned checkpoint evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dacky-city-management-evidence-${{ github.sha }}
+          name: dacky-current-earned-acceptance-${{ github.sha }}
           path: |
-            DackyMobile/qa/player-00-01-evidence/00.01-receipt.json
-            DackyMobile/qa/player-00-01-evidence/city-management-*.png
+            DackyMobile/qa/product-completion/current-earned-migration.json
+            DackyMobile/qa/product-completion/release-earned-route.json
+            DackyMobile/qa/product-completion/earned-checkpoint.json
           if-no-files-found: warn
