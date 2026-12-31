@@ -101,7 +101,7 @@ jobs:
           node-version: 24
       - name: Preserve R4.2 city and all unrelated production data
         run: |
-          git -C .. diff --exit-code fe0999600686367da0089c309a2609a4680567e8 HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/src/combat/army-battle.js' ':(exclude)DackyMobile/src/combat/product-v13.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude)DackyMobile/tests/artifact-absorb-r8.test.js' ':(exclude)DackyMobile/docs/ARTIFACT_TOTAL_FUNCTIONAL_20261231.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
+          git -C .. diff --exit-code 9a01e0b382894bcdc06f1420c8b4b6859ad8b217 HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude)DackyMobile/docs/ARTIFACT_ACQUISITION_CLOSURE_20261231.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-single-html.yml'
           for f in src/catalog.js src/gameplay-p15.js src/engine.js src/ui.js src/main.js src/combat/army-battle.js src/combat/product-v13.js; do node --check "$f"; done
       - uses: actions/download-artifact@v4
         with:
@@ -120,5 +120,5 @@ jobs:
           assert len(r['practicalLayout']['checks'])==5 and r['practicalLayout']['status']=='PASS'
           print('LOCK scoped R4.2 inherited.')
           PY
-      - name: Artifact exact source census and new regressions only
-        run: node --test --test-name-pattern="artifact closure" tests/source-item-edge-families.test.js tests/artifact-absorb-r8.test.js
+      - name: New artifact acquisition regression only
+        run: node --test --test-name-pattern="artifact acquisition closure" tests/source-item-edge-families.test.js

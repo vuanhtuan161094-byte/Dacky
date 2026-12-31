@@ -512,3 +512,19 @@ test('artifact closure retained artifact below source level cannot pay evolution
  h.level=50;s=migrateSave(s,now);h=s.heroes[0];const available=quoteArtifactEvolution(s,h,item,'insight');assert.ok(available.available,JSON.stringify(available));const vouchers=s.gameplay.questVouchers;
  s=doAction(s,{type:'evolveArtifact',heroId:id,itemId:item.id,branch:'insight'},now);assert.equal(s.gameplay.questVouchers,vouchers-available.node.voucherCost);assert.equal(equippedCopy(s,s.heroes[0],item.id).tier,1);assert.equal(equippedCopy(s,s.heroes[0],item.id).id,cid);
 });
+
+// New acquisition regression only; all existing combat and evolution receipts inherited.
+test('artifact acquisition closure exact paid chest offers and native opening',()=>{
+ const pairs={"4956":"5040","4957":"5041","4962":"5050","6323":"5051","6324":"5058","6327":"5061","6360":"5100","6376":"5110","6386":"5111","6387":"5112","6401":"5113","6443":"5115","6444":"5116","6445":"5117","6446":"5118","6447":"5119","6448":"5120","6449":"5121","6450":"5122","6451":"5123","6452":"5124","6453":"5125","6454":"5126","6543":"8722","6555":"6553","6556":"6554","6574":"8735","6584":"8769","8856":"8821","8857":"8822","8858":"8823","8859":"8824","8860":"8825","8861":"8826","8863":"8828","8864":"8829","8865":"8830","8866":"8831","8867":"8832","8868":"8833","8869":"8834","8870":"8835","8871":"8836","8872":"8837","8873":"8838","8874":"8839","8875":"8840","8876":"8841","9036":"9035","9038":"9037","9040":"9039"};
+ let s=createNewGame('Artifact acquisition',now);s.levels.market=1;s.heroes[0].level=50;s.heroes[0].highestLevel=50;s.gameplay.questVouchers=500;
+ for(const [chestId,targetId] of Object.entries(pairs)){
+  const q=quoteEarnedItem(s,chestId,now),a=sourceItem(targetId);assert.ok(q?.available,chestId);assert.ok(a?.mobileOwner,targetId);assert.equal(q.row.offer.qty,1);assert.ok([47,52].includes(q.row.offer.vouchers));assert.ok(q.item.mobileOpening.rewards.every(r=>r.link==='phap-bao/'+targetId));
+ }
+ assert.equal(Object.keys(pairs).length,51);assert.equal(quoteEarnedItem(s,'6345',now),null);assert.equal(quoteEarnedItem(s,'8938',now),null);assert.equal(quoteEarnedItem(s,'95604',now),null);
+ for(const id of ['4956','6574']){
+  const q=quoteEarnedItem(s,id,now),before=s.gameplay.questVouchers,target=sourceItem(pairs[id]),count=s.items.filter(x=>x===target.id).length;
+  s=doAction(s,{type:'buyEarnedItem',sourceId:id},now);assert.equal(s.gameplay.questVouchers,before-q.row.offer.vouchers);assert.equal(quoteEarnedItem(s,id,now).available,false);assert.ok(s.items.includes(q.item.id));
+  s=doAction(s,{type:'useItem',itemId:q.item.id},now);assert.ok(!s.items.includes(q.item.id));assert.equal(s.items.filter(x=>x===target.id).length,count+1);assert.throws(()=>doAction(s,{type:'useItem',itemId:q.item.id},now));
+ }
+ const vip=quoteEarnedItem(s,'6634',now);assert.ok(vip?.available);assert.equal(vip.row.offer.vouchers,122);assert.equal(vip.row.offer.gate.minHighestOwnedHeroLevel,35);
+});

@@ -317,3 +317,6 @@ Inherit 442f384f CI52885570576 and city R4.2 LOCK. Verify 534/54 gear, 61 gems/1
 
 ### 2026-12-31 — Artifact closure candidate
 Inherit fe099960 CI52887211859. Exact 151 source and 906 evolution-node census; eligibility parity and absorbed committed first-cast discount consumption on new frozen policy. Keep 95604 HOLD and all accepted designs, no repeated QA. Pending receipt.
+
+### 2026-12-31 — Artifact acquisition closure candidate
+Inherit 9a01e0b3 CI52888141034 PASS. Restore 51 exact single-outcome existing D08 earned chest offers and exact 6634 all-rewards route. No new grant, cost, rate, evolution or save change. Five other missing direct quotes retain source quest/chest links; earned completion not yet proven. Scoped receipt pending.
