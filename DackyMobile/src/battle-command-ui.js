@@ -110,6 +110,26 @@ export function syncBattleDeck(root,draft){
  summary.textContent=switching?'Đổi chỉ huy: mất hành động trong hiệp này.':challenge?'Đấu pháp: thay lượt thi triển pháp bảo.':deck.dataset.exhausted==='1'?'Tướng kiệt sức: không thi triển.':deck.dataset.artifactSealed==='1'?'Pháp bảo của chỉ huy này đang bị phong ấn.':draft.mode==='auto'?'Tướng tự chọn pháp bảo theo MP hiện có.':draft.mode==='none'||!selected.length?'Không thi triển pháp bảo.':'Thứ tự '+selected.map(id=>by.get(id).dataset.name).join(' → ')+' · MP dự kiến −'+nfmt(sum)+' / '+nfmt(mp)+' · còn '+nfmt(Math.max(0,mp-sum));
  summary.title=summary.textContent;
  summary.setAttribute('data-native-tip',summary.textContent);
+ // Proxy buttons edit the same draft. Submission still requires the live deck.
+ const plan=root.querySelector('.next-orders');
+ if(plan){
+  const switches=deck.querySelectorAll('[data-battle-choice="switch"]');
+  const spells=cards(deck);
+  for(const button of plan.querySelectorAll('[data-plan-slot],[data-plan-leader]')){
+   const slot=button.dataset.planSlot;
+   const ref=slot==null?switches[Number(button.dataset.planLeader)]:spells[Number(slot)];
+   button.disabled=!ref||ref.disabled;
+   if(!ref)continue;
+   setSelected(button,ref.getAttribute('aria-pressed')==='true');
+   if(slot!=null){
+    const idx=selected.indexOf(ref.dataset.value);
+    button.querySelector('b').textContent=idx<0?'':String(idx+1);
+    button.title=ref.dataset.name+' · '+(ref.querySelector('[data-cast-status]')?.textContent||'')+' · '+(ref.dataset.cost||0)+' MP';
+   }else button.title=ref.title;
+  }
+  const status=plan.querySelector('[data-plan-summary]');
+  status.textContent=switching?'Đổi tướng · mất một lượt':selected.length?'MP '+(mp-sum)+' / '+mp+' · '+selected.length+' pháp bảo':challenge?'Đấu pháp':draft.mode==='auto'?'Pháp bảo tự chọn':'Không thi triển';
+ }
  deck.dataset.selection=JSON.stringify(selected);
  deck.dataset.projectedMp=selected.length?String(mp-sum):'';
  deck.querySelector('[data-action="battleCommand"]').disabled=!blocked&&draft.mode==='manual'&&sum>mp;

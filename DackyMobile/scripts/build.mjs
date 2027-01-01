@@ -104,6 +104,17 @@ for (const [name,url] of inlineImages) bundle = bundle.replaceAll(`./assets/${na
 for (const [name,url] of inlineImages) html = html.replaceAll(`./assets/${name}`,url);
 const sourceAssetManifests = await Promise.all(['mobile-source-manifest.json','visual-art-manifest.json','city-refinement/manifest.json','hero-refinement/manifest.json'].map(async file=>JSON.parse(await readFile(path.join(file==='city-refinement/manifest.json'?dist:root,'assets',file),'utf8'))));
 const sourceAssetUrls = new Map();
+if(process.env.DACKY_COURT_REVIEW==='1'){
+ const folder=path.join(root,'qa/city-3d-render');
+ const receipt=JSON.parse(await readFile(path.join(folder,'inner-manifest.json'),'utf8'));
+ for(const page of [1,2]){
+  const name='inner'+page+'.png',file=path.join(folder,name),rel='assets/city-court/'+name;
+  if(createHash('sha256').update(await readFile(file)).digest('hex')!==receipt.files[name])throw Error('Court render digest: '+name);
+  sourceAssetUrls.set('./'+rel,await dataUrlFile(file));
+  await mkdir(path.join(dist,'assets/city-court'),{recursive:true});
+  await cp(file,path.join(dist,rel));
+ }
+}
 if(process.env.DACKY_CITY_3D_PILOT==='1'){
  for(const name of ['outer','farm-1','farm-2','grove-1','grove-2','mine-1','mine-2','foundryfield-1','foundryfield-2']){
   const rel='assets/city-3d-pilot/'+name+'.png';

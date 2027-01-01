@@ -9,7 +9,7 @@ import tempfile
 import traceback
 from pathlib import Path
 from urllib.parse import urlsplit
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 
 OUT = Path("qa/player-00-01-evidence") / os.getenv("DACKY_R5_CASE","")
 OUT.mkdir(parents=True, exist_ok=True)
@@ -3147,6 +3147,25 @@ def outer_passes(page,report):
         need(row['errorPx']<.25,'Ground pivot and isotropic scale '+row['id'])
     report['checks'].append('All 37 lot IDs and hitboxes, 9 decoded passes, exact family and tier per active site')
 
+def verify_court(page,zone,case,report):
+    number='2' if zone=='inner2' else '1'
+    terrain=page.locator('[data-city-reset-terrain]')
+    need(terrain.evaluate("""async(i,n)=>{await i.decode();return i.naturalWidth===2880&&i.naturalHeight===1520&&i.src===window.__DACKY_EMBEDDED_ASSETS__['./assets/city-court/inner'+n+'.png']}""",number),'Correct inner terrain '+zone)
+    anchors=json.loads(Path('qa/city-3d-render/inner-manifest.json').read_text())['anchors'][number]
+    rows=page.locator('.art01-camera .city-building').evaluate_all("""els=>els.map(el=>[el.dataset.plot||el.dataset.building,...['--bx','--by','--lot-w','--lot-h'].map((k,i)=>parseFloat(el.style.getPropertyValue(k))*(i%2?7.6:14.4))])""")
+    need(len(rows)==len(anchors) and {r[0] for r in rows}==set(anchors),'All district ids '+zone)
+    for k,*rect in rows:
+        need(max(abs(v-w) for v,w in zip(rect,anchors[k]))<.01,'Court anchor '+k)
+    cam=page.locator('.art01-camera')
+    need(cam.evaluate('(e)=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]}')==[1270,486],'District viewport '+zone)
+    report.setdefault('courts',{})[number]=len(rows)
+    y=cam.evaluate('(e)=>e.scrollTop')
+    cam.evaluate('(e)=>e.scrollTop=e.scrollHeight')
+    page.wait_for_timeout(250)
+    capture(page,path=str(OUT/('court-'+case+'-'+zone+'-bottom.png')),animations='disabled')
+    cam.evaluate('(e,y)=>e.scrollTop=y',y)
+    page.wait_for_timeout(220)
+
 def city_premium_fresh_native(page,result):
     from datetime import datetime, timezone
     report={"status":"FAIL","checks":[]};result["cityMapFirst"]=report
@@ -3157,10 +3176,12 @@ def city_premium_fresh_native(page,result):
     page.locator('#new-city-name').fill('Triều Ca R4')
     page.locator('form[data-form="new-game"] button').click()
     page.locator('.city174-stage').wait_for(timeout=60000)
-    for zone in (('outer',) if os.getenv('DACKY_CITY_3D_PILOT')=='1' else ('inner','inner2','palace','outer')):
+    for zone in (('outer',) if os.getenv('DACKY_CITY_3D_PILOT')=='1' and not os.getenv('DACKY_COURT_REVIEW') else ('inner','inner2','palace','outer')):
         page.locator('.art06-zone-tabs [data-zone="'+zone+'"]').click()
         page.mouse.move(5,715)
         page.wait_for_timeout(500)
+        if os.getenv('DACKY_COURT_REVIEW') and zone in ('inner','inner2'):
+            verify_court(page,zone,'r4-fresh',report)
         capture(page,path=str(OUT/('map-first-r4-fresh-'+zone+'.png')),animations='disabled')
     cam=page.locator('.art01-camera')
     base=cam.evaluate("(e)=>{let r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),e.scrollTop]}")
@@ -3237,6 +3258,8 @@ def city_immersive_populated_native(page,result):
         page.locator('.art06-zone-tabs [data-zone="'+zone+'"]').click()
         page.mouse.move(5,715)
         page.wait_for_timeout(450)
+        if os.getenv('DACKY_COURT_REVIEW') and zone in ('inner','inner2'):
+            verify_court(page,zone,'populated',report)
         capture(page,path=str(OUT/('map-first-populated-'+zone+'.png')),animations='disabled')
         if zone!='palace':
             report['populated'][zone]=page.locator('.art01-camera .city-building[data-building-state="built"]').count()
@@ -3328,6 +3351,9 @@ def command_hud_native(page,result):
     page.wait_for_timeout(700)
     capture(page,path=str(OUT/'city-hud-outer.png'))
     page.locator('#primary-nav [data-view=inventory]').click()
+    page.locator('#page-heading [data-r3-jump="heroes"]').click(timeout=5000)
+    page.locator('#primary-nav [data-view=heroes].active').wait_for(timeout=5000)
+    page.locator('#primary-nav [data-view=inventory]').click()
     page.locator('#page-heading [data-quick-views]').click(timeout=5000)
     page.locator('#quick-views input').wait_for(timeout=5000)
     capture(page,path=str(OUT/'quick.png'))
@@ -3368,8 +3394,19 @@ def control_dispatch(page,dialog,report,check,at):
     draft=page.locator('[data-next-stance=guard]')
     draft.click(timeout=12000)
     check(draft.get_attribute('aria-pressed')=='true','Plan during playback')
+    check(deck.evaluate('(e)=>e.inert'),'Submission locked while planning')
+    check(page.locator('[data-plan-slot]').count()>=2,'Equipped next-turn shortcuts')
     page.wait_for_timeout(1350)
     capture(page,path=str(OUT/'battle-live.png'))
+    for marker,key in [('artifactCast','cast'),('hpDamage','clash')]:
+        try:
+            page.wait_for_function('kind=>{const f=document.querySelector(".manual-battle-panel .p5-premium-field");return !f||f.closest(".manual-battle-panel").dataset.orderPlaying==="0"||(kind==="artifactCast"?!!f.dataset.visualArtifact:f.dataset.contactPhase==="approach")}',arg=marker,timeout=10000,polling=30)
+            if page.locator('.manual-battle-panel[data-order-playing="1"]').count():
+                page.wait_for_timeout(150)
+                capture(page,path=str(OUT/('battle-'+key+'.png')))
+        except PlaywrightTimeoutError:
+            report[key]='No sampled frame'
+
     page.wait_for_function('()=>'+ready,timeout=40000)
     check(stance.get_attribute('data-value')=='guard','Draft retained across animation')
     commands=page.evaluate('Object.values('+state+')[0].battleCommands')
