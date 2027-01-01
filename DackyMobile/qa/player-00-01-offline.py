@@ -3096,6 +3096,25 @@ def city_map_first_native(page,result):
 
 
 
+def outer_passes(page,report):
+    report['projection']=page.evaluate("""async()=>{
+      const assets=window.__DACKY_EMBEDDED_ASSETS__, prefix='./assets/city-3d-pilot/';
+      const rect=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(n=>+n.toFixed(3))};
+      const registry=await Promise.all(Object.keys(assets).filter(p=>p.startsWith(prefix)).map(async p=>{
+        const i=new Image();i.src=assets[p];await i.decode();return [p.slice(prefix.length),i.naturalWidth,i.naturalHeight];
+      }));
+      const sites=await Promise.all([...document.querySelectorAll('.city-extra-plot')].map(async b=>{
+        const i=b.querySelector('.city-building-art>img'),[id,family,state]=[b.dataset.plot,b.dataset.type,b.dataset.buildingState];
+        const row={id,family,state,lot:rect(b)};
+        if(i){await i.decode();const level=Number(b.title.match(/cấp (\\d+)/)?.[1]||0);
+          Object.assign(row,{level,expected:prefix+family+'-'+(level>=10?2:1)+'.png',actual:Object.keys(assets).find(k=>assets[k]===i.src),
+            pixels:[i.naturalWidth,i.naturalHeight],art:rect(i),holder:rect(i.parentElement)});
+        }
+        return row
+      }));
+      return {registry,sites,terrain:rect(document.querySelector('[data-city-reset-terrain]'))};
+    }""")
+
 def city_premium_fresh_native(page,result):
     from datetime import datetime, timezone
     report={"status":"FAIL","checks":[]};result["cityMapFirst"]=report
@@ -3123,6 +3142,7 @@ def city_premium_fresh_native(page,result):
         check(page.locator('[data-city-3d="1"]').count()==1,'Actual Blender pilot active')
         check(page.locator('[data-city-reset-terrain]').evaluate('(e)=>e.complete&&e.naturalWidth===2880&&e.naturalHeight===1520'),'Actual 2880x1520 Blender terrain loaded')
         check(page.locator('.city-developed-ground').count()==0,'No legacy pasted foundation layer in outer city')
+        outer_passes(page,report)
         check(page.locator('.city-building[data-building-state="built"] .city-building-art>img').evaluate_all('(els)=>els.length>0&&els.every(e=>e.complete&&e.naturalWidth===588&&e.naturalHeight===384)'),'Actual matching 3D site renders on all built plots')
         capture(page,path=str(OUT/'map-first-3d-fresh.png'),animations='disabled')
         cam.evaluate('(e)=>e.scrollTop=e.scrollHeight')
@@ -3178,6 +3198,7 @@ def city_immersive_populated_native(page,result):
     if os.getenv('DACKY_CITY_3D_PILOT')=='1':
         check(page.locator('[data-city-3d="1"]').count()==1,'Developed city uses active Blender pilot')
         check(page.locator('[data-city-reset-terrain]').evaluate('(e)=>e.complete&&e.naturalWidth===2880&&e.naturalHeight===1520'),'Developed terrain loaded at full render resolution')
+        outer_passes(page,report)
         check(page.locator('.city-building[data-building-state="built"] .city-building-art>img').evaluate_all('(els)=>els.length>0&&els.every(e=>e.complete&&e.naturalWidth===588&&e.naturalHeight===384)'),'All developed sites use same 3D projection')
         capture(page,path=str(OUT/'map-first-3d-populated.png'),animations='disabled')
         page.locator('.art01-camera').evaluate('(e)=>e.scrollTop=e.scrollHeight')
