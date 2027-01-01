@@ -3097,7 +3097,7 @@ def city_map_first_native(page,result):
 
 
 def outer_passes(page,report):
-    report['projection']=page.evaluate("""async()=>{
+    report['projection']=page.evaluate(r"""async()=>{
       const assets=window.__DACKY_EMBEDDED_ASSETS__, prefix='./assets/city-3d-pilot/';
       const rect=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(n=>+n.toFixed(3))};
       const registry=await Promise.all(Object.keys(assets).filter(p=>p.startsWith(prefix)).map(async p=>{
@@ -3106,7 +3106,7 @@ def outer_passes(page,report):
       const sites=await Promise.all([...document.querySelectorAll('.city-extra-plot')].map(async b=>{
         const i=b.querySelector('.city-building-art>img'),[id,family,state]=[b.dataset.plot,b.dataset.type,b.dataset.buildingState];
         const row={id,family,state,lot:rect(b)};
-        if(i){await i.decode();const level=Number(b.title.match(/cấp (\\d+)/)?.[1]||0);
+        if(i){await i.decode();const level=Number(b.title.match(/cấp (\d+)/)?.[1]||0);
           Object.assign(row,{level,expected:prefix+family+'-'+(level>=10?2:1)+'.png',actual:Object.keys(assets).find(k=>assets[k]===i.src),
             pixels:[i.naturalWidth,i.naturalHeight],art:rect(i),holder:rect(i.parentElement)});
         }
@@ -3114,6 +3114,25 @@ def outer_passes(page,report):
       }));
       return {registry,sites,terrain:rect(document.querySelector('[data-city-reset-terrain]'))};
     }""")
+
+    p=report['projection']
+    import re
+    source=Path('src/ui.js').read_text(encoding='utf-8')
+    lots=json.loads(re.search(r'const P01_OUTER_ANCHORS=Object.freeze\((\{.*?\})\);',source).group(1))
+    need(len(lots)==len(p['sites'])==37 and set(lots)=={r['id'] for r in p['sites']},'All 37 canonical outer lots')
+    need(sorted(p['registry'])==sorted([['outer.png',2880,1520]]+[[f'{f}-{v}.png',588,384] for f in ('farm','grove','mine','foundryfield') for v in (1,2)]),'Decoded 3D asset registry')
+    left,top,width,height=p['terrain']
+    sx,sy=width/1440,height/760
+    for row in p['sites']:
+        x,y,w,h=lots[row['id']]
+        expected=[left+(x-w/2)*sx,top+(y-h)*sy,w*sx,h*sy]
+        if row["state"]=="foundation": expected=[left+x*sx-14,top+y*sy-26,28,28]
+        need(max(abs(a-b) for a,b in zip(row['lot'],expected))<1.1,'Lot geometry '+row['id'])
+        if row['state']=='foundation':
+            need('art' not in row,'Empty plot remains natural')
+            continue
+        need(row.get('actual') and row['actual']==row['expected'] and row['pixels']==[588,384],'Family, tier and pass for '+row['id'])
+    report['checks'].append('All 37 lot IDs and hitboxes, 9 decoded passes, exact family and tier per active site')
 
 def city_premium_fresh_native(page,result):
     from datetime import datetime, timezone
