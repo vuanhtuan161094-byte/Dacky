@@ -1,0 +1,37 @@
+# DACKY CITY 3D MASTER — Codex Cloud handoff
+
+## Mission
+Work exclusively on `vuanhtuan161094-byte/Dacky`, branch `review/dacky-premium-visual-rebuild`. Reconnect live HEAD before changing anything. Deliver a premium, cohesive, editable 3D Outer City environment and its native Web 2.5D integration. Stop after one owner-reviewable pilot; do not mass-produce other districts.
+
+## Verified starting point
+- Functional baseline: `86752d910803ed9e54af584284bfd2294df29720`, CI [52988870612](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/52988870612), PASS. It is NOT an artistic approval.
+- Latest 3D source at handoff: `0b8fd7fac06a8969717a62367d9dd9e51f227652`.
+- Existing Blender authoring: `DackyMobile/scripts/render-outer-city-3d.py`; integration: `scripts/build.mjs`, `src/ui.js`, `city-presentation.css`; opt-in `DACKY_CITY_3D_PILOT=1`.
+- CI [52996391009](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/52996391009) failed because Ubuntu Blender 4.0.2 lacked OpenImageDenoiser. The subsequent source disabled that dependency.
+- CI [53006066537](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53006066537) actually rendered a 2880x1520 terrain and 8 RGBA 588x384 site images; receipt reports 203,835 mesh vertices and Blender 4.0.2. It then failed the native browser assertion "Actual matching 3D site renders on all built plots". Inspect actual DOM, asset registration, tier/family mapping, image decoding and dimensions before changing any code. Do not weaken the assertion.
+- Existing render/source evidence artifact [18346866941](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53006066537/artifacts/18346866941). Recover and inspect the actual render, blend and receipt. Do not recreate identical render assets if they are intact and sufficient.
+- Actual earned day197 Save v4: artifact 18315061665, CI52928324303; exact checkpoint SHA256 05c60eed37246a29e362a86712eeb15c8f4bb960a1fc7b86ebf41dc81dcb8631. Use official save import in an isolated browser; verify visible Triều Ca identity and citadel level 12. No calendar simulation.
+
+## Map model: scene-based orthographic 2.5D, not an image collage
+A single continuous countryside domain with a flat playable settlement plane, distant foothills, vegetation, streams/irrigation and transport paths. A modular Chinese fantasy production settlement, not a generic city or symmetrical grid of decorative squares. Keep empty plots as natural ground; unlock markers and building footprints are a separate interaction layer. Four existing canonical production families: farm, grove, mine, foundryfield. Use recognizable productive architecture, varied rooflines, timber/stone/glazed roof materials, planting, storage and mining equipment. Preserve original artwork masters as backups. Use coherent proportions, restrained premium art direction, atmospheric depth, contact shadows and natural transitions. Reject a toy-like low-poly prototype as final quality, but inspect first and improve genuinely demonstrated weaknesses. No isolated AI pictures or procedural 2D placeholders.
+
+### Spatial contract
+- Existing logical map 1440x760; preserve every exact lot identity, coordinate, width, height, legal action and hitbox from `P01_OUTER_ANCHORS` and `cityDisplayLot` in `src/ui.js`. Do not change building slots to suit artwork.
+- Current projection: orthographic, camera 30 degrees from vertical, 45 world units wide, logical 32 pixels/unit horizontally and approximately 27.713 pixels/unit along the ground Y axis; current origin center (720,380). Verify projection with Blender world-to-camera rather than assuming the formula for elevated points. Camera target, projection and ground-contact metadata must be shared across the environment and all building passes.
+- Keep existing full-width 1270x486 viewport in 1280x720 runtime, pan/overview and floating contextual windows. Do not shrink the map for menus.
+- Buildings must remain dynamically placed by real Save v4 state, not baked into the ground image. Preserve all occupancy/queue/level behavior. Early/advanced visual variants are presentation only.
+- For each family and tier, use a common scale and explicit ground anchor/pivot metadata. Handle differing lot widths (136/147 logical pixels) without silently distorting the model or moving its ground contact. Correct perspective, vertical pivot, transparent padding, sprite depth, contact shadow and foreground occlusion using actual render measurements. Maintain clickable HTML overlays independent of decorative meshes.
+- Recommended output: native Blender scene with terrain, roads, foliage, modular architecture, materials and lighting collections; full-resolution background, transparent dynamic building RGBA passes, shadow/depth or foreground layers as justified by actual scene, placement manifest and reproducible render scripts. Preserve source resolution; terrain at least 2880x1520. Use higher resolution if necessary without distorting coordinates.
+
+## Execution
+1. Recover the actual existing artifact. Inspect the full scene and actual source; resolve only the demonstrated browser integration failure first. Verify tool versions and choose a supported rendering path; do not rerun expensive renders merely to fix CSS or asset mapping.
+2. Inspect the appearance in context at real 1280x720 game scale. If art remains sparse, repetitive, artificial or misaligned, improve genuine 3D scene composition, model quality, grounded materials, path curves, landscape transitions, vegetation clustering, lighting and contact shadows. Re-render only affected passes. No collage.
+3. Keep the scene opt-in until owner approval. Integrate into the existing Web presentation with no gameplay edits. Maintain the existing build and focused Chromium checks; do not add a new Harness.
+4. Verify all built plots use the correct new 3D family/tier assets, all plot IDs remain, camera and selected plot interaction stay stable, images decode, and real fresh and populated saves are represented. Verify no network or JS errors and compare gameplay/source hashes where practical.
+5. Deliver one editable .blend, render passes/manifest with SHA256, actual native 1280x720 fresh and populated screenshots (top and bottom as needed), one screenshot with an open construction popup, focused receipt and links. Render-only previews are not runtime evidence. No intermediate game release.
+
+## Guardrails
+No MGH edits; no main merge; no modifications to city economy, combat, progression, quests, other districts, Save v4 or accepted interaction rules. No injected wealth or fabricated save. No full regression, calendar simulation, new Harness, blind CI reruns or CSS-only art iteration. No speculative asset licenses or downloads from unapproved sources. Final distribution is multi-file Web with standalone Windows launcher, but packaging is out of scope. Report in Vietnamese and disclose every blocker/remaining flaw. Do not claim PASS or artistic approval without actual evidence.
+
+## Short Codex Cloud task
+Read this master prompt, resume the existing 3D pilot at the live review HEAD, recover artifact 18346866941, resolve CI53006066537's built-site rendering failure, then improve the actual coherent Blender Outer City scene and ground-pivot integration. Deliver editable .blend, layered 2.5D renders and native fresh/populated 1280x720 screenshots. Stop for owner art approval. Work exclusively on Dacky.

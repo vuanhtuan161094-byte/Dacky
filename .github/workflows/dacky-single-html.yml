@@ -192,7 +192,7 @@ jobs:
           node-version: 24
       - name: Verify city presentation ownership only
         run: |
-          git -C .. diff --exit-code 86752d910803ed9e54af584284bfd2294df29720 HEAD -- . ':(exclude)DackyMobile/scripts/render-outer-city-3d.py' ':(exclude)DackyMobile/scripts/build.mjs' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/city-presentation.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/OUTER_CITY_3D_PILOT.md'
+          git -C .. diff --exit-code 86752d910803ed9e54af584284bfd2294df29720 HEAD -- . ':(exclude)DackyMobile/scripts/render-outer-city-3d.py' ':(exclude)DackyMobile/scripts/build.mjs' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/city-presentation.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/OUTER_CITY_3D_PILOT.md' ':(exclude)DackyMobile/docs/DACKY_CITY_3D_MASTER_PROMPT.md'
           node --check src/main.js
           node --check src/ui.js
           python -m py_compile scripts/render-outer-city-3d.py
