@@ -58,7 +58,7 @@ function formationSlots(states){
 // Side standards mark the muster point, independent of casualties and attack ranges.
 function fieldStandard(ctx,x,y,side,time){
  const dir=side?-1:1;
- ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+ ctx.save();ctx.translate(x,y);ctx.scale(dir*.76,.76);
  ctx.fillStyle='#110e1344';ctx.beginPath();ctx.ellipse(-14,0,23,4,-.06,0,TAU);ctx.fill();
  const rod=ctx.createLinearGradient(-3,0,3,0);
  for(const [at,c] of [[0,'#2e1e1a'],[.4,'#edc175'],[.61,'#aa6534'],[1,'#452815']])rod.addColorStop(at,c);
@@ -89,31 +89,19 @@ function fieldStandard(ctx,x,y,side,time){
  for(const sign of [-1,1])path([[0,15],[sign*3,1],[sign*14,-4],[sign*6,7]],'#ffe4a1');
  path([[0,-16],[5,-6],[0,0],[-5,-6]],'#ffce68');ctx.restore();
 }
-function chargeTrail(ctx,x,y,dir,phase,seed){
- if(phase<=0||phase>=1)return;
- ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.globalCompositeOperation='lighter';
- for(let j=0;j<7;j++){
-  const a=phase*(1.42+noise(seed+j)*.45)+j*.25;
-  ctx.globalAlpha=.60*Math.sin(phase*Math.PI)*(1-j/8);
-  ctx.strokeStyle=j===0?'#fff7be':'#ed984e';ctx.lineWidth=j===0?3:1.6;
-  ctx.beginPath();ctx.moveTo(-51+10*j,-47+a*9);
-  ctx.quadraticCurveTo(-23+8*j,-17+a*5,7+j,11-j);ctx.stroke();
- }
- ctx.restore();
-}
 
 function layout(model,w,h,slots){
  // Common logical scale; additional Replay height does not enlarge the actors.
  const scale=Math.min(w/1280,h/420),W=w/scale,H=h/scale,units=[],labels=[];
  // Mirrored spearhead. Offsets are stable for a slot across casualties and replay seeks.
- const pitch=119,lanePitch=Math.min(112,H*.208),laneCenter=H*.649;
+ const pitch=108,lanePitch=Math.min(105,H*.198),laneCenter=H*.656;
  for(let side=0;side<2;side++){
   const dir=side===0?1:-1,figures=slots[side];
   for(const {s,ordinal,slot} of figures){
    const row=slot%3,depth=Math.floor(slot/3),key=slot+side*911;
-   const wing=row===1?0:row===2?37:56;
-   const x=W*.5-dir*(130+depth*pitch+wing+(depth===1?16:0)+noise(slot+28)*13);
-   const y=laneCenter+(row-1)*lanePitch+(depth-1)*11+noise(slot+11)*12;
+   const wing=row===1?0:row===2?21:27;
+   const x=W*.5-dir*(138+depth*pitch+wing+(depth===1?7:0)+noise(slot+28)*5);
+   const y=laneCenter+(row-1)*lanePitch+(depth-1)*6+noise(slot+11)*5;
    const height=(s.role==='siege'?128:s.role==='cavalry'?140:132)*(.966+row*.055);
    const line=s.role==='ranged'||s.role==='siege'?1:0;
    // If a front-rank casualty leaves a gap, the next actual survivor becomes
@@ -146,10 +134,11 @@ const smooth01=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};
 // Physical projectiles use a real shaft, metal head, fletching and a short
 // motion trail. Each is a visual representative of the current aggregate hit,
 // not a separate attack, damage roll or unit.
+const projectileRelease=(u,impact)=>Math.min(impact-.085,.19+u.company*.026+u.depth*.022);
 function paintProjectile(ctx,u,target,q,wall){
  const dir=u.side===0?1:-1,fromX=u.x+dir*u.height*.25,fromY=u.y-u.height*.58;
  const toY=wall?target.y:target.y-(target.height||u.height)*.54;
- const arc=Math.min(52,Math.abs(target.x-fromX)*.12),x=fromX+(target.x-fromX)*q;
+ const arc=Math.min(u.s.role==='siege'?88:45,Math.abs(target.x-fromX)*(u.s.role==='siege'?.19:.105)),x=fromX+(target.x-fromX)*q;
  const y=fromY+(toY-fromY)*q-arc*4*q*(1-q);
  const angle=Math.atan2(toY-fromY-4*arc*(1-2*q),target.x-fromX);
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
@@ -374,7 +363,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(stage.classList.contains('manual-battle-panel')){
    const deck=stage.querySelector('.combat-order-deck');
    const event=field.querySelector('.combat-event-stage[data-timeline-index="'+step+'"] b');
-   if(deck)deck.dataset.liveStatus=frame?'ĐANG GIAO CHIẾN · '+(frame.index+1)+' / '+model.timeline.length+' diễn biến\n'+(event?.textContent?.trim()||'Đang trình diễn mệnh lệnh đã ghi')+'\nChờ kết thúc hiệp để ra lệnh':'';
+   if(deck)deck.dataset.liveStatus=frame?'ĐANG GIAO CHIẾN · '+(frame.index+1)+' / '+model.timeline.length+' diễn biến\n'+(event?.textContent?.trim()||'Đang trình diễn mệnh lệnh đã ghi')+'\nCó thể soạn lệnh hiệp sau · xác nhận khi hiệp kết thúc':'';
   }
   const hud=field.querySelector('.siege-integrated-hud'),architecture=field.querySelector('.siege-architecture');
   if(hud&&architecture){
@@ -417,7 +406,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const wall=frame?.event.type==='wallHit';
  // R2 painted gate door center (81.5%,30%); same anchor for projectile and contact.
  const destination=u=>wall?{x:W*.815,y:H*.30,height:0}:defenders.reduce((best,v)=>{
-  const score=a=>Math.abs(u.y-a.y)*2+(a.front?0:W*.25);
+  const score=a=>Math.abs(u.company-a.company)*W*.32+Math.abs(u.y-a.y)*2+(a.front?0:W*.25);
   return !best||score(v)<score(best)?v:best;
  },null);
  const impact=frame?.impact||.56,after=clamp((progress-impact)/(1-impact),0,1);
@@ -465,7 +454,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   for(let i=0;i<2;i++)if(units.some(u=>u.side===i))
    fieldStandard(ctx,i?W-94:94,Math.max(302,H*.657),i,model.effects?elapsed:0);
  }
- const projectiles=[],contacts=[];
+ const projectiles=[],poses=[];
  const castCue=frame?.event.type==='artifactCast'?energyBattleFx(frame):null;
  // Ground marks support the existing own-army artifact visual modes only.
  // Pressure/seal casts remain local to the caster; no implied enemy debuff or extra receipt.
@@ -487,11 +476,10 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
     const drive=surge*(1-recover);
     const distance=dir*(target.x-u.x),reach=wall?u.height*.38:(u.height+target.height)*(s.role==='cavalry'?.39:.29);
     const close=dir*clamp(distance-reach,0,W*(wall?.46:.34));
-    const align=clamp(target.y-u.y,-H*.22,H*.22);
+    const align=clamp(target.y-u.y,-H*.14,H*.14);
     move=u.front?close*drive:blockMove*(.89-.08*u.depth)*surge/Math.max(.001,advance);
-    dy=u.front&&!wall?align*drive:blockY;
-    if(u.front&&!wall&&s.role!=='cavalry'&&progress>impact*.77&&progress<impact+.19)
-     contacts.push([u.x+move+dir*reach*.59,u.y+dy-u.height*.49,dir,(progress-impact*.77)/(.23*impact+.19),key]);
+    dy=!wall?align*drive*(u.front?1:.44)+(!u.front?blockY*.25:0):0;
+    // No generic slash during the approach; native impact is emitted only at receipt contact.
     // Only the contact rank performs a melee thrust. Support ranks keep spacing.
     const closing=progress<impact*.80;
     returning=contact&&after>.34&&after<.98;
@@ -501,11 +489,11 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
    }else{
     // Small deterministic rank release offsets; every projectile arrives by
     // the same authoritative impact. No extra receipt or follow-up damage.
-    const release=.22+u.company*.032+u.depth*.018;
+    const release=projectileRelease(u,impact);
     frame=after>.67?s.idle:s.attack;
     move=-dir*4*Math.sin(progress*Math.PI);
     const flight=clamp((progress-release)/Math.max(.08,impact-release),0,1);
-    if(flight>0&&flight<1)projectiles.push({u,target,flight,wall});
+    if(flight>0&&flight<1)projectiles.push({u:{...u,x:u.x-dir*4*Math.sin(release*Math.PI)},target,flight,wall});
    }
   }
   if(active&&hit&&strike&&contact){
@@ -534,6 +522,14 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
    opacity=contact?.86+.14*(1-switchMotion):1-smooth01(switchMotion);
    dy=H*.015*switchMotion;returning=!contact;
   }
+  const gait=frame===s.run?-1.4*Math.abs(Math.sin(t*.024+key)):0;
+  poses.push({u,frame,move,dy,flash,opacity,fall,returning,gait});
+ }
+ // Sort by current projected feet, not by initial idle positions; crossing ranks occlude correctly.
+ poses.sort((a,b)=>(a.u.y+a.dy+a.gait)-(b.u.y+b.dy+b.gait)||a.u.x+a.move-b.u.x-b.move||a.u.key-b.u.key);
+ for(const pose of poses){
+  const {u,frame,move,dy,flash,opacity,fall,returning,gait}=pose;
+  const {s,side,key}=u,dir=side===0?1:-1,attacks=Boolean(motion.attacks?.[side]||model.losses[1-side]>0||(model.hpDamage?.[1-side]??0)>0);
   const image=images.get(frame.path);if(!image)continue;
   const n=Math.max(1,frame.frames||1),period=Math.max(100,frame.durationMs||800);
   let index=model.effects?Math.floor(((t+(frame===s.run?u.company*47+u.depth*31:frame===s.idle?(key*173)%period:0))%period)*n/period):0;
@@ -541,7 +537,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   else if(frame===s.attack){
    // Match release/thrust to the same clock as loss and impact.
    const start=u.line?0:impact*.80;
-   const peak=u.line?.22+u.company*.032+u.depth*.018:impact;
+   const peak=u.line?projectileRelease(u,impact):impact;
    const pose=Math.min(n-1,u.line?6:s.role==='shield'?5:s.role==='cavalry'?4:2);
    const windup=clamp((progress-start)/Math.max(.02,peak-start),0,1);
    const recovery=clamp((progress-peak)/Math.max(.10,1-peak),0,1);
@@ -550,8 +546,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(frame.indices)index=frame.indices[index%frame.indices.length];
   const fw=frame.wholeImage?image.naturalWidth:frame.width,fh=frame.wholeImage?image.naturalHeight:frame.height;
   const drawScale=frame.wholeImage?u.scale/fh:u.scale,sw=fw*drawScale,sh=fh*drawScale;
-  const stable=frame.wholeImage,phase=frame===s.run?-2.45*Math.abs(Math.sin(t*.024+key)):0;
-  const x=u.x+move,y=u.y+phase+dy;
+  const stable=frame.wholeImage;
+  const x=u.x+move,y=u.y+gait+dy;
   ctx.save();ctx.globalAlpha=opacity;
   // Short ground-level dust follows the actual moving rank, not an invented damage event.
   if(active&&strike&&side===attackerSide&&!u.line&&frame===s.run&&Math.abs(move)>3){
@@ -587,9 +583,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   ctx.restore();
   // Small faction marks do not recolor the original soldier artwork.
   // Grounded faction crescents distinguish identical masters without tinting artwork.
-  ctx.save();ctx.strokeStyle=side===0?'#0c4761':'#802e1d';ctx.lineWidth=3.6;
-  ctx.beginPath();ctx.ellipse(x,y-3,24,5,0,.09*Math.PI,.91*Math.PI);ctx.stroke();ctx.restore();
-  ctx.strokeStyle=side===0?'#8feaff':'#ffaf78';ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(x,y-3,Math.min(24,Math.max(12,u.height*.24)),4,0,.12*Math.PI,.88*Math.PI);ctx.stroke();
+  // Small matte faction marks at front-rank feet; rear ranks read as one unit.
+  if(u.front){ctx.save();ctx.globalAlpha=opacity*.75;ctx.strokeStyle=side===0?'#4e9ba5':'#bd7154';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.ellipse(x,y-4,Math.min(17,u.height*.14),3,0,.24*Math.PI,.76*Math.PI);ctx.stroke();ctx.restore();}
   ctx.save();ctx.translate(x,y);
   if(fall){ctx.rotate(-dir*fall*(s.role==='cavalry'?.48:.85));ctx.scale(1,1-fall*.22);}
   if(Boolean(side===1&&frame.art!=='r123')!==Boolean(active&&motion.retreat?.[side]||switching&&side===switchSide&&!contact))ctx.scale(-1,1);
@@ -602,7 +597,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   ctx.filter=field.dataset.battleScene==='boss'?'brightness(.91) saturate(.92)':field.dataset.battleScene==='siege'?'sepia(.07) saturate(.95)':field.dataset.battleScene==='immortal'?'saturate(.96)':'sepia(.04) saturate(.97)';
   if(frame.grid){const g=frame.grid,cw=image.naturalWidth/g.cols,ch=image.naturalHeight/g.rows;ctx.drawImage(image,(g.col+index)*cw,g.row*ch,cw,ch,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);}else ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();ctx.restore();
  }
- for(const args of contacts)chargeTrail(ctx,...args);
+ // Physical contact is rendered only from the authoritative event below.
  // Draw projectiles after the actor layer so arrow flight remains readable.
  for(const projectile of projectiles)paintProjectile(ctx,projectile.u,projectile.target,projectile.flight,projectile.wall);
  // ENERGY R1: actual GLSL material first; retain approved atlas candidates for other receipts/fallback.

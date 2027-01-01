@@ -52,6 +52,22 @@ jobs:
           git merge-base --is-ancestor 4f6831db4eda8d15577530b375767386aea4b669 HEAD
           git -C .. diff --exit-code 4f6831db4eda8d15577530b375767386aea4b669 HEAD -- . ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/GOV_R3_FUNCTIONAL_CLOSURE_20261231.md'
           echo 'Inherited outer city/civic native CI52898453658 PASS and engine CI52898207382 PASS; final five CI52890071648 PASS; 52 chest offers CI52888959042; evolution CI52888141034; construction R4.2 CI52884086818. No repeated gameplay QA.'
+      - name: R4 immutable scope and historical CI621 audit (canonical guard unchanged)
+        if: contains(github.event.head_commit.message, '[combat-r4]')
+        run: |
+          git -C .. diff --exit-code 76ae2afb3e536f6fefb0e3f8f101cdd25ed51b01 HEAD -- . ':(exclude)DackyMobile/src/battle-canvas.js' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude).github/workflows/dacky-single-html.yml' ':(exclude)DackyMobile/docs/COMMERCIAL_COMBAT_R4.md'
+          node --check src/battle-canvas.js
+          python -m py_compile qa/player-00-01-offline.py
+          mkdir -p qa/player-00-01-evidence
+          freeze_diff() {
+            git diff --binary eed6bee "$1" -- src/d08-runtime-data.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)src/d05-governance.js' ':(exclude)src/d05-runtime.js' ':(exclude)src/combat/command-v8.js' ':(exclude)src/combat/army-battle.js' ':(exclude)src/combat/artifact-evolution.js' ':(exclude)src/combat/p02-policy.js' ':(exclude)src/combat/gem-d04.js' ':(exclude)src/combat/product-v13.js' ':(exclude)src/combat/army-artifacts.js' ':(exclude)src/battle-command-ui.js' ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-refinement/khuong-tu-nha.webp' ':(exclude)assets/hero-refinement/khuong-tu-nha-avatar.webp' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp' ':(exclude)assets/reuse/vfx/cleave.png' ':(exclude)assets/reuse/vfx/cleave.txt' ':(exclude)assets/reuse/vfx/heal.png' ':(exclude)assets/reuse/vfx/heal.txt' ':(exclude)assets/reuse/vfx/shield.png' ':(exclude)assets/reuse/vfx/shield.txt' ':(exclude)assets/reuse/vfx/thunderstrike.png' ':(exclude)assets/reuse/vfx/thunderstrike.txt' ':(exclude)assets/reuse/vfx/NOTICE.md' ':(exclude)assets/reuse/vfx/CREDITS.txt' ':(exclude)src/battle-canvas.js' ':(exclude)assets/reuse/vfx/runes.png' ':(exclude)assets/reuse/vfx/runes.txt' ':(exclude)assets/reuse/vfx/channel.png' ':(exclude)assets/reuse/vfx/channel.txt' ':(exclude)assets/reuse/vfx/fireball.png' ':(exclude)assets/reuse/vfx/fireball.txt' ':(exclude)assets/reuse/vfx/freeze.png' ':(exclude)assets/reuse/vfx/freeze.txt' ':(exclude)assets/reuse/vfx/quake.png' ':(exclude)assets/reuse/vfx/quake.txt' ':(exclude)assets/reuse/vfx/spark_green.png' ':(exclude)assets/reuse/vfx/spark_green.txt' ':(exclude)assets/reuse/vfx/dark_mist.png' ':(exclude)assets/reuse/vfx/dark_mist.txt' ':(exclude)src/combat/legacy-duel.js' ':(exclude)assets/reuse/kenney-particles/slash_02.png' ':(exclude)assets/reuse/kenney-particles/spark_07.png' ':(exclude)assets/reuse/kenney-particles/circle_03.png' ':(exclude)assets/reuse/kenney-particles/magic_04.png' ':(exclude)assets/reuse/kenney-particles/smoke_03.png' ':(exclude)assets/reuse/kenney-particles/light_03.png' ':(exclude)assets/reuse/kenney-particles/trace_06.png' ':(exclude)assets/reuse/kenney-particles/twirl_02.png' ':(exclude)assets/reuse/kenney-particles/LICENSE.txt' ':(exclude)assets/reuse/direct-vfx/NOTICE.txt' ':(exclude)assets/reuse/direct-vfx/blue-slash.png' ':(exclude)assets/reuse/direct-vfx/critical-storm.png' ':(exclude)assets/reuse/direct-vfx/earth-impact.png' ':(exclude)assets/reuse/direct-vfx/gold-slash.png' ':(exclude)assets/reuse/direct-vfx/holy-burst.png' ':(exclude)assets/reuse/direct-vfx/manifest.json' ':(exclude)assets/reuse/direct-vfx/purple-slash.png' ':(exclude)assets/reuse/direct-vfx/shield.png' ':(exclude)assets/reuse/premium-vfx/smoke.webp' ':(exclude)assets/reuse/premium-vfx/sparks.webp' ':(exclude)assets/reuse/premium-vfx/NOTICE.txt' ':(exclude)assets/hero-raster-r1/**' ':(exclude)assets/ui-raster-r1/**' ':(exclude)assets/item-raster-r1/**' ':(exclude)src/hero-rules-d01.js' ':(exclude)src/combat/battle-session-v10.js' ':(exclude)assets/hero-raster-r2/manifest.json' ':(exclude)assets/hero-raster-r2/vfx/allocatePotential.webp' ':(exclude)assets/hero-raster-r2/vfx/ascendHero.webp' ':(exclude)assets/hero-raster-r2/vfx/deifyHero.webp' ':(exclude)assets/hero-raster-r2/vfx/rebirthHero.webp' ':(exclude)assets/hero-raster-r2/vfx/refineHero.webp' ':(exclude)assets/hero-raster-r2/vfx/dissipate.webp' ':(exclude)assets/commercial-ui-r1/portal.webp' ':(exclude)assets/commercial-ui-r1/sky.webp' ':(exclude)assets/hero-commercial-r2/buttons.webp' ':(exclude)assets/hero-commercial-r2/frames.webp' ':(exclude)assets/hero-commercial-r2/ornaments.webp' ':(exclude)assets/hero-commercial-r2/stages.webp' ':(exclude)assets/hero-ritual-r3/cultivation.webp' ':(exclude)assets/hero-ritual-r3/refinement.webp' ':(exclude)assets/hero-ritual-r3/summoning.webp' ':(exclude)src/combat/strategic-v6.js' ':(exclude)assets/battle-screen-r2/field.webp' ':(exclude)assets/battle-screen-r2/immortal.webp' ':(exclude)assets/battle-screen-r2/siege.webp' ':(exclude)assets/battle-screen-r2/boss.webp' ':(exclude)assets/battle-screen-r2/manifest.json'
+          }
+          freeze_diff b23ddfd49918f79d972d9fe60e8e96163d80c821 > /tmp/freeze-before-codex.patch
+          freeze_diff 76ae2afb3e536f6fefb0e3f8f101cdd25ed51b01 > /tmp/freeze-r31.patch
+          freeze_diff HEAD > /tmp/freeze-r4.patch
+          cmp /tmp/freeze-before-codex.patch /tmp/freeze-r31.patch
+          cmp /tmp/freeze-r31.patch /tmp/freeze-r4.patch
+          { echo 'Historical guard discrepancy unchanged across handoff, R3.1 and R4; canonical guard retained.'; grep '^diff --git ' /tmp/freeze-r4.patch; sha256sum /tmp/freeze-*.patch; } | tee qa/player-00-01-evidence/ci621-audit.txt
       - run: python -m pip install Pillow
       - name: Install existing Chromium test dependencies
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[recruitment-merit-r2]')
@@ -166,7 +182,7 @@ jobs:
         if: contains(github.event.head_commit.message, '[command-hud]')
         run: |
           python -m pip install playwright fonttools
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=command-hud "$(command -v python)" qa/player-00-01-offline.py
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_COMBAT_R4="${{ contains(github.event.head_commit.message, '[combat-r4]') && '1' || '0' }}" DACKY_PLAYER_SCOPE=command-hud "$(command -v python)" qa/player-00-01-offline.py
       - uses: actions/download-artifact@v4
         if: contains(github.event.head_commit.message, '[court-review]') || contains(github.event.head_commit.message, '[court-cache]')
         with:
@@ -183,9 +199,11 @@ jobs:
           echo '05c60eed37246a29e362a86712eeb15c8f4bb960a1fc7b86ebf41dc81dcb8631  '"${matches[0]}" | sha256sum -c -
           export DACKY_CITY_POPULATED="$PWD/${matches[0]}"
           mkdir -p qa/player-00-01-evidence
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first DACKY_CITY_RESET=1 DACKY_COURT_REVIEW=1 DACKY_CITY_ART_R4=1 DACKY_CITY_3D_PILOT=1 "$(command -v python)" qa/player-00-01-offline.py
-          cp qa/player-00-01-evidence/00.01-receipt.json qa/player-00-01-evidence/r4-fresh-receipt.json
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first DACKY_CITY_RESET=1 DACKY_COURT_REVIEW=1 DACKY_CITY_ART_R4=1 DACKY_CITY_3D_PILOT=1 DACKY_EARNED_SWITCH=1 DACKY_CITY_POPULATED_ONLY=1 DACKY_CITY_POPULATED="$DACKY_CITY_POPULATED" "$(command -v python)" qa/player-00-01-offline.py
+          if [[ "${{ contains(github.event.head_commit.message, '[combat-r4]') }}" != "true" ]]; then
+            sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first DACKY_CITY_RESET=1 DACKY_COURT_REVIEW=1 DACKY_CITY_ART_R4=1 DACKY_CITY_3D_PILOT=1 "$(command -v python)" qa/player-00-01-offline.py
+            cp qa/player-00-01-evidence/00.01-receipt.json qa/player-00-01-evidence/r4-fresh-receipt.json
+          fi
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first DACKY_CITY_RESET=1 DACKY_COURT_REVIEW=1 DACKY_CITY_ART_R4=1 DACKY_CITY_3D_PILOT=1 DACKY_COMBAT_R4="${{ contains(github.event.head_commit.message, '[combat-r4]') && '1' || '0' }}" DACKY_EARNED_SWITCH=1 DACKY_CITY_POPULATED_ONLY=1 DACKY_CITY_POPULATED="$DACKY_CITY_POPULATED" "$(command -v python)" qa/player-00-01-offline.py
       - name: Retain HUD views and live command evidence
         if: always() && contains(github.event.head_commit.message, '[command-hud]')
         uses: actions/upload-artifact@v4
@@ -257,12 +275,13 @@ jobs:
             DackyMobile/qa/player-00-01-evidence/release-*.png
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
+        if: ${{ !contains(github.event.head_commit.message, '[combat-r4]') }}
         with:
           name: dacky-single-html-${{ github.sha }}
           path: DackyMobile/dist/offline.html
           if-no-files-found: error
       - name: Preserve build candidate if native scope fails
-        if: failure() && steps.htmlcheck.conclusion == 'success' && !contains(github.event.head_commit.message, '[final-product-release]')
+        if: failure() && steps.htmlcheck.conclusion == 'success' && !contains(github.event.head_commit.message, '[final-product-release]') && !contains(github.event.head_commit.message, '[combat-r4]')
         uses: actions/upload-artifact@v4
         with:
           name: dacky-single-html-unaccepted-${{ github.sha }}

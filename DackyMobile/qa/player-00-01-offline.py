@@ -3252,6 +3252,11 @@ def city_immersive_populated_native(page,result):
     check(report['populated']['citadel']>=10,'Expected developed citadel level in source save')
     page.locator('.art06-zone-tabs [data-zone="palace"]').click()
     check(('Cấp '+str(report['populated']['citadel'])) in page.locator('.city-palace-title h2').inner_text(),'Actual rendered citadel level matches earned save')
+    if os.getenv('DACKY_COMBAT_R4')=='1':
+        earned_switch(page,cp,report,check)
+        check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline runtime clean')
+        report['status']='PASS'
+        return
     def bounds():
         return page.locator('.art01-camera').evaluate("(e)=>{const r=e.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height),e.scrollLeft,e.scrollTop,getComputedStyle(e).visibility]}")
     for zone in ('inner','inner2','outer','palace'):
@@ -3380,6 +3385,9 @@ def command_hud_native(page,result):
     page.locator('#new-city-name').fill('Triều Ca')
     page.locator('form[data-form="new-game"] button').click()
     page.locator('.city174-stage').wait_for(timeout=60000)
+    if os.getenv('DACKY_COMBAT_R4')=='1':
+        world_map_first_native(page,result)
+        return
     nav=page.locator('#primary-nav [data-view]')
     ids=nav.evaluate_all('els=>els.map(e=>e.dataset.view)')
     need(len(set(ids))==13,'13 native views')
@@ -3565,8 +3573,9 @@ try:
             browser = pw.chromium.launch(executable_path="/usr/bin/google-chrome",
                 headless=True, args=["--no-sandbox", "--disable-dev-shm-usage",
                 "--disable-background-networking"])
+            video_opts={'record_video_dir':str(OUT/'combat-r4-video'),'record_video_size':{'width':1280,'height':720}} if os.getenv('DACKY_COMBAT_R4')=='1' else {}
             ctx = browser.new_context(viewport={"width": 1280, "height": 720},
-                                      service_workers="block", offline=True)
+                                      service_workers="block", offline=True,**video_opts)
             def capture_request(req):
                 address = req.url
                 scheme = urlsplit(address).scheme
@@ -3857,6 +3866,10 @@ try:
                 raise
             finally:
                 ctx.close()
+                if video_opts and page.video:
+                    name='earned-switch' if os.getenv('DACKY_CITY_POPULATED_ONLY')=='1' else 'manual-command'
+                    src=Path(page.video.path());dst=OUT/('combat-r4-'+name+'.webm');shutil.move(str(src),str(dst))
+                    result['video']={'file':dst.name,'bytes':dst.stat().st_size,'sha256':digest(dst)}
                 browser.close()
 except Exception as exc:
     result["failure"] = str(exc)
