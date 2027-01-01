@@ -3132,6 +3132,11 @@ def outer_passes(page,report):
             need('art' not in row,'Empty plot remains natural')
             continue
         need(row.get('actual') and row['actual']==row['expected'] and row['pixels']==[588,384],'Family, tier and pass for '+row['id'])
+        ax,ay,aw,ah=row['art']
+        projected=[ax+aw*.5,ay+ah*360/384,aw,ah]
+        reference=[left+x*sx,top+y*sy,147*sx,96*sy]
+        row['errorPx']=round(max(abs(a-b) for a,b in zip(projected,reference)),4)
+        need(row['errorPx']<.25,'Ground pivot and isotropic scale '+row['id'])
     report['checks'].append('All 37 lot IDs and hitboxes, 9 decoded passes, exact family and tier per active site')
 
 def city_premium_fresh_native(page,result):
@@ -3163,15 +3168,35 @@ def city_premium_fresh_native(page,result):
         check(page.locator('.city-developed-ground').count()==0,'No legacy pasted foundation layer in outer city')
         outer_passes(page,report)
         check(page.locator('.city-building[data-building-state="built"] .city-building-art>img').evaluate_all('(els)=>els.length>0&&els.every(e=>e.complete&&e.naturalWidth===588&&e.naturalHeight===384)'),'Actual matching 3D site renders on all built plots')
+        page.locator('.toast').first.wait_for(state='hidden',timeout=15000)
         capture(page,path=str(OUT/'map-first-3d-fresh.png'),animations='disabled')
         cam.evaluate('(e)=>e.scrollTop=e.scrollHeight')
         capture(page,path=str(OUT/'map-first-3d-fresh-bottom.png'),animations='disabled')
+        check(cam.evaluate('(e)=>e.scrollTop>0'),'Full-width camera pans to lower sites')
         cam.evaluate('(e)=>e.scrollTop=0')
+        zoom=page.locator('.city174-map-tools [data-action="cityZoom"]')
+        zoom.click()
+        page.mouse.move(5,715)
+        page.locator('.art01-camera.art01-overview').wait_for()
+        page.wait_for_timeout(400)
+        overview={'checks':[]}
+        outer_passes(page,overview)
+        check(overview['projection']['terrain'][2]<report['projection']['terrain'][2],'Overview preserves projected anchors')
+        capture(page,path=str(OUT/'map-first-3d-overview.png'),animations='disabled')
+        zoom.click()
+        page.mouse.move(5,715)
+        page.locator('.art01-camera:not(.art01-overview)').wait_for()
     locked=page.locator('.city-extra-plot[data-building-state="foundation"][data-unlocked="false"]').first
     free=page.locator('.city-extra-plot[data-building-state="foundation"][data-unlocked="true"]').first
     check(locked.locator('.city-plot-lock').count()==1 and locked.evaluate('(e)=>Number(getComputedStyle(e).opacity)>0') and free.locator('.city-building-level').inner_text()=='+','Locked and available lots have distinct actual state markers')
     free.click()
     check(cam.evaluate("(e)=>{let r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),e.scrollTop]}")==base,'Actual plot selection leaves camera stable')
+    if os.getenv('DACKY_CITY_3D_PILOT')=='1':
+        check(page.locator('.city-plot-picker .city-plot-type img').evaluate_all('''async els=>{
+          await Promise.all(els.map(i=>i.decode()));
+          return els.length===4 && els.every(i=>i.src===window.__DACKY_EMBEDDED_ASSETS__['./assets/city-3d-pilot/'+i.parentElement.dataset.building+'-1.png'])
+        }'''),'All four native construction choices use the production models')
+        page.mouse.move(5,715)
     capture(page,path=str(OUT/'map-first-r4-fresh-picker.png'),animations='disabled')
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline clean')
     report['status']='PASS'
@@ -3215,10 +3240,14 @@ def city_immersive_populated_native(page,result):
         check(page.locator('.city-palace-art>img').evaluate("(e)=>{let r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();return r.top>=p.top-1&&r.bottom<=p.bottom+1&&r.left>=p.left-1&&r.right<=p.right+1}"),'Palace artwork fits its visual region')
     page.locator('.art06-zone-tabs [data-zone="outer"]').click()
     if os.getenv('DACKY_CITY_3D_PILOT')=='1':
+        page.mouse.move(5,715)
+        page.wait_for_timeout(500)
+        check(report['populated']['name']=='Triều Ca' and report['populated']['citadel']==12,'Triều Ca level 12 identity confirmed')
         check(page.locator('[data-city-3d="1"]').count()==1,'Developed city uses active Blender pilot')
         check(page.locator('[data-city-reset-terrain]').evaluate('(e)=>e.complete&&e.naturalWidth===2880&&e.naturalHeight===1520'),'Developed terrain loaded at full render resolution')
         outer_passes(page,report)
         check(page.locator('.city-building[data-building-state="built"] .city-building-art>img').evaluate_all('(els)=>els.length>0&&els.every(e=>e.complete&&e.naturalWidth===588&&e.naturalHeight===384)'),'All developed sites use same 3D projection')
+        check(bounds()[2:4]==[1270,486],'Developed full-width viewport')
         capture(page,path=str(OUT/'map-first-3d-populated.png'),animations='disabled')
         page.locator('.art01-camera').evaluate('(e)=>e.scrollTop=e.scrollHeight')
         capture(page,path=str(OUT/'map-first-3d-populated-bottom.png'),animations='disabled')

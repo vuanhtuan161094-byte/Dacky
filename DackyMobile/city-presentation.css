@@ -208,9 +208,18 @@ body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city
  body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174 .city-palace-zone{height:95px!important}
 }
 
-/* Pilot only: matched render scale; keep existing button geometry and z-order. */
+/* The 588 x 384 pass is 147 x 96 in logical map units. All outer lots
+   share height 96. Center the intrinsic aspect ratio independently of the
+   136 / 147 hit widths. Blender projects (0,0,0) to (294,360), leaving
+   24/384 = 6.25% below the actual lot anchor. */
 body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-building .city-building-art>img:not(.p6-building-upgrade){
- width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important;filter:none!important;transform:none!important;
+ position:absolute!important;inset:6.25% auto auto 50%!important;pointer-events:none;
+ width:auto!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;
+ object-fit:contain!important;filter:none!important;transform:translateX(-50%)!important;
 }
 body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-building[data-building-state="foundation"]::before{display:none!important}
 body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-building[data-building-state="built"] .city-building-info b{background:#1c241edb!important;border:0!important;font-size:11px!important;box-shadow:none!important}
+
+body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-extra-plot[data-building-state="building"] .art09-build-timer{bottom:auto!important;top:-5px!important;pointer-events:none}
+body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-extra-plot[data-building-state="building"] .city-building-info{bottom:-7px!important}
+body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-extra-plot[data-building-state="foundation"] .city-building-level{inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important}

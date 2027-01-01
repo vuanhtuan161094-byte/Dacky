@@ -198,14 +198,14 @@ jobs:
           python -m py_compile scripts/render-outer-city-3d.py
           node --check scripts/build.mjs
           python -m py_compile qa/player-00-01-offline.py
-      - name: Reuse verified Blender output during native site diagnosis
-        uses: actions/download-artifact@v4
-        with:
-          name: dacky-outer-city-3d-pilot-0b8fd7fac06a8969717a62367d9dd9e51f227652
-          run-id: 53006066537
-          github-token: ${{ github.token }}
-          path: DackyMobile/qa/recovered
-      - run: mv qa/recovered/city-3d-render qa/city-3d-render
+      - name: Render genuine 3D terrain and editable model master
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          blender --version
+          mkdir -p qa/city-3d-render
+          blender -b -t 4 --python-exit-code 1 -P scripts/render-outer-city-3d.py -- "$PWD/qa/city-3d-render"
+          test -s qa/city-3d-render/Dacky_Outer_City_Pilot.blend
       - name: Build private current city candidate only
         run: |
           python -m pip install Pillow playwright fonttools
