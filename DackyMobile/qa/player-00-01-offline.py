@@ -3106,6 +3106,8 @@ def outer_passes(page,report):
       const sites=await Promise.all([...document.querySelectorAll('.city-extra-plot')].map(async b=>{
         const i=b.querySelector('.city-building-art>img'),[id,family,state]=[b.dataset.plot,b.dataset.type,b.dataset.buildingState];
         const row={id,family,state,lot:rect(b)};
+        if(state==='foundation')row.marker=rect(b.querySelector('.city-building-level'));
+        if(state==='building')row.queue=['.art09-build-timer','.p01-build-progress','.city-building-info b'].map(q=>rect(b.querySelector(q)));
         if(i){await i.decode();const level=Number(b.title.match(/cấp (\d+)/)?.[1]||0);
           Object.assign(row,{level,expected:prefix+family+'-'+(level>=10?2:1)+'.png',actual:Object.keys(assets).find(k=>assets[k]===i.src),
             pixels:[i.naturalWidth,i.naturalHeight],art:rect(i),holder:rect(i.parentElement)});
@@ -3129,9 +3131,15 @@ def outer_passes(page,report):
         if row["state"]=="foundation": expected=[left+x*sx-14,top+y*sy-26,28,28]
         need(max(abs(a-b) for a,b in zip(row['lot'],expected))<1.1,'Lot geometry '+row['id'])
         if row['state']=='foundation':
+            mx,my,mw,mh=row['marker']
+            bx,by,bw,bh=row['lot']
+            need(max(abs(mx+mw/2-bx-bw/2),abs(my+mh/2-by-bh/2))<.5,'Marker centered in existing button '+row['id'])
             need('art' not in row,'Empty plot remains natural')
             continue
         need(row.get('actual') and row['actual']==row['expected'] and row['pixels']==[588,384],'Family, tier and pass for '+row['id'])
+        if 'queue' in row:
+            timer,bar,name=row['queue']
+            need(timer[1]+timer[3]<=bar[1] and bar[1]+bar[3]<=name[1],'Timer, progress and title clear '+row['id'])
         ax,ay,aw,ah=row['art']
         projected=[ax+aw*.5,ay+ah*360/384,aw,ah]
         reference=[left+x*sx,top+y*sy,147*sx,96*sy]

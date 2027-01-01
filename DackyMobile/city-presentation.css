@@ -220,6 +220,8 @@ body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .ci
 body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-building[data-building-state="foundation"]::before{display:none!important}
 body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-building[data-building-state="built"] .city-building-info b{background:#1c241edb!important;border:0!important;font-size:11px!important;box-shadow:none!important}
 
-body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-extra-plot[data-building-state="building"] .art09-build-timer{bottom:auto!important;top:-5px!important;pointer-events:none}
-body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-extra-plot[data-building-state="building"] .city-building-info{bottom:-7px!important}
-body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-extra-plot[data-building-state="foundation"] .city-building-level{inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important}
+body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-extra-plot[data-building-state="building"] .art09-build-timer{bottom:auto!important;top:-9px!important;pointer-events:none}
+body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-extra-plot[data-building-state="building"] .city-building-info{bottom:-11px!important}
+body.native-ui #scene[data-native-view="city"] .city-tcr01.city-reset-r174[data-city-3d="1"] .city-building.city-extra-plot[data-building-state="foundation"][data-occupied="false"] .city-building-level{inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important}
+
+body.native-ui #scene[data-native-view="city"] .city-tcr01[data-city-3d="1"] .city-extra-plot[data-building-state="building"]>.p01-build-progress{top:13px;bottom:auto;left:17%;right:17%;height:4px;min-height:4px}

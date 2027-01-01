@@ -198,7 +198,29 @@ jobs:
           python -m py_compile scripts/render-outer-city-3d.py
           node --check scripts/build.mjs
           python -m py_compile qa/player-00-01-offline.py
+      - name: Reuse matching Outer City master for placement fixes only
+        if: contains(github.event.head_commit.message, '[reuse-outer-50831d5f]')
+        uses: actions/download-artifact@v4
+        with:
+          name: dacky-outer-city-3d-pilot-50831d5f1e2c494a823fe9d80e8cdfde27f39bc7
+          run-id: 53062337805
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/recovered
+      - name: Verify every cached pass and the Blender authoring script
+        if: contains(github.event.head_commit.message, '[reuse-outer-50831d5f]')
+        run: |
+          mv qa/recovered/city-3d-render qa/city-3d-render
+          python - <<'PYTHON'
+          from pathlib import Path
+          import hashlib,json
+          root=Path('qa/city-3d-render')
+          data=json.loads((root/'manifest.json').read_text())
+          def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          assert digest(Path('scripts/render-outer-city-3d.py'))==data['scriptSHA256']
+          assert len(data['files'])==10 and all(digest(root/f['file'])==f['sha256'] for f in data['files'])
+          PYTHON
       - name: Render genuine 3D terrain and editable model master
+        if: "!contains(github.event.head_commit.message, '[reuse-outer-50831d5f]')"
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y blender
