@@ -219,6 +219,14 @@ jobs:
           assert digest(Path('scripts/render-outer-city-3d.py'))==data['scriptSHA256']
           assert len(data['files'])==10 and all(digest(root/f['file'])==f['sha256'] for f in data['files'])
           PYTHON
+      - name: Recover unchanged harvest buildings for river-only adjustment
+        if: contains(github.event.head_commit.message, '[reuse-harvest-sites]')
+        uses: actions/download-artifact@v4
+        with:
+          name: dacky-outer-city-3d-pilot-8faa2f819d43b52a1ecdbd9d2eb354222ce75dc2
+          run-id: 53110412649
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/harvest
       - name: Render genuine 3D terrain and editable model master
         if: "!contains(github.event.head_commit.message, '[reuse-outer-50831d5f]')"
         run: |
@@ -226,7 +234,11 @@ jobs:
           sudo apt-get install -y blender
           blender --version
           mkdir -p qa/city-3d-render
-          blender -b -t 4 --python-exit-code 1 -P scripts/render-outer-city-3d.py -- "$PWD/qa/city-3d-render"
+          options=()
+          if [[ -d qa/harvest/city-3d-render ]]; then
+            options=(--reuse-harvest-sites "$PWD/qa/harvest/city-3d-render")
+          fi
+          blender -b -t 4 --python-exit-code 1 -P scripts/render-outer-city-3d.py -- "$PWD/qa/city-3d-render" "${options[@]}"
           test -s qa/city-3d-render/Dacky_Outer_City_Pilot.blend
       - name: Build private current city candidate only
         run: |

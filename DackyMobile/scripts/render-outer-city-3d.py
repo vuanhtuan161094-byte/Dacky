@@ -248,10 +248,15 @@ def brook(x):
 def shore(x):
     return 28+6*cos(.015*x)+4*sin(.044*x)+21*bell(x,158,65)+22*bell(x,1080,66)+35*bell(x,1433,68)
 def bell(x,c,w):return math.exp(-((x-c)/w)**2)
-def stream(u):
-    return 465+7*sin(u*.013)+6*sin(.023*u+.52)-15*bell(u,445,56)+18*bell(u,730,76)-24*bell(u,1410,78)
 def depth(u):
-    return 9+5*(1+sin(.021*u))+26*bell(u,17,102)+13*bell(u,460,65)+21*bell(u,733,57)+23*bell(u,1390,68)
+    return (10+3.7*sin(.021*u)+25*bell(u,17,93)+6*bell(u,449,39)+4*bell(u,242,34)
+            +12*bell(u,710,47)+22*bell(u,1404,68))
+def stream(u):
+    # Keep the upstream bank below the Y=451 lot row. The wide pools
+    # and backwaters sit between the build sites or beyond their ends.
+    return (471+5*sin(u*.013)+4*sin(.023*u+.52)+8*bell(u,358,56)
+            -3*bell(u,446,31)+12*bell(u,718,51)+4*bell(u,917,47)
+            +10*bell(u,1272,58)-22*bell(u,1412,56))
 def willow(B,u,v,s):
     x,y=world(u,v)
     for k in range(6):
@@ -895,10 +900,28 @@ for name,builder in [('farm',farm),('grove',grove),('mine',mine),('foundryfield'
 scene.render.film_transparent=True
 site=project((0,42/(32*proj),0),4.59375,588,384)
 print('SITE',site,flush=True)
-for (name,tier),c in models.items():
-    c.hide_render=False;c.hide_viewport=False
-    render(name+'-'+str(tier))
-    c.hide_render=True;c.hide_viewport=True
+if '--reuse-harvest-sites' in sys.argv:
+    # A river-only edit. Never accept stale buildings or a different camera.
+    import shutil, subprocess
+    folder=Path(sys.argv[sys.argv.index('--reuse-harvest-sites')+1]).resolve()
+    previous=subprocess.check_output(['git','show','8faa2f819d43b52a1ecdbd9d2eb354222ce75dc2:DackyMobile/scripts/render-outer-city-3d.py'])
+    cache=json.loads((folder/'manifest.json').read_text())
+    assert hashlib.sha256(previous).hexdigest()==cache['scriptSHA256']
+    assert cache['site']==site and cache['blender']==bpy.app.version_string
+    def unchanged(code,channel):
+        return (code[:code.index(channel)],code[code.index('def willow('):code.index("print('SITE'")],
+                code[code.index('rng.seed(73105)\nground()'):])
+    assert unchanged(previous.decode(),'def stream(')==unchanged(Path(__file__).read_text(),'def depth(')
+    expected={f['file']:f['sha256'] for f in cache['files']}
+    for name,tier in models:
+        filename=f'{name}-{tier}.png'
+        assert hashlib.sha256((folder/filename).read_bytes()).hexdigest()==expected[filename]
+        shutil.copyfile(folder/filename,out/filename)
+else:
+    for (name,tier),c in models.items():
+        c.hide_render=False;c.hide_viewport=False
+        render(name+'-'+str(tier))
+        c.hide_render=True;c.hide_viewport=True
 
 rng.seed(73105)
 ground()
