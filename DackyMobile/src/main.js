@@ -535,7 +535,7 @@ function restoreFocusedDraft(draft){
   clock.querySelector('[data-turn-seconds]').textContent=!c.ready?'—':auto?'AUTO':seconds+'s';
   clock.querySelector('[data-turn-caption]').textContent=!c.ready?'Đang giao chiến':r.failed?'Không gửi được · ra lệnh lại':r.pending?'Đang ra lệnh':auto?'Tự ra lệnh từng hiệp':seconds===0?'Hết giờ · tùy cơ':'Thời gian ra lệnh';
   clock.style.setProperty('--turn-left',Math.max(0,r.remaining/turnBudget(c.round))*100+'%');
-  toggle.textContent=auto?'Tự động: Bật':'Thủ công';
+  toggle.textContent=auto?'Lấy lại quyền':'Bật tự động';
   toggle.setAttribute('aria-pressed',String(auto));
  }
  function tickTurnClock(){
@@ -563,6 +563,54 @@ function restoreFocusedDraft(draft){
  setInterval(tickTurnClock,100);
  document.addEventListener('visibilitychange',pauseTurnClock);
  window.addEventListener('pagehide',pauseTurnClock);
+
+// Live input changes the next order only. Existing order/version checks handle submission.
+function prepareOrder(c,choice){
+ const r=turnRecord(c);
+ if(busy||r.pending||!choice||choice.disabled||!uiState.battleDraft)return;
+ if(turnMode(c)){
+  turnModes.set(c.battleKey,false);
+  try{sessionStorage.setItem('dacky-turn-mode:'+c.battleKey,'manual');}catch{}
+  paintTurnClock(c,r,false);
+ }
+ chooseBattleDeck(c.stage,uiState.battleDraft,choice);
+ const selected=uiState.battleDraft.stance;
+ for(const el of c.stage.querySelectorAll('[data-next-stance]'))el.setAttribute('aria-pressed',String(el.dataset.nextStance===selected));
+}
+function orderKey(event){
+ if(event.defaultPrevented||event.repeat||event.altKey||event.metaKey||event.ctrlKey||uiState.opsOpen||
+    event.target.closest?.('input,select,textarea,[contenteditable],dialog')||document.querySelector('.r10-roster-details[open]'))return;
+ const c=turnContext();if(!c)return;
+ const key=event.key.toLowerCase(),slot='qwer'.indexOf(key);
+ const choice=/^[1-5]$/.test(key)?c.stage.querySelectorAll('[data-battle-choice="stance"]')[Number(key)-1]:
+    c.ready&&slot>=0?c.stage.querySelectorAll('[data-battle-choice="artifact-card"]')[slot]:null;
+ if(choice){event.preventDefault();prepareOrder(c,choice);return true;}
+}
+function openQuickViews(){
+ if(!game||document.querySelector('dialog[open],.battle-theater,#modal-root:not(:empty)')||uiState.opsOpen)return;
+ const dialog=document.createElement('dialog');
+ dialog.id='quick-views';dialog.setAttribute('aria-label','Đi nhanh');
+ const query=document.createElement('input');
+ query.type='search';query.placeholder='Tìm màn hình hoặc chức năng…';query.setAttribute('aria-label','Tìm nhanh');
+ const title=document.createElement('h2');title.textContent='Đi nhanh';
+ const close=document.createElement('button');close.textContent='Đóng · Esc';close.onclick=()=>dialog.close();
+ const list=document.createElement('div');
+ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d');
+ for(const [id,,label,description] of NAV){
+  const button=document.createElement('button'),copy=document.createElement('span'),name=document.createElement('b'),hint=document.createElement('small');
+  const art=document.querySelector('#primary-nav [data-view="'+id+'"] .nav-art')?.cloneNode(true);
+  if(art)button.append(art);
+  name.textContent=label;hint.textContent=description;copy.append(name,hint);button.append(copy);
+  button.dataset.search=norm(label+' '+description);button.setAttribute('aria-current',id===activeView?'page':'false');
+  button.onclick=()=>{dialog.close();document.querySelector('#primary-nav [data-view="'+id+'"]')?.click();};
+  list.append(button);
+ }
+ const empty=document.createElement('p');empty.textContent='Không tìm thấy màn hình.';empty.hidden=true;
+ query.oninput=()=>{for(const btn of list.children)btn.hidden=!btn.dataset.search.includes(norm(query.value.trim()));empty.hidden=Boolean(list.querySelector('button:not([hidden])'));};
+ query.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();list.querySelector('button:not([hidden])')?.click();}};
+ dialog.append(close,title,query,list,empty);document.body.append(dialog);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();query.focus();
+}
 
 function renderCurrent(preserveDraft=false) {
   const draft=preserveDraft?captureFocusedDraft():null;
@@ -1210,6 +1258,7 @@ document.body.addEventListener('click', async event => {
   const recruitPane=event.target.closest('[data-open-hero-support]');
   if(recruitPane){uiState.heroSupportOpen=true;uiState.heroPage=0;renderCurrent();return;}
   if(event.target.closest('[data-hero-recruit-search]')){event.preventDefault();applyHeroRecruitFilters();return;}
+  if(event.target.closest('[data-quick-views]')){hudMenuOpen=false;applyHud();openQuickViews();return;}
   const turnToggle=event.target.closest('[data-turn-mode]');
   if(turnToggle){
    const c=turnContext();if(!c)return;
@@ -1217,9 +1266,15 @@ document.body.addEventListener('click', async event => {
    try{sessionStorage.setItem('dacky-turn-mode:'+c.battleKey,next?'auto':'manual');}catch{}
    paintTurnClock(c,r,next);return;
   }
+  const plan=event.target.closest('[data-next-stance]');
+  if(plan){
+   const c=turnContext();
+   if(c&&c.stage.contains(plan))prepareOrder(c,c.stage.querySelector('[data-battle-choice="stance"][data-value="'+plan.dataset.nextStance+'"]'));
+   return;
+  }
   const battleChoice=event.target.closest('[data-battle-choice]');
   if(battleChoice){
-    chooseBattleDeck(battleChoice.closest('.battle-theater'),uiState.battleDraft,battleChoice);
+    const c=turnContext();if(c?.ready&&c.stage.contains(battleChoice))prepareOrder(c,battleChoice);
     return;
   }
   const speedButton=event.target.closest('[data-action="battleSpeed"]');
@@ -1282,7 +1337,7 @@ document.body.addEventListener('click', async event => {
     case 'supplyLand':return launchCommand({mode:'supplyLand',nodeId:button.dataset.node});
     case 'territoryScout':return perform(action,{nodeId:button.dataset.node});
     case 'territoryAbandon':case 'territoryGarrison':case 'territoryRecall':return launchCommand({mode:action,nodeId:button.dataset.node});
-    case 'territoryRaid':case 'territoryCapture':return launchCommand({mode:'march',nodeId:button.dataset.node,territoryOrder:action==='territoryRaid'?'raid':'capture',combatMode:'squad-auto'});
+    case 'territoryRaid':case 'territoryCapture':return launchCommand({mode:'march',nodeId:button.dataset.node,territoryOrder:action==='territoryRaid'?'raid':'capture',combatMode:uiState.combatMode});
     case 'mapCityOpen':uiState.mapCityDestination=button.dataset.node;uiState.mapToolsOpen=false;uiState.mapInspector=true;renderCurrent();return;
     case 'mapCityBack':uiState.mapCityDestination=null;renderCurrent();return;
     case 'mapShrineSelect':{const n=territorySite(button.dataset.node,game);if(!n?.specialMountain)return;uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};uiState.mapInspector=true;renderCurrent();return;}
@@ -1403,7 +1458,7 @@ document.body.addEventListener('click', async event => {
     case 'selectBuzhouRoute':return perform(action,{route:button.dataset.route});
     case 'selectWarGate':return perform(action,{gate:Number(button.dataset.gate)});
     case 'registerStronghold':case 'claimSourceWar':case 'claimStronghold':return perform(action,{});
-    case 'marchSourceEvent':return launchCommand({mode:'march',nodeId:button.dataset.node,sourceEvent:{kind:button.dataset.eventKind,index:Number(button.dataset.eventIndex)},combatMode:'squad-auto'});
+    case 'marchSourceEvent':return launchCommand({mode:'march',nodeId:button.dataset.node,sourceEvent:{kind:button.dataset.eventKind,index:Number(button.dataset.eventIndex)},combatMode:uiState.combatMode});
     case 'claimHeroTitle':return perform(action,{heroId:button.dataset.hero||document.querySelector('[data-v4-title-hero]')?.value,titleId:button.dataset.title});
     case 'unequipGear':case 'unequipArtifact':return perform(action,{heroId:button.dataset.hero,slot:button.dataset.slot});
     case 'setSourceTroops':return perform(action,{heroId:button.dataset.hero,troopId:button.dataset.troop,count:Number(document.querySelector('[data-source-troop="'+button.dataset.hero+':'+button.dataset.troop+'"]')?.value)});
@@ -1446,6 +1501,11 @@ document.body.addEventListener('click', async event => {
       return;
     }
     case 'pveMarch':return launchCommand({mode:'march',nodeId:button.dataset.node,combatMode:uiState.combatMode});
+    case 'battleTakeControl': {
+      const q=game.queues.march;
+      if(!q||q.combatMode!=='auto'||!awaitingBattle(q)||q.battleId!==button.dataset.battleId||q.autoBattle?.round!==Number(button.dataset.round))return;
+      return perform('battleTakeControl',{armyId:q.armyId,armyVersion:q.version,battleId:q.battleId,round:q.autoBattle.round});
+    }
     case 'battleCommand': {
       const c=turnContext();if(!c?.ready||c.round!==Number(button.dataset.round)||turnRecord(c).pending)return;
       try{return perform('battleCommand',{round:c.round,armyId:c.q.armyId,armyVersion:c.q.version,...readBattleDeck(button.closest('.battle-theater'),uiState.battleDraft)});}
@@ -1622,6 +1682,8 @@ document.body.addEventListener('keydown',event=>{
  const armyPin=event.target.closest?.('.map13-army-marker,.map13-destination');if(armyPin&&(event.key==='Enter'||event.key===' ')){event.preventDefault();armyPin.dispatchEvent(new MouseEvent('click',{bubbles:true}));return;}
  if(!game||document.querySelector('dialog[open]'))return;
  const replay=document.querySelector('#modal-root .replay-theater');if(replay){if(event.key==='Escape'){event.preventDefault();replay.querySelector('[data-replay-close]')?.click();}return;}
+ if(event.ctrlKey&&event.key.toLowerCase()==='k'&&!event.repeat){event.preventDefault();openQuickViews();return;}
+ if(orderKey(event))return;
  if(event.key==='Enter'&&event.target?.id==='hero-recruit-query'){event.preventDefault();applyHeroRecruitFilters();return;}
  if(event.key==='F3'&&!event.repeat){event.preventDefault();uiState.opsOpen=!uiState.opsOpen;renderOperations(game,uiState.opsOpen,uiState.opsTab);return;}
  if(event.key==='Escape'&&uiState.opsOpen){uiState.opsOpen=false;renderOperations(game,false,uiState.opsTab);return;}

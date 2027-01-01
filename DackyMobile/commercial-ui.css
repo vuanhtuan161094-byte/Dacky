@@ -3001,3 +3001,109 @@ body.native-ui:not(.battle-mode) #scene[data-native-view="world"] .world-layout.
 
 
 
+
+/* Jade lacquer, gilt borders, vermilion seals. Keep the native viewport and hit boxes. */
+body.native-ui.hud-ready{
+ --dk-ink:#0a191e;--dk-gold:#f3cf8b;--dk-shade:#101d22;--dk-jade:#8ce1bf;
+ --dk-line:#ac946052;--dk-lacquer:linear-gradient(180deg,#233e42,#102428 61%,#0a181e);
+ --dk-edge:inset 0 1px #ffe19a1a,0 4px 14px #020d1480;
+}
+body.native-ui.hud-ready .app-frame .topbar{
+ background:radial-gradient(ellipse at 19% -15%,#33646088,transparent 54%),linear-gradient(110deg,#162e30,#101f26 48%,#0c181f)!important;
+ border-bottom:1px solid #bfa168!important;box-shadow:inset 0 -3px #060e1670,0 3px 10px #050c135c!important;
+}
+body.native-ui.hud-ready .topbar .brand strong{color:#ffda92!important;letter-spacing:.1em;text-shadow:0 2px #542e18,0 0 16px #f3cb7459}
+body.native-ui.hud-ready .topbar .realm-seal{background:linear-gradient(150deg,#b7442d,#702219)!important;border:1px solid #dca46b!important;color:#fff3c6!important}
+body.native-ui.hud-ready #resource-strip .resource-pill{
+ background:linear-gradient(105deg,#35605954,#0a171c96)!important;
+ border:1px solid #7aa29642!important;border-radius:5px!important;
+ box-shadow:inset 0 1px 2px #0b131c99!important;font-variant-numeric:tabular-nums;
+}
+body.native-ui.hud-ready #resource-strip .resource-pill:is(:hover,:focus-visible){border-color:var(--dk-gold)!important;background:#254746!important}
+body.native-ui.hud-ready #resource-strip .resource-pill .resource-value{color:#fff4d6!important}
+body.native-ui.hud-ready #primary-nav.game-dock{
+ background:linear-gradient(180deg,#203639,#0c1c24 78%)!important;border-top:1px solid #ceac6d!important;
+ box-shadow:inset 0 2px #050f1880,0 -4px 18px #05121c66!important;
+}
+body.native-ui.hud-ready #primary-nav.game-dock .nav-item{
+ border:1px solid transparent!important;border-radius:4px!important;
+ background:transparent!important;box-shadow:none!important;color:#d7dfd8!important;position:relative;
+}
+body.native-ui.hud-ready #primary-nav.game-dock .nav-item .nav-label{color:inherit!important;font-weight:600!important;text-shadow:0 1px 2px #000!important}
+body.native-ui.hud-ready #primary-nav.game-dock .nav-item:is([data-view=world],[data-view=library],[data-view=reports]):not(.active){border-left-color:#e2c38a4a!important}
+body.native-ui.hud-ready #primary-nav.game-dock .nav-item:hover{background:linear-gradient(#38696480,#23464140)!important;color:white!important}
+body.native-ui.hud-ready #primary-nav.game-dock .nav-item.active{
+ color:#ffe6af!important;border-color:#b89559!important;background:radial-gradient(ellipse at top,#43816d,#1c4a46 56%,#142c2d)!important;
+ box-shadow:inset 0 2px #ffe6ad,inset 0 -3px #d5a45244!important;
+}
+body.native-ui.hud-ready #primary-nav .active .nav-art{filter:drop-shadow(0 2px 3px #0b171a) drop-shadow(0 0 4px #eacd7877)}
+body.native-ui.hud-ready #primary-nav .nav-counter{background:#b23926!important;border-color:#ffc88a!important;color:white!important}
+body.native-ui.hud-ready #scene :is(.ux28-toolbar,.r3-screen-header,.p2-event-tabs,.city174-dock,.map-side,.b16-barracks .camp-toolbar,.p08-study-header,.hero-workspace-tabs,.r3-inventory .bag-tabs){
+ background:linear-gradient(105deg,#233e41f7,#13262def 58%,#102028f7)!important;border-color:var(--dk-line)!important;
+}
+body.native-ui.hud-ready #scene :is(.ux28-toolbar,.p2-event-tabs,.r3-inventory,.p02-hero-screen,.b16-barracks,.p08-study-screen,.art06-zone-tabs) button:is(.active,[aria-selected=true]):not(:disabled){
+ background-color:#285950!important;border-color:#d5b277!important;color:#ffe7b8!important;box-shadow:inset 0 -2px #eec683!important
+}
+body.native-ui.hud-ready :is(#scene,#ops-center,#wc-command-dialog) :is(.input,input[type=search],select):not(:disabled){border-color:#68898191!important;background-color:#11262c!important;color:#f5ebcd!important;accent-color:#79c8ac}
+body.native-ui.hud-ready :is(#scene,#ops-center,#wc-command-dialog) :is(.panel,.target-card,.activity-card,.source-card,.quest-card,.report-card,.wc-hero,.wc-metrics>span){border-color:#b99f624f!important;box-shadow:inset 0 1px #c7ead409,0 3px 6px #06141933!important}
+body.native-ui.hud-ready :is(#scene,#ops-center,#wc-command-dialog) .button.ghost:not(:disabled){background:linear-gradient(#264346,#182e33)!important;border-color:#839d8880!important;color:#e2eddb!important}
+body.native-ui.hud-ready :is(#scene,#ops-center,#wc-command-dialog) .button:not(.ghost,.danger,:disabled,.disabled),body.native-ui.hud-ready .battle-screen-shell :is(.battle-issue,[data-action=battleTakeControl]){
+ background:linear-gradient(#ffe5a5,#e7bf76 48%,#c1914d)!important;color:#272116!important;
+ border:1px solid #f4ce89!important;border-radius:5px!important;text-shadow:none!important;
+ box-shadow:inset 0 1px #fff3c1,inset 0 -2px #8f5d2c83,0 2px 4px #06101180!important;font-weight:750!important
+}
+body.native-ui.hud-ready :is(#scene,#primary-nav,#ops-center,.topbar,dialog) button:focus-visible{outline:2px solid #97f2d7!important;outline-offset:-3px!important}
+body.native-ui.hud-ready :is(#scene,#primary-nav,#ops-center,.topbar,dialog) button:not(:disabled):active{filter:brightness(1.22)}
+body.native-ui.hud-ready :is(#wc-command-dialog,#quick-views,#hud-menu,.ops-window){
+ background:radial-gradient(ellipse at top left,#244a46,#11252b 58%,#0b191f)!important;border:1px solid #bb9e68!important;
+ box-shadow:inset 0 0 0 3px #13272d,inset 0 0 0 4px #aa965444,0 14px 70px #030a12a6!important;color:#ffedc6
+}
+#quick-views{width:min(760px,92vw);padding:24px;border-radius:12px;max-height:88vh;overflow:auto}
+#quick-views::backdrop{background:#061018b5}
+#quick-views h2{font-size:22px;margin:0 0 14px;color:#ffdc96}
+#quick-views input{width:100%;padding:10px 14px;margin-bottom:12px;color:#fff;background:#071920;border:1px solid #60867c;border-radius:5px}
+#quick-views>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(213px,100%),1fr));gap:7px}
+#quick-views button,body.native-ui #hud-menu .quick-link{background:#223e42;color:#f4eacf;border:1px solid #91835977;padding:8px;cursor:pointer;border-radius:5px}
+#quick-views>button{float:right}
+#quick-views>div button:not([hidden]){display:flex;align-items:center;gap:10px;text-align:left;min-height:70px}
+#quick-views button:is(:hover,[aria-current=page]){background:#2c594e;border-color:#efcd87}
+#quick-views button img,#quick-views .nav-art{width:38px!important;height:38px!important;object-fit:contain}
+#quick-views button small{display:block;font-size:11px;color:#b1cfc7;margin-top:4px}
+body.native-ui.hud-ready #wc-command-dialog [data-wc-field=combatMode]{border:1px solid #d8b472!important;color:#ffe3a1!important}
+body.native-ui.hud-ready .battle-theater.battle-screen-shell .battle-header{
+ background:linear-gradient(105deg,#193b40,#10252c 48%,#34252a)!important;border-bottom:1px solid #b99b60!important;
+}
+body.native-ui.hud-ready .battle-theater.battle-screen-shell .battle-header [data-action=battleTakeControl]{height:32px;padding:0 14px;cursor:pointer}
+body.native-ui.hud-ready .battle-theater.battle-screen-shell .combat-turn-clock{background:#0b1a20!important;border-color:#759b89!important}
+body.native-ui.hud-ready .battle-theater.battle-screen-shell [data-turn-mode][aria-pressed=true]{color:#ffecbc!important;background:#853c26!important;border-color:#eda465!important}
+body.native-ui.hud-ready .battle-theater.battle-screen-shell .combat-order-deck{
+ background:linear-gradient(105deg,#193435,#10252c 56%,#172a30)!important;border-top:1px solid #e5c383!important
+}
+body.native-ui.hud-ready .battle-theater.battle-screen-shell .combat-order-deck :is(.battle-order,.combat-artifact-card,.combat-mode-buttons button,.battle-auto){
+ background:#0c1e26!important;color:#d7e5de!important;border:1px solid #71908869!important;border-radius:5px!important;position:relative;
+}
+body.native-ui.hud-ready .battle-theater.battle-screen-shell .combat-order-deck [data-battle-choice][aria-pressed=true]{
+ background:linear-gradient(#346859,#1a433e)!important;border-color:#ffd78b!important;color:#fff0be!important;box-shadow:inset 0 -2px #e3b465!important
+}
+body.native-ui.hud-ready .battle-screen-shell .combat-order-deck [data-key]::before{
+ position:absolute;content:attr(data-key);top:1px;left:2px;z-index:3;color:#ffdfa0;background:#0a151ee6;border-radius:3px;font:bold 10px/13px system-ui;padding:0 2px;pointer-events:none;
+}
+body.native-ui.hud-ready .battle-theater.battle-screen-shell .combat-artifact-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%!important}
+body.native-ui.hud-ready .battle-theater.battle-screen-shell .combat-artifact-card{
+ width:100%!important;max-width:none!important;display:flex!important;align-items:center!important;gap:4px!important;padding:2px!important;
+}
+body.native-ui.hud-ready .battle-theater.battle-screen-shell .combat-artifact-card .combat-artifact-copy{position:static!important;clip-path:none!important;width:auto!important;min-width:0;height:auto!important;display:block!important;overflow:hidden!important;text-align:left}
+body.native-ui.hud-ready .battle-theater.battle-screen-shell .combat-artifact-card .combat-artifact-copy :is(b,strong){font-size:10px!important;line-height:12px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffe9b1}
+body.native-ui.hud-ready .battle-theater.battle-screen-shell .combat-artifact-card .combat-artifact-copy small{display:none!important}
+body.native-ui.hud-ready .battle-screen-shell .combat-artifact-card .combat-artifact-icon{flex:0 0 40px}
+body.native-ui.hud-ready .battle-screen-shell .battle-issue{font-size:14px!important}
+body.native-ui.hud-ready .battle-screen-shell .battle-auto{cursor:pointer}
+body.native-ui .next-orders{display:none}
+body.native-ui.hud-ready:not(.hud-hide-battleControls) .manual-battle-panel[data-order-playing="1"] .next-orders{
+ grid-row:4;grid-column:1;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--dk-lacquer);color:#ffdda2;
+}
+body.native-ui .manual-battle-panel .combat-order-deck{grid-row:4;grid-column:1}
+body.native-ui .next-orders button{border:1px solid #71877a;border-radius:5px;color:#e9e4ca;background:#10212a;padding:10px 13px;cursor:pointer}
+body.native-ui .next-orders button[aria-pressed=true]{background:#275d50;color:#ffe5a5;border-color:#f7c46a}
+body.native-ui .next-orders small{color:#b5cdc6}
+@media(max-width:1000px){body.native-ui .next-orders small{display:none}body.native-ui .next-orders button{padding:6px}}

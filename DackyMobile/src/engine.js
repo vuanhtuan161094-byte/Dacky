@@ -1928,6 +1928,28 @@ function advanceFieldBattle(state,q,at){
  }
  Object.assign(state,finishProductMarch(state,at).state);
 }
+// Take over at a round boundary only. Never replace an exchange already shown.
+function takeFieldCommand(s,now,action){
+ const q=s.queues.march,flow=q?.autoBattle;
+ if(!q?.combatV13||q.combatMode!=='auto'||!q.arrivedAt||!q.battleInput||
+    !['PREPARING','FIGHTING'].includes(q.phase)||!flow||q.battleId!==action.battleId||
+    !action.armyId||action.armyId!==q.armyId||action.armyVersion!==q.version||
+    flow.round!==action.round||flow.round>=flow.durations.length||now>=q.finishAt||
+    g03TargetChanged(s,q))throw Error('Trận đã đổi trạng thái. Hãy kiểm tra lại quân lệnh.');
+ const {input,battle}=autoFieldProjection(s,q);
+ if(flow.round>=battle.rounds.length)throw Error('Hiệp cuối đã diễn ra.');
+ const session=combat().runtime.session(input);
+ for(let i=0;i<flow.round;i++)session.step({});
+ const prefix=session.snapshot();
+ if(prefix.finished||JSON.stringify(prefix.result?.rounds??[])!==JSON.stringify(battle.rounds.slice(0,flow.round)))
+   throw Error('Không thể chuyển chỉ huy mà vẫn giữ nguyên các hiệp đã đánh.');
+ q.battleCommands=prefix.commands;
+ q.combatMode='manual';
+ q.finishAt=q.arrivedAt;
+ delete q.phase;
+ delete q.autoBattle;
+ note(s,'Đã nhận quyền chỉ huy từ hiệp '+(flow.round+1)+'.');
+}
 function stepManualBattle(state, now, command=null, automatic=false) {
   const q=state.queues?.march;
   if(!q||q.combatMode!=='manual'||!q.combatV13)throw new Error('Không có trận thủ công đang chờ mệnh lệnh.');
@@ -2545,7 +2567,7 @@ function doG03Action(base,a,now){
  if(a.type==='redeployArmy')return g03Redeploy(s,a,now,deploymentCapacity(s));
  if(a.type==='march'){const {origin,party}=g03ValidateDispatch(s,a,deploymentCapacity(s)),cost=marchEnergyCost(s,a);assertMilitaryEnergy(s,party,cost);const q=g03Scope(s,{origin,party},x=>{doActionCore(x,a,now,true);});if(!q)throw Error('G03_DISPATCH_MISSING');g03Begin(s,q,origin,now,a.extraRations);farmDebitStart(s,q,now);payMilitaryEnergy(s,q.commanderIds,cost,now);return g03View(s);}
  if(a.type==='duel'&&a.mode!=='mountain'&&a.mode!=='buzhou'&&s.settings.combatV13)return runFreeTower(s,a,now);
- if(['battleCommand','battleAuto','confirmOccupation','cancelOccupation'].includes(a.type)){
+ if(['battleTakeControl','battleCommand','battleAuto','confirmOccupation','cancelOccupation'].includes(a.type)){
   const q=g03Order(s,a.armyId,a.armyVersion);if(g03CancelStaleOccupation(s,q,now,p03ReturnLeg))return g03View(s);g03OriginLost(s,q,now,p03ReturnLeg);const before={...q};if(q.phase==='STRANDED')throw Error('Đạo quân đang mắc kẹt');const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId))))throw Error('Thành hồi quân đã mất');
   g03Consume(q,now);const out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>{doActionCore(x,a,now,true);});return g03Finish(s,before,out,now,p03ReturnLeg);
  }
@@ -3306,6 +3328,7 @@ function doActionCore(state, action, now, prepared=false) {
       note(s, `Học viện bắt đầu nghiên cứu ${t.name}.`);
       break;
     }
+    case 'battleTakeControl':takeFieldCommand(s,now,action);break;
     case 'battleCommand': {
       const q=s.queues.march;
       if(Number(action.round)!==(q?.battleCommands?.length??0)+1)throw new Error('Mệnh lệnh đã cũ; hãy xem lại hiệp hiện tại.');

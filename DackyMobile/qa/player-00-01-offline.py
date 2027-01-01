@@ -3275,6 +3275,83 @@ def city_immersive_populated_native(page,result):
     report['status']='PASS'
 
 
+def command_hud_native(page,result):
+    page.locator('form[data-form="new-game"]').wait_for(timeout=60000)
+    page.locator('#new-city-name').fill('Triều Ca')
+    page.locator('form[data-form="new-game"] button').click()
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    nav=page.locator('#primary-nav [data-view]')
+    ids=nav.evaluate_all('els=>els.map(e=>e.dataset.view)')
+    need(len(set(ids))==13,'13 native views')
+    result['views']=[]
+    for key in ids:
+        page.locator('#primary-nav [data-view="'+key+'"]').click(timeout=9000)
+        page.mouse.move(2,65)
+        page.wait_for_timeout(420)
+        result['views'].append(page.locator('#primary-nav [data-view].active').first.get_attribute('data-view'))
+        capture(page,path=str(OUT/('view-'+key+'.png')))
+    need(ids==result['views'],'Navigation state')
+    page.keyboard.press('Control+k')
+    page.locator('#quick-views input').wait_for(timeout=5000)
+    capture(page,path=str(OUT/'quick.png'))
+    page.locator('#quick-views input').fill('than tien')
+    page.keyboard.press('Enter')
+    page.locator('#primary-nav [data-view=heroes].active').wait_for(timeout=5000)
+    world_map_first_native(page,result)
+
+
+def control_dispatch(page,dialog,report,check,at):
+    from datetime import datetime, timezone
+    mode=dialog.locator('[data-wc-field=combatMode]')
+    check(mode.input_value()=='squad','Manual command default')
+    mode.select_option('squad-auto')
+    dialog.locator('[data-wc-confirm]').click(timeout=10000)
+    dialog.wait_for(state='hidden',timeout=10000)
+    state="JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active"
+    page.wait_for_function('()=>Object.keys('+state+').length===1',timeout=9000)
+    arrival=page.evaluate('Object.values('+state+')[0].finishAt')
+    page.clock.set_fixed_time(datetime.fromtimestamp((arrival+100)/1000,timezone.utc))
+    page.locator('[data-action="opsBattle"]:visible').first.click(timeout=12000)
+    take=page.locator('[data-action="battleTakeControl"]')
+    take.wait_for(timeout=10000)
+    capture(page,path=str(OUT/'battle-prepare.png'))
+    take.click()
+    ready="document.querySelector('.manual-battle-panel .r10-battle-canvas')?.dataset.ready==='1' && document.querySelector('.manual-battle-panel')?.dataset.orderPlaying==='0'"
+    page.wait_for_function('()=>'+ready,timeout=30000)
+    page.keyboard.press('2')
+    stance=page.locator('[data-battle-choice=stance][aria-pressed=true]')
+    check(stance.get_attribute('data-value')=='assault','Keyboard stance')
+    page.keyboard.press('q')
+    page.keyboard.press('w')
+    deck=page.locator('.combat-order-deck')
+    picks=json.loads(deck.get_attribute('data-selection'))
+    check(len(picks)==2,'Two real artifacts')
+    capture(page,path=str(OUT/'battle-plan.png'))
+    page.locator('[data-action="battleCommand"]').click()
+    draft=page.locator('[data-next-stance=guard]')
+    draft.click(timeout=12000)
+    check(draft.get_attribute('aria-pressed')=='true','Plan during playback')
+    capture(page,path=str(OUT/'battle-live.png'))
+    page.wait_for_function('()=>'+ready,timeout=40000)
+    check(stance.get_attribute('data-value')=='guard','Draft retained across animation')
+    commands=page.evaluate('Object.values('+state+')[0].battleCommands')
+    check(len(commands)==1 and commands[0]['stance']=='assault' and [commands[0]['artifactId'],commands[0]['artifactId2']]==picks,'Exactly one submitted turn with ordered casts')
+    report['turn1']=commands
+    capture(page,path=str(OUT/'battle-next.png'))
+    page.locator('[data-action="battleCommand"]').click()
+    page.wait_for_function('()=>Object.values('+state+')[0]?.battleCommands?.length===2 || !!document.querySelector(".replay-theater")',timeout=18000)
+    if not page.locator('.replay-theater').count():
+        check(page.evaluate('Object.values('+state+')[0].battleCommands[1].stance')=='guard','Second turn persists')
+        page.wait_for_function('()=>'+ready,timeout=40000)
+        page.locator('[data-action="battleAuto"]').click()
+    page.locator('.replay-theater').wait_for(timeout=10000)
+    page.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).combatReceipts.length===1",timeout=10000)
+    capture(page,path=str(OUT/'battle-replay.png'))
+    check(not page.locator('.replay-theater [data-action="battleCommand"]').count(),'No command on a settled replay')
+    check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Isolated browser clean')
+    report['status']='PASS'
+
+
 def world_map_first_native(page,result):
     from datetime import datetime, timezone
     report={"status":"FAIL","checks":[]};result["worldMapFirst"]=report
@@ -3282,10 +3359,14 @@ def world_map_first_native(page,result):
         need(ok,label);report["checks"].append(label)
     at=int(datetime.now(timezone.utc).timestamp()*1000)
     fixture=json.loads(subprocess.check_output(["node","--input-type=module","-e","""import {createNewGame,doAction} from './src/engine.js';
-import {TROOPS} from './src/catalog.js';
+import {TROOPS,ITEMS} from './src/catalog.js';
 import {territoryFind,TERRITORY_HOME} from './src/territory-r5.js';
 const at=Number(process.argv[1]),s=createNewGame('Xuất chinh QA',at),h=s.heroes[0],t=TROOPS.find(t=>String(t.mobileSourceId)==='1000');
-const next=doAction(s,{type:'setSourceTroops',heroId:h.id,troopId:t.id,count:s.army[t.id]},at);
+let next=doAction(s,{type:'setSourceTroops',heroId:h.id,troopId:t.id,count:s.army[t.id]},at);
+if(process.env.DACKY_PLAYER_SCOPE==='command-hud')for(const [k,n] of ['5061','5040'].entries()){
+ const item=ITEMS.find(i=>String(i.mobileSourceId)===n&&i.type==='pháp bảo'&&s.items.includes(i.id));
+ next=doAction(next,{type:'equip',heroId:h.id,itemId:item.id,slot:k?'artifact2':'artifact'},at);
+}
 const target=territoryFind('forest',3,TERRITORY_HOME.x,TERRITORY_HOME.y,null,next)||territoryFind('flat',1,TERRITORY_HOME.x,TERRITORY_HOME.y,null,next);
 if(!target)throw Error('No legal test target');console.log(JSON.stringify({save:next,hero:h.id,col:target.mapCol,row:target.mapRow,count:s.army[t.id]}));""",str(at)],text=True))
     page.clock.set_fixed_time(datetime.fromtimestamp(at/1000,timezone.utc))
@@ -3333,6 +3414,7 @@ if(!target)throw Error('No legal test target');console.log(JSON.stringify({save:
     page.wait_for_function("()=>document.querySelector('[data-wc-output]')?.innerText.includes('Quân số')",timeout=15000)
     report['dispatchQuote']=dialog.locator('[data-wc-output]').inner_text()
     capture(page,path=str(OUT/'map-first-dispatch.png'),animations='disabled')
+    if os.getenv('DACKY_PLAYER_SCOPE')=='command-hud':return control_dispatch(page,dialog,report,check,at)
     dialog.locator('[data-wc-close]').first.click()
     check(bounds()==base,'Closing dispatch preserves world viewport')
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline runtime clean')
@@ -3383,7 +3465,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-map-first':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'command-hud':
+                    result['scope']='command-hud'
+                    command_hud_native(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-map-first':
                     result['scope']='city-map-first'
                     # City geometry and demolition engine already passed CI52940804175; capture compact queue and current world interaction.
                     if os.getenv('DACKY_CITY_POPULATED_ONLY')=='1':city_immersive_populated_native(page,result)
@@ -3653,7 +3739,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'city-map-first':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'command-hud':
+    if result['status']!='PASS' or result.get('worldMapFirst',{}).get('status')!='PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-map-first':
     if result['status']!='PASS' or result.get('cityMapFirst',{}).get('status')!='PASS' or (os.getenv('DACKY_CITY_RESET')!='1' and result.get('worldMapFirst',{}).get('status')!='PASS'):
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'rare-training-native':
