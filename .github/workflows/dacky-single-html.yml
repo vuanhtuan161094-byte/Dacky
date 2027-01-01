@@ -388,3 +388,62 @@ jobs:
             DackyMobile/qa/player-00-01-evidence/map-first-*.png
             DackyMobile/qa/city-3d-render/
           if-no-files-found: warn
+
+  imperial-masterplan:
+    if: contains(github.event.head_commit.message, '[imperial-masterplan]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Preserve all gameplay and existing source assets
+        run: |
+          git -C .. diff --exit-code 73d195ed4df2759c5c7296a0d6d9199156d8e635 HEAD -- . ':(exclude)DackyMobile/art-masters/imperial-masterplan/inner1-layout.json' ':(exclude)DackyMobile/scripts/render-imperial-masterplan.py' ':(exclude)DackyMobile/docs/IMPERIAL_CITY_MASTERPLAN_RESET.md' ':(exclude).github/workflows/dacky-single-html.yml'
+          python -m py_compile scripts/render-imperial-masterplan.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: dacky-practical-campaign-2a37781f75ed252136d0470b61051375a862512e
+          run-id: 52928324303
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/imperial-earned
+      - name: Read actual fresh and earned occupancy without mutating state
+        run: |
+          mapfile -t matches < <(find qa/imperial-earned -type f -name earned-checkpoint.json)
+          test "${#matches[@]}" -eq 1
+          echo '05c60eed37246a29e362a86712eeb15c8f4bb960a1fc7b86ebf41dc81dcb8631  '"${matches[0]}" | sha256sum -c -
+          export EARNED_PATH="${matches[0]}"
+          mkdir -p qa/imperial-proof
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createNewGame,cityPlotRecord} from './src/engine.js';
+          const cp=JSON.parse(readFileSync(process.env.EARNED_PATH,'utf8'));
+          const layout=JSON.parse(readFileSync('art-masters/imperial-masterplan/inner1-layout.json','utf8')).anchors;
+          const src=readFileSync('src/ui.js','utf8');
+          const original=JSON.parse(src.match(/const P01_INNER_ANCHORS=Object.freeze\((\{.*?\})\);/)[1]);
+          assert.deepEqual(Object.keys(layout).sort(),Object.keys(original).sort());
+          assert.equal(cp.day,197);assert.equal(cp.state.version,4);assert.equal(cp.state.levels.citadel,12);
+          function snapshot(s){return {saveVersion:s.version,name:s.profile.name,citadel:s.levels.citadel,plots:Object.fromEntries(Object.keys(layout).map(id=>[id,['citadel','wall'].includes(id)?{buildingId:id,level:s.levels[id]}:cityPlotRecord(s,id)]))}}
+          writeFileSync('qa/imperial-proof/snapshots.json',JSON.stringify({fresh:snapshot(createNewGame('Triều Ca',cp.now)),developed:snapshot(cp.state)},null,2));
+          JS
+      - name: Render one editable imperial composition study
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          blender -b -t 4 --python-exit-code 1 -P scripts/render-imperial-masterplan.py -- "$PWD/qa/imperial-proof" "$PWD/qa/imperial-proof/snapshots.json"
+          test -s qa/imperial-proof/Dacky_Imperial_Inner1.blend
+          test -s qa/imperial-proof/imperial-inner1-fresh.png
+          test -s qa/imperial-proof/imperial-inner1-developed.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dacky-imperial-masterplan-${{ github.sha }}
+          path: DackyMobile/qa/imperial-proof/
+          if-no-files-found: warn
