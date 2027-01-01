@@ -6,15 +6,61 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "716a31e873c82bee4ae34ef10c5d593d71dd70fe",
-  "scope": "CI482 native territorial warning accepted; CI480 complete earned route reviewed and policy/economy bottlenecks classified",
-  "nextAction": "Correct only the existing player policy (civilian/gold reservation, independent idle hero cultivation, D07 objective priority, legal mixed squads) before another earned run. Preserve product design and finish remaining coverage.",
+  "baseHead": "eb9c9b96e1ee1f4614010bd954ed00a04812c9ce",
+  "scope": "Dacky R3.1 • combat theo hiệp, HUD 13 màn, Nội thành I/II và Ngoại thành • chờ duyệt mỹ thuật",
+  "nextAction": "Dừng chờ chủ dự án duyệt. Bản HTML #148 có SHA256 cc76a3c3ecf03c506c7008f8624b593b2e9506a2d41ecc91cf7d50176836a310. Chromium 1280×720, 48 ảnh, 95 vị trí, bản lưu ngày 197, đổi tướng khi đang đánh và xác nhận hiệp sau. Nguồn Blender và các lớp từ #147. Không tự khóa, phát hành hoặc merge.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51727594092",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51729895806"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53154607389",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53154607389/artifacts/18407369906",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53154607389/artifacts/18408026341",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53153396149/artifacts/18407920310",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53154607312"
   ],
   "blockers": [
-    "127/138 scoped, 11 open. CI480 campaign IV, zero cultivation, zero Buzhou; policy defects confound balance. Combat fixture over capacity. Final HTML HOLD."
+    "CI #621 dừng tại phép so với eed6bee. Cả 63 khác biệt trong assets và src/combat có từ trước R3. Chưa đổi chuẩn kiểm tra.",
+    "Save v4 Triều Ca cấp 12 có 25 công trình Nội thành I, 0 ở Nội thành II và 4 ở Ngoại thành. Kiến trúc Nội thành vẫn dùng ảnh R6. Chưa duyệt mỹ thuật."
+  ],
+  "watched": [
+    {
+      "path": ".github/workflows/dacky-single-html.yml",
+      "blob": "8d2786fadd5366cf6f50d68b7e4363266a411e79"
+    },
+    {
+      "path": "DackyMobile/city-presentation.css",
+      "blob": "5b12445c289adce66b7a65a8214b9516690cf113"
+    },
+    {
+      "path": "DackyMobile/commercial-ui.css",
+      "blob": "6011c1a6d29cac9e3d52ad1561c2adab1b1cc6bb"
+    },
+    {
+      "path": "DackyMobile/qa/player-00-01-offline.py",
+      "blob": "2b81e537e390beb7ef1142d5f1d77240e2106d6f"
+    },
+    {
+      "path": "DackyMobile/scripts/build.mjs",
+      "blob": "8e84a3113c41edd778cd8dba6a543b55734f258d"
+    },
+    {
+      "path": "DackyMobile/src/battle-canvas.js",
+      "blob": "6b248aebf0cfedf79c23e89ae67f0220b518b00b"
+    },
+    {
+      "path": "DackyMobile/src/battle-command-ui.js",
+      "blob": "5bfcfbdf6504056dfd76a36a91cd2b22e117642f"
+    },
+    {
+      "path": "DackyMobile/src/main.js",
+      "blob": "a796128f4db188070159b82b5c54c0e497e157ce"
+    },
+    {
+      "path": "DackyMobile/src/ui.js",
+      "blob": "c1ec6cc259f929818adf00191b0bdda7fb2c29bb"
+    },
+    {
+      "path": "DackyMobile/scripts/render-inner-city-3d.py",
+      "blob": "c8eaf37b6ff35355733179842716a9d2fdf8e05b"
+    }
   ]
 }
 ```
