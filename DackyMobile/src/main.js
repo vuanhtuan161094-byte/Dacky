@@ -1271,7 +1271,7 @@ document.body.addEventListener('click', async event => {
   const proxy=event.target.closest('[data-plan-slot],[data-plan-leader]');
   if(proxy){
    const c=turnContext();
-   if(!c||!c.stage.contains(proxy)||c.stage.dataset.orderPlaying!=='1')return;
+   if(!c||!c.stage.contains(proxy)||(!c.ready&&c.stage.dataset.orderPlaying!=='1'))return;
    const slot=proxy.dataset.planSlot,kind=slot==null?'switch':'artifact-card';
    prepareOrder(c,c.stage.querySelectorAll('[data-battle-choice="'+kind+'"]')[Number(slot??proxy.dataset.planLeader)]);
    return;

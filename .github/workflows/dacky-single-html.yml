@@ -88,6 +88,32 @@ jobs:
           assert len(data['files'])==10 and all(digest(root/f['file'])==f['sha256'] for f in data['files'])
           PYTHON
           echo "DACKY_CITY_3D_PILOT=1" >> "$GITHUB_ENV"
+      - name: Reuse verified courtyard passes on a presentation-only revision
+        if: contains(github.event.head_commit.message, '[court-cache]')
+        uses: actions/download-artifact@v4
+        with:
+          name: dacky-two-districts-7af34604d85e0e7cb250ded1703f10fa3c9a4f08
+          run-id: 53153396149
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/city-3d-render
+      - name: Match both cached districts and gameplay to their exact sources
+        if: contains(github.event.head_commit.message, '[court-cache]')
+        run: |
+          git -C .. diff --exit-code 7af34604d85e0e7cb250ded1703f10fa3c9a4f08 HEAD -- DackyMobile/src/engine.js DackyMobile/src/combat DackyMobile/assets DackyMobile/scripts/render-outer-city-3d.py DackyMobile/scripts/render-inner-city-3d.py
+          python - <<'PYTHON'
+          import hashlib,json
+          from pathlib import Path
+          folder=Path('qa/city-3d-render')
+          def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          court=json.loads((folder/'inner-manifest.json').read_text())
+          outer=json.loads((folder/'manifest.json').read_text())
+          assert digest(Path('scripts/render-inner-city-3d.py'))==court['source']
+          assert digest(Path('scripts/render-outer-city-3d.py'))==court['shared']==outer['scriptSHA256']
+          assert len(court['files'])==3 and all(digest(folder/n)==sha for n,sha in court['files'].items())
+          assert len(outer['files'])==10 and all(digest(folder/f['file'])==f['sha256'] for f in outer['files'])
+          PYTHON
+          echo "DACKY_CITY_3D_PILOT=1" >> "$GITHUB_ENV"
+          echo "DACKY_COURT_REVIEW=1" >> "$GITHUB_ENV"
       - name: Compose editable court layers with the pinned river projection
         if: contains(github.event.head_commit.message, '[court-review]')
         run: |
@@ -142,14 +168,14 @@ jobs:
           python -m pip install playwright fonttools
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=command-hud "$(command -v python)" qa/player-00-01-offline.py
       - uses: actions/download-artifact@v4
-        if: contains(github.event.head_commit.message, '[court-review]')
+        if: contains(github.event.head_commit.message, '[court-review]') || contains(github.event.head_commit.message, '[court-cache]')
         with:
           name: dacky-practical-campaign-2a37781f75ed252136d0470b61051375a862512e
           run-id: 52928324303
           github-token: ${{ github.token }}
           path: DackyMobile/qa/r3-earned
       - name: Existing offline Chromium city scope with exact populated save
-        if: contains(github.event.head_commit.message, '[court-review]')
+        if: contains(github.event.head_commit.message, '[court-review]') || contains(github.event.head_commit.message, '[court-cache]')
         run: |
           cp qa/player-00-01-evidence/00.01-receipt.json qa/player-00-01-evidence/command-receipt.json
           mapfile -t matches < <(find qa/r3-earned -type f -name earned-checkpoint.json)
@@ -159,7 +185,7 @@ jobs:
           mkdir -p qa/player-00-01-evidence
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first DACKY_CITY_RESET=1 DACKY_COURT_REVIEW=1 DACKY_CITY_ART_R4=1 DACKY_CITY_3D_PILOT=1 "$(command -v python)" qa/player-00-01-offline.py
           cp qa/player-00-01-evidence/00.01-receipt.json qa/player-00-01-evidence/r4-fresh-receipt.json
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first DACKY_CITY_RESET=1 DACKY_COURT_REVIEW=1 DACKY_CITY_ART_R4=1 DACKY_CITY_3D_PILOT=1 DACKY_CITY_POPULATED_ONLY=1 DACKY_CITY_POPULATED="$DACKY_CITY_POPULATED" "$(command -v python)" qa/player-00-01-offline.py
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=city-map-first DACKY_CITY_RESET=1 DACKY_COURT_REVIEW=1 DACKY_CITY_ART_R4=1 DACKY_CITY_3D_PILOT=1 DACKY_EARNED_SWITCH=1 DACKY_CITY_POPULATED_ONLY=1 DACKY_CITY_POPULATED="$DACKY_CITY_POPULATED" "$(command -v python)" qa/player-00-01-offline.py
       - name: Retain HUD views and live command evidence
         if: always() && contains(github.event.head_commit.message, '[command-hud]')
         uses: actions/upload-artifact@v4

@@ -3294,8 +3294,53 @@ def city_immersive_populated_native(page,result):
     page.locator('.city-management-drawer > summary').click()
     page.locator('#native-city-tab-queue').click(timeout=15000)
     capture(page,path=str(OUT/'map-first-populated-queue.png'),animations='disabled')
+    if os.getenv('DACKY_EARNED_SWITCH')=='1':earned_switch(page,cp,report,check)
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline runtime clean')
     report['status']='PASS'
+
+
+def earned_switch(page,cp,report,check):
+    # Only legitimate actions on an isolated copy, after all untouched city captures.
+    from datetime import datetime,timezone
+    scenario=json.loads(subprocess.check_output(['node','--input-type=module','-e',"""
+import {doAction,advance} from './src/engine.js';
+import {territoryFind,TERRITORY_HOME} from './src/territory-r5.js';
+import {readFileSync} from 'node:fs';
+let s=JSON.parse(readFileSync(0,'utf8'));
+const at=s.lastTickAt;
+for(const [heroId,troopId] of [['hero-13','troop-06'],['hero-124','troop-02']])
+ s=doAction(s,{type:'setSourceTroops',heroId,troopId,count:7},at);
+const n=territoryFind('forest',6,TERRITORY_HOME.x,TERRITORY_HOME.y,null,s);
+const g=doAction(s,{type:'march',nodeId:n.id,territoryOrder:'raid',sourceOwned:true,commanderIds:['hero-13','hero-124'],combatMode:'squad'},at);
+console.log(JSON.stringify(advance(g,g.queues.march.finishAt).state));
+"""],input=json.dumps(cp['state']),text=True))
+    game_url=page.url.split('#')[0]
+    page.goto('about:blank')
+    page.add_init_script("if(location.protocol==='file:')localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(scenario))+")")
+    page.clock.set_fixed_time(datetime.fromtimestamp((scenario['lastTickAt']+100)/1000,timezone.utc))
+    page.goto(game_url+'#city',wait_until='domcontentloaded',timeout=90000)
+    stage=page.locator('.manual-battle-panel')
+    ready="""n=>{const s=document.querySelector('.manual-battle-panel');return s?.dataset.turnRound===String(n)&&s.dataset.orderPlaying==='0'&&s.querySelector('.r10-battle-canvas')?.dataset.ready==='1'}"""
+    page.wait_for_function(ready,arg=1,timeout=30000)
+    check(stage.locator('[data-plan-leader]').count()==2,'Two real commanders available')
+    page.keyboard.press('4')
+    stage.locator('[data-battle-choice="artifact-mode"][data-value="none"]').click(timeout=5000)
+    stage.locator('[data-action="battleCommand"]').click()
+    stage.locator('[data-plan-leader="1"]').click(timeout=8000)
+    check(stage.get_attribute('data-order-playing')=='1','Commander drafted during real combat')
+    page.mouse.move(1,1)
+    page.wait_for_timeout(450)
+    capture(page,path=str(OUT/'battle-switch-draft.png'))
+    page.wait_for_function(ready,arg=2,timeout=30000)
+    check(stage.locator('[data-plan-leader="1"]').get_attribute('aria-pressed')=='true','Swap retained in ready state')
+    capture(page,path=str(OUT/'battle-switch-order.png'))
+    stage.locator('[data-action="battleCommand"]').click()
+    page.wait_for_function(ready,arg=3,timeout=35000)
+    order=page.evaluate("Object.values(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active).find(q=>q.commanderIds?.includes('hero-124')).battleCommands")
+    check(len(order)==2 and order[1]['switchTo']=='hero-124' and not order[1].get('artifactId') and not order[1].get('artifactId2'),'One commander switch, both casts clear')
+    check(stage.locator('.combat-order-deck').get_attribute('data-active-commander')=='hero-124','Replacement is active next turn')
+    report['earnedOrders']=order
+    capture(page,path=str(OUT/'battle-switch-confirmed.png'))
 
 
 def verify_field_history(fixture,result):

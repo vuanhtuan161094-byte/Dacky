@@ -3242,3 +3242,19 @@ body.native-ui.hud-ready:not(.hud-hide-battleControls) .manual-battle-panel[data
 .next-orders button[aria-pressed=true]{box-shadow:inset 0 -2px #efbd70}
 @media(max-width:1150px){.next-orders .r3-plan-row button{font-size:11px!important;padding-inline:5px!important}.next-orders .r3-plan-loadout button{width:29px;height:29px}.next-orders .r3-prep small{display:none}}
 @media(prefers-reduced-motion:reduce){html[lang=vi] body.native-ui .battle-theater .battle-screen-r1.p5-premium-field>.fidelity-arena{scale:1;translate:none}}
+
+/* Keep the active roster accessible in both planning and ready states. */
+html[lang=vi] body.native-ui.hud-ready .manual-battle-panel.battle-screen-shell .battle-header{position:relative!important}
+html[lang=vi] body.native-ui.hud-ready .manual-battle-panel .battle-header .r3-leaders{
+ position:absolute;left:20%;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:4px;max-width:22%;overflow:auto;scrollbar-width:thin;z-index:5
+}
+html[lang=vi] body.native-ui.hud-ready .manual-battle-panel .battle-header .r3-leaders>small{font:600 11px/1.18 system-ui;color:#efd49a;min-width:64px;letter-spacing:0}
+html[lang=vi] body.native-ui.hud-ready .manual-battle-panel :is(.r3-leaders,.next-orders .r3-plan-loadout) button:is([data-plan-slot],[data-plan-leader]){
+ position:relative;display:grid;place-items:center;padding:1px!important;flex:0 0 38px;width:38px!important;height:38px!important;min-height:0!important;overflow:hidden;background:#102529;border:1px solid #698e8d;border-radius:6px;cursor:pointer
+}
+html[lang=vi] body.native-ui.hud-ready .manual-battle-panel :is(.r3-leaders,.next-orders .r3-plan-loadout) button:is([data-plan-slot],[data-plan-leader])>img{
+ display:block!important;width:33px!important;height:33px!important;min-width:0!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important
+}
+html[lang=vi] body.native-ui.hud-ready .manual-battle-panel :is(.r3-leaders,.next-orders .r3-plan-loadout) button[aria-pressed=true]{border-color:#ffda7f!important;box-shadow:inset 0 -3px #faca66;background:#22534e}
+html[lang=vi] body.native-ui.hud-ready .manual-battle-panel :is(.r3-leaders,.next-orders .r3-plan-loadout) button:disabled{opacity:.55;cursor:default}
+@media(max-width:960px){html[lang=vi] body.native-ui.hud-ready .manual-battle-panel .battle-header .r3-leaders{display:none}}

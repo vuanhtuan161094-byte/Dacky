@@ -115,7 +115,7 @@ export function syncBattleDeck(root,draft){
  if(plan){
   const switches=deck.querySelectorAll('[data-battle-choice="switch"]');
   const spells=cards(deck);
-  for(const button of plan.querySelectorAll('[data-plan-slot],[data-plan-leader]')){
+  for(const button of root.querySelectorAll('[data-plan-slot],[data-plan-leader]')){
    const slot=button.dataset.planSlot;
    const ref=slot==null?switches[Number(button.dataset.planLeader)]:spells[Number(slot)];
    button.disabled=!ref||ref.disabled;
@@ -128,7 +128,10 @@ export function syncBattleDeck(root,draft){
    }else button.title=ref.title;
   }
   const status=plan.querySelector('[data-plan-summary]');
-  status.textContent=switching?'Đổi tướng · mất một lượt':selected.length?'MP '+(mp-sum)+' / '+mp+' · '+selected.length+' pháp bảo':challenge?'Đấu pháp':draft.mode==='auto'?'Pháp bảo tự chọn':'Không thi triển';
+  const available=spells.some(b=>b.dataset.eligible==='1');
+  const equipped=spells.filter(b=>b.dataset.cost&&b.dataset.value);
+  const low=equipped.length&&equipped.every(b=>Number(b.dataset.cost)>mp);
+  status.textContent=switching?'Đổi tướng · mất một lượt':selected.length?'MP '+(mp-sum)+' / '+mp+' · '+selected.length+' pháp bảo':challenge?'Đấu pháp':low?'Còn '+mp+' MP · Không đủ MP':!available?'Không có pháp bảo khả dụng':draft.mode==='auto'?'Pháp bảo tự chọn':'Không thi triển';
  }
  deck.dataset.selection=JSON.stringify(selected);
  deck.dataset.projectedMp=selected.length?String(mp-sum):'';
