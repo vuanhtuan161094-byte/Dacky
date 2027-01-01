@@ -395,6 +395,14 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  }else if(!contact)field.dataset.cue='';
 
  const colors=model.colors||['#80d6ff','#f58c7b'];
+ // A soft edge falloff on the arena keeps the central contact lane bright.
+ // It precedes unit art, cast effects and damage text in the paint order.
+ if(!scene.shade||scene.shade.width!==W||scene.shade.height!==H){
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  for(const [at,color] of [[0,'#0b233b55'],[.23,'#12213300'],[.68,'#12213300'],[1,'#07152077']])grad.addColorStop(at,color);
+  scene.shade={width:W,height:H,grad};
+ }
+ ctx.fillStyle=scene.shade.grad;ctx.fillRect(0,0,W,H);
  const projectiles=[];
  const castCue=frame?.event.type==='artifactCast'?energyBattleFx(frame):null;
  // Ground marks support the existing own-army artifact visual modes only.
@@ -493,6 +501,11 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   // Two contact lobes under mounts, one under infantry. No change to sprite pixels.
   const groundY=y-7, mounted=s.role==='cavalry',shadowRadius=Math.min(36,Math.max(14,u.height*(mounted?.35:.24)));
   const shadowInk=field.dataset.battleScene==='boss'?'19,22,35':field.dataset.battleScene==='siege'?'44,32,22':'30,37,23';
+  // Cast a tapered contact shadow away from the lit skyline.
+  ctx.save();ctx.translate(x,groundY);ctx.rotate(-.29);
+  const cast=ctx.createRadialGradient(0,0,1,0,0,shadowRadius*1.63);
+  cast.addColorStop(0,'rgba('+shadowInk+',.52)');cast.addColorStop(1,'rgba('+shadowInk+',0)');
+  ctx.scale(1,.43);ctx.fillStyle=cast;ctx.beginPath();ctx.ellipse(-11,1,shadowRadius*1.47,shadowRadius*.73,0,0,TAU);ctx.fill();ctx.restore();
   ctx.save();ctx.translate(x+3,groundY);ctx.scale(1,.30);
   const shadow=ctx.createRadialGradient(0,0,0,0,0,shadowRadius);
   shadow.addColorStop(0,'rgba('+shadowInk+',.73)');shadow.addColorStop(.48,'rgba('+shadowInk+',.48)');shadow.addColorStop(1,'rgba('+shadowInk+',0)');
@@ -502,7 +515,9 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   ctx.restore();
   // Small faction marks do not recolor the original soldier artwork.
   // Grounded faction crescents distinguish identical masters without tinting artwork.
-  ctx.strokeStyle=side===0?'rgba(124,206,250,.92)':'rgba(245,139,98,.92)';ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(x,y-3,Math.min(24,Math.max(12,u.height*.24)),4,0,.12*Math.PI,.88*Math.PI);ctx.stroke();
+  ctx.save();ctx.strokeStyle=side===0?'#0c4761':'#802e1d';ctx.lineWidth=3.6;
+  ctx.beginPath();ctx.ellipse(x,y-3,24,5,0,.09*Math.PI,.91*Math.PI);ctx.stroke();ctx.restore();
+  ctx.strokeStyle=side===0?'#8feaff':'#ffaf78';ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(x,y-3,Math.min(24,Math.max(12,u.height*.24)),4,0,.12*Math.PI,.88*Math.PI);ctx.stroke();
   ctx.save();ctx.translate(x,y);
   if(fall){ctx.rotate(-dir*fall*(s.role==='cavalry'?.48:.85));ctx.scale(1,1-fall*.22);}
   if(Boolean(side===1&&frame.art!=='r123')!==Boolean(active&&motion.retreat?.[side]||switching&&side===switchSide&&!contact))ctx.scale(-1,1);

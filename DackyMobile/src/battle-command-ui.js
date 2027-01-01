@@ -4,6 +4,7 @@ import {MOBILE_SOURCE_DATABASE,ITEMS} from './catalog.js';
 import {ARTIFACT_SLOTS} from './source-v4.js';
 import {buildSourceIndex} from './combat/source-rules.js';
 import {canEquip,artifactManaCost} from './combat/army-artifacts.js';
+import {TACTICAL_STANCES} from './combat/command-v8.js';
 import {PRODUCT_POLICY} from './combat/product-v13.js';
 import {d08Item} from './d08-content-runtime.js';
 import {evolveCast} from './combat/artifact-evolution.js';
@@ -96,9 +97,17 @@ export function syncBattleDeck(root,draft){
  deck.querySelectorAll('[data-battle-choice="artifact-mode"]').forEach(b=>{b.disabled=blocked;setSelected(b,draft.mode===b.dataset.value);});
  deck.querySelectorAll('[data-battle-choice="stance"]').forEach(b=>setSelected(b,b.dataset.value===draft.stance));
  deck.querySelectorAll('[data-battle-choice="switch"]').forEach(b=>setSelected(b,b.dataset.value===(draft.switchTo||deck.dataset.activeCommander)));
+ const line=deck.querySelector('[data-stance-info]'),mult=TACTICAL_STANCES[draft.stance];
+ if(line){
+  const route=deck.querySelectorAll('[data-battle-choice="switch"]').length>1?' · Chạm chân dung đổi tướng':'';
+  const delta=x=>(x>1?'+':'')+Math.round((x-1)*100)+'%';
+  line.textContent=switching?'Đổi tướng · mất một lượt':mult?
+    'Công '+delta(mult.attack)+'   ·   Thủ '+delta(mult.defense)+(draft.stance==='siege'?' · Ưu tiên phá thành':route):
+    'Tùy cơ theo thế trận'+route;
+ }
  const duel=deck.querySelector('[data-battle-choice="challenge"]');if(duel){duel.disabled=switching||deck.dataset.challenge!=='1'||deck.dataset.exhausted==='1';setSelected(duel,challenge);}
  const summary=deck.querySelector('[data-cast-summary]');
- summary.textContent=switching?'Đổi chỉ huy: mất hành động trong hiệp này.':challenge?'Đấu pháp: thay lượt thi triển pháp bảo.':deck.dataset.exhausted==='1'?'Tướng kiệt sức: không thi triển.':deck.dataset.artifactSealed==='1'?'Pháp bảo của chỉ huy này đang bị phong ấn.':draft.mode==='auto'?'Tự chọn theo Engine · MP thực tế theo diễn biến.':draft.mode==='none'||!selected.length?'Không thi triển pháp bảo.':'Thứ tự '+selected.map(id=>by.get(id).dataset.name).join(' → ')+' · MP dự kiến −'+nfmt(sum)+' / '+nfmt(mp)+' · còn '+nfmt(Math.max(0,mp-sum));
+ summary.textContent=switching?'Đổi chỉ huy: mất hành động trong hiệp này.':challenge?'Đấu pháp: thay lượt thi triển pháp bảo.':deck.dataset.exhausted==='1'?'Tướng kiệt sức: không thi triển.':deck.dataset.artifactSealed==='1'?'Pháp bảo của chỉ huy này đang bị phong ấn.':draft.mode==='auto'?'Tướng tự chọn pháp bảo theo MP hiện có.':draft.mode==='none'||!selected.length?'Không thi triển pháp bảo.':'Thứ tự '+selected.map(id=>by.get(id).dataset.name).join(' → ')+' · MP dự kiến −'+nfmt(sum)+' / '+nfmt(mp)+' · còn '+nfmt(Math.max(0,mp-sum));
  summary.title=summary.textContent;
  summary.setAttribute('data-native-tip',summary.textContent);
  deck.dataset.selection=JSON.stringify(selected);

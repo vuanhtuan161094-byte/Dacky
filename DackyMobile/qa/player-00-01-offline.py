@@ -3275,6 +3275,38 @@ def city_immersive_populated_native(page,result):
     report['status']='PASS'
 
 
+def verify_field_history(fixture,result):
+    # A distinct FIGHTING checkpoint. Advance the same campaign through the actual
+    # engine and verify identity, immutable history and one-time settlement.
+    result['takeover']=json.loads(subprocess.check_output(['node','--input-type=module','-e',"""
+import {doAction,advance,inspectManualBattle} from './src/engine.js';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const save=JSON.parse(readFileSync(0,'utf8'));
+let s=doAction(save,{type:'march',nodeId:process.argv[1],territoryOrder:'raid',sourceOwned:true,commanderIds:[save.heroes[0].id],combatMode:'squad-auto'},save.lastTickAt);
+const step=()=>{s=advance(s,s.queues.march.finishAt).state};
+step();step();
+const q=s.queues.march,base=inspectManualBattle(s);
+assert.equal(q.phase,'FIGHTING');
+const a={type:'battleTakeControl',armyId:q.armyId,armyVersion:q.version,battleId:q.battleId,round:1};
+for(const invalid of [{round:0},{armyVersion:q.version+1},{battleId:'stale'}])assert.throws(()=>doAction(s,{...a,...invalid},s.lastTickAt));
+s=doAction(s,a,s.lastTickAt);
+assert.deepEqual(inspectManualBattle(s).result.rounds,base.result.rounds);
+assert.deepEqual(s.queues.march.battleInput,q.battleInput);
+assert.throws(()=>doAction(s,a,s.lastTickAt));
+const command={type:'battleCommand',armyId:q.armyId,armyVersion:s.queues.march.version,round:2,stance:'guard'};
+s=doAction(s,command,s.lastTickAt);
+assert.throws(()=>doAction(s,command,s.lastTickAt));
+if(s.queues.march?.combatMode==='manual')s=doAction(s,{type:'battleAuto',armyId:q.armyId,armyVersion:s.queues.march.version},s.lastTickAt);
+assert.equal(s.combatReceipts.length,1);
+const reports=s.reports.filter(r=>r.combatBattleId===q.battleId);
+assert.equal(reports.length,1);
+assert.deepEqual(reports[0].rounds[0].stances,base.result.rounds[0].stances);
+assert.equal(reports[0].rounds[1].stances[0],'guard');
+console.log(JSON.stringify({preservedRounds:base.round,defense:reports[0].rounds[1].stances[0],receipts:s.combatReceipts.length}));
+""",fixture["node"]],input=json.dumps(fixture["save"]),text=True))
+
+
 def command_hud_native(page,result):
     page.locator('form[data-form="new-game"]').wait_for(timeout=60000)
     page.locator('#new-city-name').fill('Triều Ca')
@@ -3291,7 +3323,12 @@ def command_hud_native(page,result):
         result['views'].append(page.locator('#primary-nav [data-view].active').first.get_attribute('data-view'))
         capture(page,path=str(OUT/('view-'+key+'.png')))
     need(ids==result['views'],'Navigation state')
-    page.keyboard.press('Control+k')
+    page.locator('#primary-nav [data-view=city]').click()
+    page.locator('.art06-zone-tabs [data-zone=outer]').click()
+    page.wait_for_timeout(700)
+    capture(page,path=str(OUT/'city-hud-outer.png'))
+    page.locator('#primary-nav [data-view=inventory]').click()
+    page.locator('#page-heading [data-quick-views]').click(timeout=5000)
     page.locator('#quick-views input').wait_for(timeout=5000)
     capture(page,path=str(OUT/'quick.png'))
     page.locator('#quick-views input').fill('than tien')
@@ -3331,12 +3368,15 @@ def control_dispatch(page,dialog,report,check,at):
     draft=page.locator('[data-next-stance=guard]')
     draft.click(timeout=12000)
     check(draft.get_attribute('aria-pressed')=='true','Plan during playback')
+    page.wait_for_timeout(1350)
     capture(page,path=str(OUT/'battle-live.png'))
     page.wait_for_function('()=>'+ready,timeout=40000)
     check(stance.get_attribute('data-value')=='guard','Draft retained across animation')
     commands=page.evaluate('Object.values('+state+')[0].battleCommands')
     check(len(commands)==1 and commands[0]['stance']=='assault' and [commands[0]['artifactId'],commands[0]['artifactId2']]==picks,'Exactly one submitted turn with ordered casts')
     report['turn1']=commands
+    page.mouse.move(1,1)
+    page.wait_for_timeout(350)
     capture(page,path=str(OUT/'battle-next.png'))
     page.locator('[data-action="battleCommand"]').click()
     page.wait_for_function('()=>Object.values('+state+')[0]?.battleCommands?.length===2 || !!document.querySelector(".replay-theater")',timeout=18000)
@@ -3368,7 +3408,7 @@ if(process.env.DACKY_PLAYER_SCOPE==='command-hud')for(const [k,n] of ['5061','50
  next=doAction(next,{type:'equip',heroId:h.id,itemId:item.id,slot:k?'artifact2':'artifact'},at);
 }
 const target=territoryFind('forest',3,TERRITORY_HOME.x,TERRITORY_HOME.y,null,next)||territoryFind('flat',1,TERRITORY_HOME.x,TERRITORY_HOME.y,null,next);
-if(!target)throw Error('No legal test target');console.log(JSON.stringify({save:next,hero:h.id,col:target.mapCol,row:target.mapRow,count:s.army[t.id]}));""",str(at)],text=True))
+if(!target)throw Error('No legal test target');console.log(JSON.stringify({save:next,node:target.id,hero:h.id,col:target.mapCol,row:target.mapRow,count:s.army[t.id]}));""",str(at)],text=True))
     page.clock.set_fixed_time(datetime.fromtimestamp(at/1000,timezone.utc))
     page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",fixture["save"])
     page.reload(wait_until="domcontentloaded",timeout=90000)
@@ -3414,7 +3454,10 @@ if(!target)throw Error('No legal test target');console.log(JSON.stringify({save:
     page.wait_for_function("()=>document.querySelector('[data-wc-output]')?.innerText.includes('Quân số')",timeout=15000)
     report['dispatchQuote']=dialog.locator('[data-wc-output]').inner_text()
     capture(page,path=str(OUT/'map-first-dispatch.png'),animations='disabled')
-    if os.getenv('DACKY_PLAYER_SCOPE')=='command-hud':return control_dispatch(page,dialog,report,check,at)
+    if os.getenv('DACKY_PLAYER_SCOPE')=='command-hud':
+        control_dispatch(page,dialog,report,check,at)
+        verify_field_history(fixture,result)
+        return
     dialog.locator('[data-wc-close]').first.click()
     check(bounds()==base,'Closing dispatch preserves world viewport')
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline runtime clean')

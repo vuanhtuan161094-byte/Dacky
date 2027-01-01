@@ -66,6 +66,28 @@ jobs:
       - name: Remaining equipment and local queue checks only
         if: contains(github.event.head_commit.message, '[governance-native]')
         run: node --test --test-name-pattern="GOV-R3 future paid queue durations match specialization" tests/source-item-edge-families.test.js
+      - name: Load owner-review river renders without rebuilding Blender
+        if: contains(github.event.head_commit.message, '[river-review]')
+        uses: actions/download-artifact@v4
+        with:
+          name: dacky-outer-city-3d-pilot-6334f83c30640582259ee529f98fe4bbf0dd2cda
+          run-id: 53111220988
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/review-river
+      - name: Check the exact render source and layer digests
+        if: contains(github.event.head_commit.message, '[river-review]')
+        run: |
+          mv qa/review-river/city-3d-render qa/city-3d-render
+          python - <<'PYTHON'
+          from pathlib import Path
+          import hashlib,json
+          root=Path('qa/city-3d-render')
+          data=json.loads((root/'manifest.json').read_text())
+          def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          assert digest(Path('scripts/render-outer-city-3d.py'))==data['scriptSHA256']
+          assert len(data['files'])==10 and all(digest(root/f['file'])==f['sha256'] for f in data['files'])
+          PYTHON
+          echo "DACKY_CITY_3D_PILOT=1" >> "$GITHUB_ENV"
       - run: npm run build
         if: ${{ !contains(github.event.head_commit.message, '[release-resume]') && !contains(github.event.head_commit.message, '[governance-native]') }}
       - name: Reuse exact accepted governance HTML
