@@ -474,16 +474,24 @@ jobs:
           export EARNED_PATH="${matches[0]}"
           mkdir -p qa/golden
           node qa/golden-states.mjs
-      - name: Bake Inner I once with common optics and contact shadows
+      - uses: actions/download-artifact@v4
+        with:
+          name: dacky-inner1-garden-81c64e7cecebe3ffb076bb2d2bbd9c10c2de5683
+          run-id: 53238505748
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/previous-court
+      - name: Reuse verified architectural layers, export the changed architecture and terrain
         run: |
+          cmp qa/previous-court/snapshots.json qa/golden/snapshots.json
+          mv qa/previous-court/* qa/golden/
           sudo apt-get update -qq
           sudo apt-get install -y blender
-          blender -b -t 4 --python-exit-code 1 -P scripts/render-golden-scene.py -- "$PWD/qa/golden" "$PWD/qa/golden/snapshots.json" > "$RUNNER_TEMP/blender.log" 2>&1 || { tail -50 "$RUNNER_TEMP/blender.log"; exit 1; }
-          test -s qa/golden/Dacky_Imperial_Inner1_Gold.blend
-          test -s qa/golden/golden.json
+          blender -b -t 4 --python-exit-code 1 -P scripts/render-imperial-r5.py -- "$PWD/qa/golden" "$PWD/qa/golden/snapshots.json" --cache > "$RUNNER_TEMP/blender.log" 2>&1 || { tail -50 "$RUNNER_TEMP/blender.log"; exit 1; }
+          test -s qa/golden/Imperial_Materials.blend
+          test -s qa/golden/apron.png
       - uses: actions/upload-artifact@v4
         with:
-          name: dacky-inner1-art-${{ github.sha }}
+          name: dacky-inner1-r5-${{ github.sha }}
           path: DackyMobile/qa/golden/
           if-no-files-found: error
 
