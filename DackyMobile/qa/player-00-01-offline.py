@@ -3341,6 +3341,11 @@ def golden_native(page,result):
         page.locator('[data-governor-quick]:visible').first.click(timeout=5000)
         page.locator('#native-city-page-governor .court-appointments').wait_for(timeout=5000)
         shot('governor')
+        options=page.locator('#native-city-page-governor .court-choices').first
+        need(options.evaluate("e=>[...e.querySelectorAll(':scope>details>summary')].every(s=>s.offsetWidth>110 && s.offsetHeight<35)"),'Appointment choices fit the panel')
+        options.locator('.governor-mode-options>summary').click(timeout=5000)
+        need(options.locator('details[data-governor-mode] > summary:visible').count()==6,'Six native specialty choices')
+        shot('specialties')
         need(bounds()==base and position()==view,'Governor has not moved the terrain')
         report['governorBlocked']=page.locator('#native-city-page-governor .governor-blocked-row small').all_text_contents()[:4]
         page.locator('.city-management-drawer > summary').click()

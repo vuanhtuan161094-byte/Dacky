@@ -511,7 +511,7 @@ export function organizeNativeCity(scene) {
         const row=node('div','gold-ward'),choice=node('button','court-filter',labels[zone.id]);
         choice.type='button';choice.dataset.ward=zone.id;
         const count=zone.plots.filter(id=>sites.some(site=>site.dataset.site===id&&site.dataset.occupied==='true')).length;
-        choice.append(node('small','',count+' / '+zone.plots.length));
+        choice.append(node('small','',count+'/'+zone.plots.length));
         menu.append(choice);row.dataset.ward=zone.id;
         choice.addEventListener('click',()=>{
           for(const child of index.children)child.hidden=child!==row;
@@ -563,6 +563,19 @@ export function organizeNativeCity(scene) {
             layout.append(office,candidates);if(rules)card.insertBefore(layout,rules);else card.append(layout);
             if(board){
               // Keep each live form and its data bindings. Only one office task at a time.
+              for(const person of candidates.querySelectorAll('.governor-candidate-card')){
+                const choices=node('div','court-choices');
+                const entries=person.querySelectorAll(':scope > details');
+                for(const detail of entries){
+                  const caption=detail.querySelector('summary');
+                  if(caption)caption.textContent=detail.matches('[data-governor-mode-options]')?'Chọn chuyên môn':'So sánh hiệu quả';
+                  detail.addEventListener('toggle',()=>{
+                    if(detail.open)for(const other of entries)if(other!==detail)other.open=false;
+                  });
+                  choices.append(detail);
+                }
+                if(choices.childElementCount)person.append(choices);
+              }
               const switcher=node('nav','court-appointments'),panes=[];
               switcher.setAttribute('aria-label','Điều hành Thành chủ');
               const modes=[['Bổ nhiệm','.governor-pick-heading,.governor-candidate-grid,.governor-empty,.governor-locked,.governor-blocked'],['Thủ thành','[data-governor-defense]'],['Hiệu quả','[data-governor-active-impact]']];
