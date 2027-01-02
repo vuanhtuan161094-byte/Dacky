@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "4baa4ba2d9fdb611696ed7908387b65d4317da5b",
-  "scope": "Dacky • R5 • Nội thành I • Blender, bố cục 30 vị trí và quản thành trong game",
-  "nextAction": "Dừng chờ chủ dự án duyệt ảnh mới chơi, ngày 197 và kín 30 vị trí. Chưa áp dụng sang khu khác. Tạm dừng combat. Không phát hành hay merge main.",
+  "baseHead": "ff8770d44fcc627d89cd9b502b39e2bc0fba12f1",
+  "scope": "Dacky • Nội thành I R6.1–R6.3 • bản quy hoạch và 5 mẫu Blender, chờ duyệt",
+  "nextAction": "Chờ chủ dự án duyệt bố cục và năm mẫu. Sau duyệt mới tiếp tục R6.4–R6.7. Không mở rộng sang khu khác trước khi duyệt cảnh trong game, giữ combat tạm dừng, không phát hành hoặc merge main.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/commit/ff8770d44fcc627d89cd9b502b39e2bc0fba12f1",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53255001873/artifacts/18447763363",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53255976027/artifacts/18448941163",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53255976132",
@@ -17,57 +18,45 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53154607389/artifacts/18408026341"
   ],
   "blockers": [
-    "Chưa có phê duyệt mỹ thuật. Mẫu chỉ bật qua DACKY_IMPERIAL_PREVIEW=1.",
+    "R6 hiện chỉ là nguồn Blender. Chưa áp dụng lên Web. Mốc cấp hình ảnh và góc chiếu cần duyệt. Runtime gần nhất vẫn là R5 #157.",
     "CI chung dừng khi so với mốc eed6bee. 63 chênh lệch cũ trong assets và src/combat. Không thay đổi chuẩn kiểm tra."
   ],
   "watched": [
     {
+      "path": "DackyMobile/scripts/render-inner1-r6.py",
+      "blob": "a882395c693b4f77d406659538364768c59a03c7"
+    },
+    {
+      "path": "DackyMobile/art-masters/imperial-masterplan/inner1-r6.json",
+      "blob": "882f58e808e4c27acc42300b2de6567ed66fbad8"
+    },
+    {
+      "path": "DackyMobile/docs/INNER_I_R6_ART_REVIEW.md",
+      "blob": "091b686292a44004a3da23a0821a366674b8fa5a"
+    },
+    {
+      "path": "DackyMobile/art-masters/imperial-masterplan/inner1-cast.json",
+      "blob": "17adc07554ced56e787fe198cdd396fc524356be"
+    },
+    {
       "path": "DackyMobile/scripts/render-imperial-r5.py",
       "blob": "39114b24675496c91ddd2115b3ecaedd77c1abaf"
-    },
-    {
-      "path": "DackyMobile/art-masters/imperial-masterplan/imperial-r5.json",
-      "blob": "ce04891e11146b9ebc1033838c427d188c6d5097"
-    },
-    {
-      "path": ".github/workflows/dacky-single-html.yml",
-      "blob": "1f83b6b3eeee8f68e18f4a80873fe50a458a2eb7"
-    },
-    {
-      "path": "DackyMobile/scripts/build.mjs",
-      "blob": "e1b7c46529f830c6e9997bbade84befb33884c9f"
-    },
-    {
-      "path": "DackyMobile/src/ui.js",
-      "blob": "8ae4511869fcb1b7a973d05bdeec33af7d482b71"
-    },
-    {
-      "path": "DackyMobile/src/native-runtime.js",
-      "blob": "dbfeaa730ec85533b05c6dd020fadd1a4edcc574"
-    },
-    {
-      "path": "DackyMobile/src/main.js",
-      "blob": "f393cbce661470d48639a8dcd626c8842ccc99f5"
-    },
-    {
-      "path": "DackyMobile/city-presentation.css",
-      "blob": "0699d9dc3034444d45d4e1e92d2e362feff654db"
-    },
-    {
-      "path": "DackyMobile/qa/player-00-01-offline.py",
-      "blob": "269469484796be60b387d43c1a08ad9b2a2e2dae"
     },
     {
       "path": "DackyMobile/scripts/render-golden-scene.py",
       "blob": "fe16839eb42672deaab86572c9add8cbb187babc"
     },
     {
-      "path": "DackyMobile/scripts/golden-hit.py",
-      "blob": "43434244efefa1683a4bd3a43521776fbe32f6b3"
+      "path": "DackyMobile/scripts/render-outer-city-3d.py",
+      "blob": "842369ba167b180ba9846b8022576a18c07817da"
     },
     {
-      "path": "DackyMobile/qa/golden-states.mjs",
-      "blob": "12e4631d56a6d5ad18bcc5792d2cd05947ae26ea"
+      "path": "DackyMobile/art-masters/imperial-masterplan/golden-layout.json",
+      "blob": "66a614d84bea0dc7e302f90338921a33acfeebf7"
+    },
+    {
+      "path": "DackyMobile/art-masters/imperial-masterplan/imperial-r5.json",
+      "blob": "ce04891e11146b9ebc1033838c427d188c6d5097"
     }
   ]
 }
