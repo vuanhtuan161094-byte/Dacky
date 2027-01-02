@@ -104,6 +104,21 @@ for (const [name,url] of inlineImages) bundle = bundle.replaceAll(`./assets/${na
 for (const [name,url] of inlineImages) html = html.replaceAll(`./assets/${name}`,url);
 const sourceAssetManifests = await Promise.all(['mobile-source-manifest.json','visual-art-manifest.json','city-refinement/manifest.json','hero-refinement/manifest.json'].map(async file=>JSON.parse(await readFile(path.join(file==='city-refinement/manifest.json'?dist:root,'assets',file),'utf8'))));
 const sourceAssetUrls = new Map();
+let imperialPlan=null;
+if(process.env.DACKY_IMPERIAL_PREVIEW==='1'){
+ const folder=path.join(root,'qa/golden');
+ imperialPlan=JSON.parse(execFileSync('python3',[path.join(root,'scripts/golden-hit.py'),folder],{encoding:'utf8',maxBuffer:8*1024*1024}));
+ const checksum=async(file,hash)=>{
+   const bytes=await readFile(file);
+   if(createHash('sha256').update(bytes).digest('hex')!==hash)throw Error('Golden Scene digest: '+file);
+   return bytes;
+ };
+ for(const [name,hash] of Object.entries(imperialPlan.source))await checksum(path.join(root,name.endsWith('.json')?'art-masters/imperial-masterplan':'scripts',name),hash);
+ for(const [name,hash] of Object.entries(imperialPlan.files)){
+   const file=path.join(folder,name),bytes=await checksum(file,hash);
+   if(name.endsWith('.png'))sourceAssetUrls.set('./assets/imperial/'+name,await dataUrlFile(file,bytes));
+ }
+}
 if(process.env.DACKY_COURT_REVIEW==='1'){
  const folder=path.join(root,'qa/city-3d-render');
  const receipt=JSON.parse(await readFile(path.join(folder,'inner-manifest.json'),'utf8'));
@@ -341,7 +356,7 @@ for(const [assetPath,url] of sourceAssetUrls){let index=assetDataIndex.get(url);
 const cssImageIndexes=[...offlineCssImages].map(([url,name])=>[name,url?assetDataIndex.get(url):null]);
 if(cssImageIndexes.some(([,index])=>index===undefined))throw Error('Offline CSS asset index missing');
 const embeddedSourceAssetTable=JSON.stringify({paths:assetIndexes,data:assetData,css:cssImageIndexes});
-const embeddedSourceAssetMap=`(()=>{const table=${embeddedSourceAssetTable},lookup={};for(const [path,index] of Object.entries(table.paths))lookup[path]=table.data[index];for(const [name,index] of table.css)document.documentElement.style.setProperty(name,"url('"+(index===null?'':table.data[index])+"')");return lookup})()`;
+const embeddedSourceAssetMap=`(()=>{${imperialPlan?"globalThis.__DACKY_GOLDEN__="+JSON.stringify(imperialPlan)+";":""}const table=${embeddedSourceAssetTable},lookup={};for(const [path,index] of Object.entries(table.paths))lookup[path]=table.data[index];for(const [name,index] of table.css)document.documentElement.style.setProperty(name,"url('"+(index===null?'':table.data[index])+"')");return lookup})()`;
 html = html.replace(/^\s*<link rel="manifest" href="\.\/manifest\.webmanifest">\n/m,'');
 html = html.replace(/^\s*<link rel="stylesheet" href="\.\/native-ui\.css">\n/m,'');
 html = html.replace(/^\s*<link rel="stylesheet" href="\.\/commercial-ui\.css">\n/m,'');

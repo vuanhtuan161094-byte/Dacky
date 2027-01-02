@@ -1390,9 +1390,15 @@ document.body.addEventListener('click', async event => {
       if(!retain){uiState.cityQuestBuilding=null;uiState.cityBuildTarget=record?.buildingId||null;}const page=cityInnerPage(id);if((uiState.cityZone||'inner')!==zone||(zone==='inner'&&(uiState.cityInnerPage||1)!==page)){uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityResetCamera=true;}uiState.cityBuildingId=null;uiState.cityPlotId=id;uiState.cityDirectoryOpen=false;renderCitySelection();return;}
     case 'citySelect': closeCityManagement();uiState.cityQuestBuilding=null;uiState.cityBuildTarget=button.dataset.building;uiState.cityPlotId=null;uiState.cityBuildingId=button.dataset.building;uiState.cityDirectoryOpen=false;renderCitySelection();return;
     case 'cityZone': {closeCityManagement();const zone=button.dataset.zone==='palace'?'palace':button.dataset.zone==='outer'?'outer':'inner',page=button.dataset.zone==='inner2'?2:1;if((uiState.cityZone||'inner')===zone&&(zone==='outer'||(uiState.cityInnerPage||1)===page))return;uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityQuestBuilding=null;uiState.cityBuildTarget=null;uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;uiState.cityResetCamera=true;renderCurrent();studioAccent(document.querySelector('.art06-zone-tabs [aria-pressed="true"]'));studioZoneAtmosphere();return;}
+    case 'cityPurpose': {
+      const picker=button.closest('.city-plot-picker');
+      for(const filter of picker.querySelectorAll('[data-purpose]'))filter.setAttribute('aria-pressed',String(filter===button));
+      for(const item of picker.querySelectorAll('[data-group]'))item.hidden=button.dataset.purpose!=='all'&&item.dataset.group!==button.dataset.purpose;
+      return;
+    }
     case 'cityChooseType': {
       const id=button.dataset.building,site=button.dataset.plot,plan=cityConstructionPlan(game,id);
-      if(!plan?.empty.some(p=>p.id===site)){showToast('Ô này không còn phù hợp.','warning');return;}
+      if(!plan?.empty.some(p=>p.id===site)){showToast(button.closest('[data-golden="1"]')&&plan?.placementBlocked?'Công trình chính đang xây ở ô khác. Hãy đợi hoàn tất.':'Ô này không còn phù hợp.','warning');return;}
       uiState.cityQuestBuilding=null;uiState.cityBuildTarget=id;uiState.cityPlotId=site;uiState.cityBuildingId=null;uiState.cityDirectoryOpen=false;renderCitySelection();return;
     }
     case 'cityLocate': case 'cityBuildNew': case 'cityBuildSite': {
@@ -1648,6 +1654,13 @@ document.addEventListener('toggle', event => {
   }
 }, true);
 
+document.body.addEventListener('keydown',event=>{
+ const cam=event.target.closest('[data-golden="1"] .art01-camera');
+ if(!cam||event.altKey||event.metaKey||event.ctrlKey)return;
+ const step=cam.clientHeight*.7;
+ const offset={ArrowUp:-55,ArrowDown:55,PageUp:-step,PageDown:step,Home:-cam.scrollHeight,End:cam.scrollHeight}[event.key];
+ if(typeof offset==='number'){event.preventDefault();cam.scrollBy(0,offset);}
+});
 let cityDrag=null,cityDragSuppress=false;
 document.body.addEventListener('pointerdown',event=>{
   const camera=event.target.closest('.art01-camera');

@@ -495,6 +495,35 @@ export function organizeNativeCity(scene) {
       ['governor','Thành chủ',sections.find(s=>s.querySelector(':scope > .panel-title')?.textContent.includes('Phủ quan'))],
       ['production','Sản xuất',sections.find(s=>s.classList.contains('production-list'))]
     ].filter(row=>row[2]);
+    const board=content.closest('[data-golden="1"]');
+    if(board){
+      const art=globalThis.__DACKY_GOLDEN__,sites=[...board.querySelectorAll('.gold-site')];
+      const atlas=node('section','gold-atlas'),summary=node('div','gold-census');
+      summary.append(node('strong','','Nội thành I'));
+      for(const [state,label] of [['built','Đã xây'],['building','Thi công'],['foundation','Chưa xây']]){
+        summary.append(node('span','',label+'  '+sites.filter(x=>x.dataset.buildingState===state).length));
+      }
+      atlas.append(summary);
+      const labels={capital:'Hoàng thành',civic:'Văn trị',trade:'Thương lộ',defense:'Võ vệ',reserve:'Nam môn'};
+      for(const zone of [{id:'capital',plots:['citadel','wall']},...art.plan.zones]){
+        const row=node('div','gold-ward');row.append(node('h4','',labels[zone.id]));
+        for(const id of zone.plots){
+          const site=sites.find(x=>x.dataset.site===id);if(!site)continue;
+          const link=node('button','gold-jump');link.type='button';
+          const model=site.querySelector('img');
+          link.append(model?model.cloneNode():node('b','','＋'),node('span','',site.getAttribute('aria-label')));
+          link.addEventListener('click',event=>{
+            event.stopPropagation();site.click();
+            const camera=board.querySelector('.art01-camera'),spot=site.getBoundingClientRect(),rect=camera.getBoundingClientRect();
+            camera.scrollTop+=spot.y+spot.height*.58-rect.y-rect.height/2;
+            site.focus({preventScroll:true});
+          });
+          row.append(link);
+        }
+        atlas.append(row);
+      }
+      known.unshift(['atlas','Khu phố',atlas]);
+    }
     const handled=new Set(known.map(row=>row[2]));
     const unknown=sections.filter(s=>!handled.has(s));
     if(known.length>1){

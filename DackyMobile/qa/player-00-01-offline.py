@@ -3230,6 +3230,97 @@ def city_premium_fresh_native(page,result):
     check(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Offline clean')
     report['status']='PASS'
 
+def golden_native(page,result):
+    from datetime import datetime, timezone
+    case=os.environ['DACKY_R5_CASE']
+    report=result['golden']={'case':case}
+    cp=json.loads(Path(os.environ['DACKY_CITY_POPULATED']).read_text())
+    page.clock.set_fixed_time(datetime.fromtimestamp(cp['now']/1000,timezone.utc))
+    page.locator('form[data-form="new-game"]').wait_for(timeout=60000)
+    page.wait_for_function("document.documentElement.dataset.offlineBoot === 'loaded'",timeout=30000)
+    if case=='fresh':
+        page.locator('#new-city-name').fill('Triều Ca')
+        page.locator('form[data-form="new-game"] button').click()
+    else:
+        need(cp['state']['version']==4,'Import Save v4')
+        payload=json.dumps({"format":"dacky-mobile-save","version":1,"save":cp['state']},ensure_ascii=False).encode()
+        page.locator('#import-file').set_input_files({'name':case+'.json','mimeType':'application/json','buffer':payload})
+        page.locator('.native-modal[open] [data-dialog-confirm]').click(timeout=30000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    page.locator('.art06-zone-tabs [data-zone="inner"]').click()
+    page.locator('.gold-sites').wait_for(timeout=10000)
+    page.locator('.toast').first.wait_for(state='hidden',timeout=15000)
+    cam=page.locator('.art01-camera')
+    def bounds():
+        return cam.evaluate('e=>{let r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)}')
+    def shot(label):
+        page.mouse.move(5,715)
+        page.evaluate("""async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('.gold-model,.art01-terrain')].map(i=>i.decode()))}""")
+        page.wait_for_timeout(410)
+        capture(page,path=str(OUT/(label+'.png')),animations='disabled')
+    base=report['camera']=bounds()
+    shot(case)
+    need(base[2:]==[1270,486],'Full camera')
+    need(page.locator('.art01-terrain').evaluate('i=>i.naturalWidth===2880&&i.naturalHeight===1520'),'Native terrain resolution')
+    need(page.locator('.city-developed-ground,.gold-name:visible').count()==0,'Clean landscape')
+    if case=='filled':
+        cam.focus()
+        page.keyboard.press('End')
+        need(cam.evaluate('e=>e.scrollTop>0'),'Keyboard pan')
+        shot('south')
+    zoom=page.locator('.city174-map-tools [data-action="cityZoom"]')
+    zoom.click()
+    shot(case+'-overview')
+    sites=report['sites']=page.evaluate("""()=>{
+      const art=globalThis.__DACKY_GOLDEN__,world=document.querySelector('.art01-terrain').getBoundingClientRect();
+      return [...document.querySelectorAll('.gold-site')].map(el=>{
+        const r=el.getBoundingClientRect(),id=el.dataset.site,key=el.dataset.kit,m=art.modules[key],img=el.querySelector('img');
+        const [x,y]=m?m.hit.map((n,i)=>n/m.size[i]):[.5,.5],px=r.x+x*r.width,py=r.y+y*r.height;
+        const [ax,ay]=art.plan.anchors[id],off=m?m.pivot.map((n,i)=>n/m.size[i]):[.5,44/54];
+        return {id,key,px,py,hit:document.elementFromPoint(px,py)?.closest('.gold-site')?.dataset.site||null,
+         delta:Math.max(Math.abs(r.x+r.width*off[0]-world.x-world.width*ax/1440),Math.abs(r.y+r.height*off[1]-world.y-world.height*ay/760)),
+         decoded:m?img.naturalWidth===m.size[0]&&img.naturalHeight===m.size[1]:!img};
+      });
+    }""")
+    expected=json.loads(Path('qa/golden/snapshots.json').read_text())['developed' if case=='works' else case]['plots']
+    need(len(sites)==30 and {p['id'] for p in sites}==set(expected),'All plot identities')
+    for p in sites:
+        q=expected[p['id']]
+        if case=='works' and p['id']=='wall':q={'buildingId':'wall','level':1}
+        if case=='works' and p['id']=='i7':need(p['key']=='works','Active scaffolding')
+        elif q and q['level']:
+            tier=1+int(q['level']>=6)+int(q['level']>=16)
+            need(p['key'].startswith(q['buildingId']+'-'+str(tier)+'-'),'Real plot match '+str(p))
+        else:need(not p['key'],'Vacant plot '+str(p))
+        need(p['decoded'] and p['delta']<1,'Render registration '+str(p))
+    def choose(id):
+        p=next(p for p in sites if p['id']==id)
+        page.mouse.click(p['px'],p['py'])
+        page.locator('.gold-site[data-site="'+id+'"][aria-pressed=true]').wait_for(timeout=4000)
+        need(bounds()==base,'Inspector preserved camera')
+    if case=='fresh':
+        choose('b-altar')
+        shot('construction')
+        page.locator('.gold-picker-tools [data-purpose=military]').click(timeout=5000)
+        need(page.locator('.city-plot-type:visible:not([data-group=military])').count()==0,'Military filter')
+        page.locator('.city-plot-type:visible').first.click(timeout=5000)
+        shot('quote')
+        need(page.locator('.city-confirm-footer [data-action=upgradePlot]').count()==1 and bounds()==base,'Native construction control')
+    if case=='developed':
+        choose('b-government')
+        shot('building')
+        report['demolition']=page.locator('[data-demolition-reason]').first.text_content(timeout=4000)
+        page.locator('.city174-context [data-action=cityClose]').first.click(timeout=5000)
+        page.locator('.city-management-drawer > summary').click()
+        page.locator('#native-city-tab-atlas').click(timeout=5000)
+        shot('management')
+        need(page.locator('.gold-jump').count()==30 and bounds()==base,'Management overlay')
+        page.locator('.gold-jump').last.click(timeout=5000)
+        need(page.locator('.gold-site[data-site=i9][aria-pressed=true]').count()==1 and bounds()==base,'Management to site')
+    need(all(p['hit']==p['id'] for p in sites),'Silhouette hit test '+str([p['id'] for p in sites if p['hit']!=p['id']]))
+    need(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Clean offline run')
+    report['status']='PASS'
+
 def city_immersive_populated_native(page,result):
     from datetime import datetime, timezone
     report={'status':'FAIL','checks':[]};result['cityMapFirst']=report
@@ -3603,6 +3694,10 @@ try:
                     result['scope']='command-hud'
                     command_hud_native(page,result)
                     result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'imperial-gold':
+                    result['scope']='imperial-gold'
+                    golden_native(page,result)
+                    result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-map-first':
                     result['scope']='city-map-first'
                     # City geometry and demolition engine already passed CI52940804175; capture compact queue and current world interaction.
@@ -3879,6 +3974,9 @@ finally:
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
 if os.getenv('DACKY_PLAYER_SCOPE') == 'command-hud':
     if result['status']!='PASS' or result.get('worldMapFirst',{}).get('status')!='PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'imperial-gold':
+    if result['status']!='PASS' or result.get('golden',{}).get('status')!='PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-map-first':
     if result['status']!='PASS' or result.get('cityMapFirst',{}).get('status')!='PASS' or (os.getenv('DACKY_CITY_RESET')!='1' and result.get('worldMapFirst',{}).get('status')!='PASS'):

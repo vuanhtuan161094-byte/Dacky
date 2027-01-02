@@ -486,3 +486,86 @@ jobs:
           name: dacky-inner1-art-${{ github.sha }}
           path: DackyMobile/qa/golden/
           if-no-files-found: error
+
+  imperial-gold:
+    if: contains(github.event.head_commit.message, '[golden-scene]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: dacky-practical-campaign-2a37781f75ed252136d0470b61051375a862512e
+          run-id: 52928324303
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/imperial-earned
+      - name: Use a private copy of the earned Save v4 for density testing
+        run: |
+          mapfile -t matches < <(find qa/imperial-earned -type f -name earned-checkpoint.json)
+          test "${#matches[@]}" -eq 1
+          echo '05c60eed37246a29e362a86712eeb15c8f4bb960a1fc7b86ebf41dc81dcb8631  '"${matches[0]}" | sha256sum -c -
+          export EARNED_PATH="${matches[0]}"
+          mkdir -p qa/golden
+          node qa/golden-states.mjs
+      - name: Reuse verified courtyard passes on a presentation-only revision
+        uses: actions/download-artifact@v4
+        with:
+          name: dacky-two-districts-7af34604d85e0e7cb250ded1703f10fa3c9a4f08
+          run-id: 53153396149
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/city-3d-render
+      - name: Match both cached districts and gameplay to their exact sources
+        run: |
+          git -C .. diff --exit-code 9b74d7ef4efd3a7b3979666c1c9b71ed85169c18 HEAD -- DackyMobile/src/engine.js DackyMobile/src/combat DackyMobile/assets DackyMobile/scripts/render-outer-city-3d.py DackyMobile/scripts/render-inner-city-3d.py
+          python - <<'PYTHON'
+          import hashlib,json
+          from pathlib import Path
+          folder=Path('qa/city-3d-render')
+          def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          court=json.loads((folder/'inner-manifest.json').read_text())
+          outer=json.loads((folder/'manifest.json').read_text())
+          assert digest(Path('scripts/render-inner-city-3d.py'))==court['source']
+          assert digest(Path('scripts/render-outer-city-3d.py'))==court['shared']==outer['scriptSHA256']
+          assert len(court['files'])==3 and all(digest(folder/n)==sha for n,sha in court['files'].items())
+          assert len(outer['files'])==10 and all(digest(folder/f['file'])==f['sha256'] for f in outer['files'])
+          PYTHON
+          echo "DACKY_CITY_3D_PILOT=1" >> "$GITHUB_ENV"
+          echo "DACKY_COURT_REVIEW=1" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dacky-inner1-art-384b11b79e3ea759a26065e4db96ae2898ec06cc
+          run-id: 53236754250
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/inner-bake
+      - name: Verify art and build private native review
+        run: |
+          cmp qa/golden/snapshots.json qa/inner-bake/snapshots.json
+          mv qa/inner-bake/* qa/golden/
+          python -m pip install Pillow playwright fonttools
+          npm ci
+          DACKY_IMPERIAL_PREVIEW=1 npm run build
+          (cd dist && sha256sum offline.html > offline.sha256)
+      - name: Review actual placement in isolated native Chrome
+        run: |
+          mapfile -t matches < <(find qa/imperial-earned -type f -name earned-checkpoint.json)
+          failed=0
+          for state in fresh developed filled works; do
+            checkpoint="${matches[0]}"
+            if [[ "$state" == filled || "$state" == works ]]; then checkpoint="qa/imperial-earned/$state.json"; fi
+            sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_R5_CASE="$state" DACKY_PLAYER_SCOPE=imperial-gold DACKY_CITY_POPULATED="$PWD/$checkpoint" "$(command -v python)" qa/player-00-01-offline.py || failed=1
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dacky-inner1-runtime-${{ github.sha }}
+          path: DackyMobile/qa/player-00-01-evidence/
+          if-no-files-found: warn
