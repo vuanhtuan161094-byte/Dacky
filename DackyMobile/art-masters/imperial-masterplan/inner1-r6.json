@@ -1,0 +1,27 @@
+{
+  "schema":"dacky.inner1.art-review/6",
+  "source":"f8aed93641d4e628930d0bc8799e6e7bdbeab1fc",
+  "logicalSize":[1600,900],
+  "angleFromVertical":44,
+  "units":32,
+  "studyLevels":[1,4,6,12,16],
+  "zones":{
+    "Ngự đạo":["citadel","wall"],
+    "Văn miếu":["b-government","b-academy","i7","b-manor","b-altar"],
+    "Phường liễu":["b-housing","i6","b-stable","b-hostel","i2"],
+    "Tây doanh":["b-barracks","b-training","b-watch","b-embassy","i1","i3","b-market","b-clinic","b-foundry","b-caravan","b-workshop"],
+    "Bến Đông":["b-skirmisher","b-granary","b-storehouse","i4","i5","i8","i9"]
+  },
+  "anchors":{
+    "citadel":[800,315,0],"wall":[800,872,0],
+    "b-government":[395,244,4],"b-academy":[185,190,7],"i7":[175,320,6],
+    "b-manor":[525,355,-7],"b-altar":[502,167,0],
+    "b-housing":[1156,219,-5],"i6":[1380,192,-7],"b-stable":[1071,351,4],
+    "b-hostel":[1280,330,-6],"i2":[1465,304,-8],
+    "b-barracks":[384,621,3],"b-training":[198,592,7],"b-watch":[117,720,6],
+    "b-embassy":[244,731,4],"i1":[130,836,2],"i3":[345,842,0],"b-market":[498,849,-5],
+    "b-clinic":[551,643,-4],"b-foundry":[393,731,6],"b-caravan":[609,817,-4],"b-workshop":[541,740,-2],
+    "b-skirmisher":[1130,645,-4],"b-granary":[1411,599,-7],"b-storehouse":[1294,737,0],
+    "i4":[1040,812,5],"i5":[1186,828,3],"i8":[1464,814,-5],"i9":[1487,694,-8]
+  }
+}
