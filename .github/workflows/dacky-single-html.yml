@@ -447,3 +447,42 @@ jobs:
           name: dacky-imperial-masterplan-${{ github.sha }}
           path: DackyMobile/qa/imperial-proof/
           if-no-files-found: warn
+
+  imperial-gold-art:
+    if: contains(github.event.head_commit.message, '[golden-art]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: dacky-practical-campaign-2a37781f75ed252136d0470b61051375a862512e
+          run-id: 52928324303
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/imperial-earned
+      - name: Use a private copy of the earned Save v4 for density testing
+        run: |
+          mapfile -t matches < <(find qa/imperial-earned -type f -name earned-checkpoint.json)
+          test "${#matches[@]}" -eq 1
+          echo '05c60eed37246a29e362a86712eeb15c8f4bb960a1fc7b86ebf41dc81dcb8631  '"${matches[0]}" | sha256sum -c -
+          export EARNED_PATH="${matches[0]}"
+          mkdir -p qa/golden
+          node qa/golden-states.mjs
+      - name: Bake Inner I once with common optics and contact shadows
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          blender -b -t 4 --python-exit-code 1 -P scripts/render-golden-scene.py -- "$PWD/qa/golden" "$PWD/qa/golden/snapshots.json" > "$RUNNER_TEMP/blender.log" 2>&1 || { tail -50 "$RUNNER_TEMP/blender.log"; exit 1; }
+          test -s qa/golden/Dacky_Imperial_Inner1_Gold.blend
+          test -s qa/golden/golden.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dacky-inner1-art-${{ github.sha }}
+          path: DackyMobile/qa/golden/
+          if-no-files-found: error
