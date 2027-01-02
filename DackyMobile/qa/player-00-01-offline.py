@@ -3315,6 +3315,7 @@ def golden_native(page,result):
         page.locator('#native-city-tab-atlas').click(timeout=5000)
         shot('management')
         need(page.locator('.gold-jump').count()==30 and bounds()==base,'Management overlay')
+        need(page.locator('.gold-jump').last.evaluate('el=>el.getBoundingClientRect().bottom<=el.closest(".city-drawer-content").getBoundingClientRect().bottom'),'Last ward visible')
         page.locator('.gold-jump').last.click(timeout=5000)
         need(page.locator('.gold-site[data-site=i9][aria-pressed=true]').count()==1 and bounds()==base,'Management to site')
     need(all(p['hit']==p['id'] for p in sites),'Silhouette hit test '+str([p['id'] for p in sites if p['hit']!=p['id']]))

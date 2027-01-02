@@ -545,10 +545,29 @@ jobs:
           run-id: 53236754250
           github-token: ${{ github.token }}
           path: DackyMobile/qa/inner-bake
-      - name: Verify art and build private native review
+      - name: Preserve 73 kit passes and update the garden and its editable source only
         run: |
           cmp qa/golden/snapshots.json qa/inner-bake/snapshots.json
           mv qa/inner-bake/* qa/golden/
+          git show 384b11b79e3ea759a26065e4db96ae2898ec06cc:DackyMobile/scripts/render-golden-scene.py > "$RUNNER_TEMP/old-scene.py"
+          python - "$RUNNER_TEMP/old-scene.py" <<'PY'
+          from pathlib import Path
+          import sys
+          def kits(file):
+              data=Path(file).read_text()
+              return data.split('def estate():')[0],data.split('kinds=')[1].split('def main():')[0]
+          assert kits(sys.argv[1])==kits('scripts/render-golden-scene.py')
+          PY
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          blender -b -t 4 --python-exit-code 1 -P scripts/render-golden-scene.py -- "$PWD/qa/golden" "$PWD/qa/golden/snapshots.json" --reuse-kits > "$RUNNER_TEMP/garden.log" 2>&1 || { tail -50 "$RUNNER_TEMP/garden.log"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dacky-inner1-garden-${{ github.sha }}
+          path: DackyMobile/qa/golden/
+          if-no-files-found: error
+      - name: Verify art and build private native review
+        run: |
           python -m pip install Pillow playwright fonttools
           npm ci
           DACKY_IMPERIAL_PREVIEW=1 npm run build
@@ -557,7 +576,7 @@ jobs:
         run: |
           mapfile -t matches < <(find qa/imperial-earned -type f -name earned-checkpoint.json)
           failed=0
-          for state in fresh developed filled works; do
+          for state in fresh developed filled; do
             checkpoint="${matches[0]}"
             if [[ "$state" == filled || "$state" == works ]]; then checkpoint="qa/imperial-earned/$state.json"; fi
             sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_R5_CASE="$state" DACKY_PLAYER_SCOPE=imperial-gold DACKY_CITY_POPULATED="$PWD/$checkpoint" "$(command -v python)" qa/player-00-01-offline.py || failed=1

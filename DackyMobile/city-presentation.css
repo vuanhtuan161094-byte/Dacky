@@ -318,8 +318,11 @@ html[lang=vi] body.native-ui.hud-ready #scene[data-native-view=city] .city-tcr01
 #scene#scene[data-native-view=city] .city-tcr01[data-golden="1"] .gold-census {display:flex;align-items:center;gap:18px;padding:8px 12px;color:#ead3a3;font-size:13px;border-bottom:1px solid var(--court-line);background:#162f29}
 #scene#scene[data-native-view=city] .city-tcr01[data-golden="1"] .gold-census strong {font:600 17px Georgia,serif;margin-right:auto}
 #scene#scene [data-golden="1"] .gold-atlas {padding:5px;overflow:auto}
-#scene#scene [data-golden="1"] .gold-ward {display:grid;grid-template-columns:82px repeat(8,minmax(0,1fr));gap:4px;align-items:stretch;margin-top:5px}
+#scene#scene [data-golden="1"] .gold-ward {display:grid;grid-template-columns:82px repeat(8,minmax(0,1fr));gap:4px;align-items:stretch;margin-top:4px}
 #scene#scene [data-golden="1"] .gold-ward h4 {align-self:center;color:var(--court-gold);font:600 14px Georgia,serif;margin:0}
-#scene#scene [data-golden="1"] .gold-jump {cursor:pointer;display:grid;grid-template-rows:40px 1fr;place-items:center;gap:2px;border:1px solid #c9a46a44;border-radius:4px;color:#e9dbb9;background:#28423a;padding:2px;font:500 11px/1.15 system-ui}
-#scene#scene [data-golden="1"] .gold-jump :is(b,img) {object-fit:contain;width:100%;height:40px;font:400 24px/40px system-ui;color:#dac394;transform:scale(1.3)}
+#scene#scene [data-golden="1"] .gold-jump {position:relative;cursor:pointer;display:grid;grid-template-rows:34px minmax(0,1fr);height:63px;box-sizing:border-box;place-items:center;gap:2px;border:1px solid #c9a46a44;border-radius:4px;color:#e9dbb9;background:#28423a;padding:2px;font:500 11px/1.15 system-ui}
+#scene#scene [data-golden="1"] .gold-jump :is(b,img) {object-fit:contain;width:85%;height:34px;font:400 21px/34px system-ui;color:#dac394;transform:scale(1.26)}
+#scene#scene [data-golden="1"] .gold-jump i {position:absolute;right:2px;top:2px;padding:2px 4px;background:#16241fec;border-radius:4px;font:600 11px/1 system-ui;color:#f7d481}
+#scene#scene [data-golden="1"] .gold-jump span {font:500 11px/1 system-ui;text-wrap:balance}
+#scene#scene [data-golden="1"] .gold-jump:has(b) {background:#1b352e;border-style:dashed;color:#bec7b7}
 #scene#scene [data-golden="1"] .gold-jump:is(:hover,:focus-visible) {background:#39554a;border-color:#edcc8a}

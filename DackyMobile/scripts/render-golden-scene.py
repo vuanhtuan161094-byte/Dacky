@@ -394,6 +394,8 @@ def estate():
                 block(B,pick(pavers),x,y,9.77,22.86,.017,.019+j*.001,-math.atan((Y-y)/(X-x)))
         for i,x in enumerate((139,402,672)):
             path=[(720+a*(x+9*sin(q*.157+i)),77+q*10) for q in range(66)]
+            # The two service lanes terminate at the cross streets, clear of the archery yard.
+            if i==1:path=path[17:49]
             road(B,path,21,loess,.026+i*.0005)
             road(B,path,14,pavers[0],.03+i*.0005)
     for key,(u,v,w,h) in lots.items():
@@ -465,7 +467,12 @@ def estate():
     for s in [-1,1]:
         for u,v,n in [(209,139,5),(310,113,3),(554,102,5),(640,210,3),(404,285,3),(135,289,2),(655,407,5),(410,417,3),(135,436,2),(651,596,6),(435,600,4),(137,591,2),(240,736,5),(544,735,3)]:
             for j in range(n):
-                x,y=world(720+s*(u+U(-26,26)),v+U(-18,15))
+                span=U(-26,26);offset=U(-18,15)
+                if u==435:
+                    x,y=world((211 if s<0 else 1210)+.76*span,612+offset)
+                elif u==310:
+                    x,y=world(720+s*(315+.63*span),122+offset)
+                else:x,y=world(720+s*(u+span),v+offset)
                 if j<2:rockery(B,x,y,.033,U(.312,.6))
                 trees(B,x,y,U(.55,1.27) if n>=4 else U(.38,.762),bloom if j==0 and n>=3 and v%3 else pick([oak,pine]))
         for j in range(39):
@@ -475,6 +482,21 @@ def estate():
             x,y=world(720+s*u,v);r=U(.15,.298)
             crown(B,x,y,.098,r,oak)
             for i in range(8):tuft(B,x+U(-.456,.456),y+U(-.336,.336),.023,U(.074,.187),oak)
+    # Shaded civic courts and short screens break the repeated street frontage.
+    # The gardens occupy gaps between lots, including in the 30-site state.
+    for u,v,length,tree_size,pal in [(224,193,1.39,.79,oak),(408,153,1.72,.94,bloom),
+                                    (1034,190,1.36,.91,pine),(1215,147,1.55,.82,bloom),
+                                    (234,624,1.28,.59,oak),(1208,657,1.52,.76,oak)]:
+        x,y=world(u,v)
+        screen(B,x,y,length)
+        trees(B,x-.17,y+.36,tree_size,pal)
+        for j in range(9):
+            crown(B,x+U(-length*.54,length*.54),y-U(.08,.24),.09,U(.12,.218),oak)
+    for u,v in [(171,316),(459,329),(1148,313),(180,467),(1037,437),(1268,496),(796,228),(645,224),(412,640),(1035,653)]:
+        x,y=world(u,v)
+        for j in range(3):
+            rockery(B,x+U(-.215,.23),y+U(-.21,.22),.02,U(.115,.28))
+        trees(B,x,y,U(.447,.644),pine if u%2 else oak)
     B.finish()
 kinds=['citadel','wall']+[p[2:] for p in lots if p.startswith('b-')]
 assert len(kinds)==21 and len(lots)==30
@@ -529,7 +551,14 @@ def main():
     if '--unit' in sys.argv:
         for key in sys.argv[sys.argv.index('--unit')+1:]:frame(key)
         return
-    if not study:
+    if '--reuse-kits' in sys.argv:
+        previous=json.loads((out/'golden.json').read_text())
+        assert meta==previous['modules'] and previous['plan']==plan and variants==previous['variants']
+        assert previous['source'][shared.name]==sha(shared) and projection==previous['projection']
+        for key in groups:
+            name=key+'.png'
+            assert sha(out/name)==previous['files'][name],name
+    elif not study:
         scene.cycles.samples=9
         for key in groups:frame(key)
     receiver.hide_viewport=True;receiver.hide_render=True

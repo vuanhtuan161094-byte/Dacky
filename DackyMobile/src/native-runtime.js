@@ -511,7 +511,11 @@ export function organizeNativeCity(scene) {
           const site=sites.find(x=>x.dataset.site===id);if(!site)continue;
           const link=node('button','gold-jump');link.type='button';
           const model=site.querySelector('img');
-          link.append(model?model.cloneNode():node('b','','＋'),node('span','',site.getAttribute('aria-label')));
+          const label=site.getAttribute('aria-label'),[title,level]=label.split(' · ');
+          link.setAttribute('aria-label',label);link.title=label;
+          link.append(model?model.cloneNode():node('b','','+'),node('span','',title));
+          if(site.dataset.buildingState==='building')link.append(node('i','','Đang xây'));
+          else if(model&&level)link.append(node('i','',level.replace('Cấp ','')));
           link.addEventListener('click',event=>{
             event.stopPropagation();site.click();
             const camera=board.querySelector('.art01-camera'),spot=site.getBoundingClientRect(),rect=camera.getBoundingClientRect();
