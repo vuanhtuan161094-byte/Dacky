@@ -1390,6 +1390,13 @@ document.body.addEventListener('click', async event => {
       if(!retain){uiState.cityQuestBuilding=null;uiState.cityBuildTarget=record?.buildingId||null;}const page=cityInnerPage(id);if((uiState.cityZone||'inner')!==zone||(zone==='inner'&&(uiState.cityInnerPage||1)!==page)){uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityResetCamera=true;}uiState.cityBuildingId=null;uiState.cityPlotId=id;uiState.cityDirectoryOpen=false;renderCitySelection();return;}
     case 'citySelect': closeCityManagement();uiState.cityQuestBuilding=null;uiState.cityBuildTarget=button.dataset.building;uiState.cityPlotId=null;uiState.cityBuildingId=button.dataset.building;uiState.cityDirectoryOpen=false;renderCitySelection();return;
     case 'cityZone': {closeCityManagement();const zone=button.dataset.zone==='palace'?'palace':button.dataset.zone==='outer'?'outer':'inner',page=button.dataset.zone==='inner2'?2:1;if((uiState.cityZone||'inner')===zone&&(zone==='outer'||(uiState.cityInnerPage||1)===page))return;uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityQuestBuilding=null;uiState.cityBuildTarget=null;uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;uiState.cityResetCamera=true;renderCurrent();studioAccent(document.querySelector('.art06-zone-tabs [aria-pressed="true"]'));studioZoneAtmosphere();return;}
+    case 'citySurvey': {
+      const board=button.closest('[data-golden="1"]');
+      uiState.revealCitySites=board.dataset.revealSites!=='true';
+      board.dataset.revealSites=String(uiState.revealCitySites);
+      button.setAttribute('aria-pressed',board.dataset.revealSites);
+      return;
+    }
     case 'cityPurpose': {
       const picker=button.closest('.city-plot-picker');
       for(const filter of picker.querySelectorAll('[data-purpose]'))filter.setAttribute('aria-pressed',String(filter===button));
@@ -1661,6 +1668,13 @@ document.body.addEventListener('keydown',event=>{
  const offset={ArrowUp:-55,ArrowDown:55,PageUp:-step,PageDown:step,Home:-cam.scrollHeight,End:cam.scrollHeight}[event.key];
  if(typeof offset==='number'){event.preventDefault();cam.scrollBy(0,offset);}
 });
+// Scroll the selected area without re-rendering the city. Zoom continues to use the original overview switch.
+document.body.addEventListener('wheel',event=>{
+ const camera=event.target.closest('[data-golden="1"] .art01-camera:not(.art01-overview)');
+ if(!camera||event.ctrlKey||event.metaKey||event.shiftKey||!event.deltaY||camera.scrollHeight<=camera.clientHeight)return;
+ event.preventDefault();
+ camera.scrollBy(0,event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?camera.clientHeight:1));
+},{passive:false});
 let cityDrag=null,cityDragSuppress=false;
 document.body.addEventListener('pointerdown',event=>{
   const camera=event.target.closest('.art01-camera');

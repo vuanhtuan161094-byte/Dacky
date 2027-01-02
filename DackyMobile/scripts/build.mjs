@@ -108,6 +108,7 @@ let imperialPlan=null;
 if(process.env.DACKY_IMPERIAL_PREVIEW==='1'){
  const folder=path.join(root,'qa/golden');
  imperialPlan=JSON.parse(execFileSync('python3',[path.join(root,'scripts/golden-hit.py'),folder],{encoding:'utf8',maxBuffer:8*1024*1024}));
+ if(imperialPlan.foreground!=='apron.png'||Object.keys(imperialPlan.plan.anchors).length!==30||Object.keys(imperialPlan.modules).length!==85)throw Error('Incomplete Inner I art bundle');
  const checksum=async(file,hash)=>{
    const bytes=await readFile(file);
    if(createHash('sha256').update(bytes).digest('hex')!==hash)throw Error('Golden Scene digest: '+file);
@@ -118,6 +119,11 @@ if(process.env.DACKY_IMPERIAL_PREVIEW==='1'){
    const file=path.join(folder,name),bytes=await checksum(file,hash);
    if(name.endsWith('.png'))sourceAssetUrls.set('./assets/imperial/'+name,await dataUrlFile(file,bytes));
  }
+}
+if(imperialPlan){
+ const evidence=path.join(root,'qa/player-00-01-evidence');
+ await mkdir(evidence,{recursive:true});
+ await writeFile(path.join(evidence,'imperial-placement.json'),JSON.stringify(imperialPlan,null,2));
 }
 if(process.env.DACKY_COURT_REVIEW==='1'){
  const folder=path.join(root,'qa/city-3d-render');

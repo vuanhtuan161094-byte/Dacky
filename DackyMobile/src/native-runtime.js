@@ -503,10 +503,21 @@ export function organizeNativeCity(scene) {
       for(const [state,label] of [['built','Đã xây'],['building','Thi công'],['foundation','Chưa xây']]){
         summary.append(node('span','',label+'  '+sites.filter(x=>x.dataset.buildingState===state).length));
       }
-      atlas.append(summary);
-      const labels={capital:'Hoàng thành',civic:'Văn trị',trade:'Thương lộ',defense:'Võ vệ',reserve:'Nam môn'};
+      const menu=node('nav','court-districts'),index=node('div','court-places');
+      menu.setAttribute('aria-label','Khu phố');
+      atlas.append(summary,menu,index);
+      const labels={capital:'Hoàng thành',civic:'Văn trị',trade:'Thương lộ',defense:'Tây doanh',reserve:'Đông phường'};
       for(const zone of [{id:'capital',plots:['citadel','wall']},...art.plan.zones]){
-        const row=node('div','gold-ward');row.append(node('h4','',labels[zone.id]));
+        const row=node('div','gold-ward'),choice=node('button','court-filter',labels[zone.id]);
+        choice.type='button';choice.dataset.ward=zone.id;
+        const count=zone.plots.filter(id=>sites.some(site=>site.dataset.site===id&&site.dataset.occupied==='true')).length;
+        choice.append(node('small','',count+' / '+zone.plots.length));
+        menu.append(choice);row.dataset.ward=zone.id;
+        choice.addEventListener('click',()=>{
+          for(const child of index.children)child.hidden=child!==row;
+          for(const b of menu.children)b.setAttribute('aria-pressed',String(b===choice));
+          index.scrollTop=0;
+        });
         for(const id of zone.plots){
           const site=sites.find(x=>x.dataset.site===id);if(!site)continue;
           const link=node('button','gold-jump');link.type='button';
@@ -524,8 +535,9 @@ export function organizeNativeCity(scene) {
           });
           row.append(link);
         }
-        atlas.append(row);
+        index.append(row);
       }
+      menu.querySelector('[data-ward="civic"]').click();
       known.unshift(['atlas','Khu phố',atlas]);
     }
     const handled=new Set(known.map(row=>row[2]));
@@ -549,6 +561,27 @@ export function organizeNativeCity(scene) {
               (child.matches('.governor-active,.muted')?office:candidates).append(child);
             }
             layout.append(office,candidates);if(rules)card.insertBefore(layout,rules);else card.append(layout);
+            if(board){
+              // Keep each live form and its data bindings. Only one office task at a time.
+              const switcher=node('nav','court-appointments'),panes=[];
+              switcher.setAttribute('aria-label','Điều hành Thành chủ');
+              const modes=[['Bổ nhiệm','.governor-pick-heading,.governor-candidate-grid,.governor-empty,.governor-locked,.governor-blocked'],['Thủ thành','[data-governor-defense]'],['Hiệu quả','[data-governor-active-impact]']];
+              for(const [label,selector] of modes){
+                const children=Array.from(candidates.children).filter(x=>x.matches(selector));
+                if(!children.length)continue;
+                const pane=node('section','court-appointment'),btn=node('button','court-filter',label);btn.type='button';
+                pane.append(...children);panes.push({btn,pane});switcher.append(btn);
+                btn.addEventListener('click',()=>{
+                  for(const item of panes){
+                    item.pane.hidden=item.pane!==pane;
+                    item.btn.setAttribute('aria-pressed',String(item.btn===btn));
+                  }
+                  if(label==='Hiệu quả')children[0].open=true;
+                  candidates.scrollTop=0;
+                });
+              }
+              candidates.prepend(switcher,...panes.map(x=>x.pane));panes[0]?.btn.click();
+            }
             const admin=node('section','city175-administration'),adminTitle=node('h4','city175-admin-heading','Nội chính & dân cư');
             admin.append(adminTitle);for(const child of [...body.children])if(child!==card)admin.append(child);body.append(admin);
           }
@@ -564,6 +597,7 @@ export function organizeNativeCity(scene) {
       }
       function select(key,focus=false){
         const selected=items.find(item=>item.key===key)||items[0];nativeCityTab=selected.key;
+        if(board)content.dataset.office=selected.key;
         for(const item of items){const active=item===selected;item.tab.setAttribute('aria-selected',String(active));item.tab.tabIndex=active?0:-1;item.page.hidden=!active;}
         if(focus)selected.tab.focus();
       }

@@ -3255,7 +3255,7 @@ def golden_native(page,result):
         return cam.evaluate('e=>{let r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)}')
     def shot(label):
         page.mouse.move(5,715)
-        page.evaluate("""async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('.gold-model,.art01-terrain')].map(i=>i.decode()))}""")
+        page.evaluate("""async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('.gold-model,.art01-terrain,.court-front')].map(i=>i.decode()))}""")
         page.wait_for_timeout(410)
         capture(page,path=str(OUT/(label+'.png')),animations='disabled')
     base=report['camera']=bounds()
@@ -3263,6 +3263,9 @@ def golden_native(page,result):
     need(base[2:]==[1270,486],'Full camera')
     need(page.locator('.art01-terrain').evaluate('i=>i.naturalWidth===2880&&i.naturalHeight===1520'),'Native terrain resolution')
     need(page.locator('.city-developed-ground,.gold-name:visible').count()==0,'Clean landscape')
+    need(page.locator('.court-front').evaluate('e=>e.naturalWidth===2880 && e.naturalHeight===1520 && getComputedStyle(e).pointerEvents==="none"'),'Independent foreground')
+    def position():
+        return cam.evaluate('e=>[e.scrollTop,e.scrollLeft,...[e.querySelector(".art01-terrain").getBoundingClientRect()].flatMap(r=>[r.x,r.y,r.width,r.height])]')
     if case=='filled':
         cam.focus()
         page.keyboard.press('End')
@@ -3271,6 +3274,7 @@ def golden_native(page,result):
     zoom=page.locator('.city174-map-tools [data-action="cityZoom"]')
     zoom.click()
     shot(case+'-overview')
+    view=report['overview']=position()
     sites=report['sites']=page.evaluate("""()=>{
       const art=globalThis.__DACKY_GOLDEN__,world=document.querySelector('.art01-terrain').getBoundingClientRect();
       return [...document.querySelectorAll('.gold-site')].map(el=>{
@@ -3293,31 +3297,55 @@ def golden_native(page,result):
             need(p['key'].startswith(q['buildingId']+'-'+str(tier)+'-'),'Real plot match '+str(p))
         else:need(not p['key'],'Vacant plot '+str(p))
         need(p['decoded'] and p['delta']<1,'Render registration '+str(p))
+    def confirm(id,kit,shotname):
+        action=page.locator('.city-confirm-footer [data-action=upgradePlot]')
+        need(action.get_attribute('data-plot')==id and action.is_enabled(),'Payable action at selected site')
+        action.click(timeout=6000)
+        marker=page.locator('.gold-site[data-site="'+id+'"][data-building-state=building]')
+        marker.wait_for(timeout=6000)
+        need(marker.get_attribute('data-kit')==kit and marker.locator('.gold-job').count()==1,'Real work order and correct construction visual')
+        report[shotname]={'site':id,'retainedKit':kit,'target':page.locator('[data-queue-time]').count(),'timer':marker.locator('.gold-job').text_content()}
+        need(bounds()==base and position()==view,'Commit kept viewport')
+        shot(shotname)
     def choose(id):
         p=next(p for p in sites if p['id']==id)
         page.mouse.click(p['px'],p['py'])
         page.locator('.gold-site[data-site="'+id+'"][aria-pressed=true]').wait_for(timeout=4000)
-        need(bounds()==base,'Inspector preserved camera')
+        need(bounds()==base and position()==view,'Inspector preserved camera')
     if case=='fresh':
+        page.locator('.court-survey').click(timeout=5000)
+        need(page.locator('[data-reveal-sites=true]').count()==1,'Show vacant land')
         choose('b-altar')
         shot('construction')
         page.locator('.gold-picker-tools [data-purpose=military]').click(timeout=5000)
         need(page.locator('.city-plot-type:visible:not([data-group=military])').count()==0,'Military filter')
-        page.locator('.city-plot-type:visible').first.click(timeout=5000)
+        page.locator('.city-plot-type[data-building=clinic]').click(timeout=5000)
         shot('quote')
         need(page.locator('.city-confirm-footer [data-action=upgradePlot]').count()==1 and bounds()==base,'Native construction control')
+        confirm('b-altar','works','construction-started')
     if case=='developed':
         choose('b-government')
         shot('building')
         report['demolition']=page.locator('[data-demolition-reason]').first.text_content(timeout=4000)
+        need(report['demolition'] and page.locator('.city-demolition-blocked').is_visible() and page.locator('[data-action=demolishPlot]').first.is_disabled(),'Demolition restriction explained')
         page.locator('.city174-context [data-action=cityClose]').first.click(timeout=5000)
         page.locator('.city-management-drawer > summary').click()
         page.locator('#native-city-tab-atlas').click(timeout=5000)
         shot('management')
         need(page.locator('.gold-jump').count()==30 and bounds()==base,'Management overlay')
+        need(position()==view,'Drawer has not moved the terrain')
+        page.locator('.court-filter[data-ward=reserve]').click(timeout=5000)
         need(page.locator('.gold-jump').last.evaluate('el=>el.getBoundingClientRect().bottom<=el.closest(".city-drawer-content").getBoundingClientRect().bottom'),'Last ward visible')
         page.locator('.gold-jump').last.click(timeout=5000)
-        need(page.locator('.gold-site[data-site=i9][aria-pressed=true]').count()==1 and bounds()==base,'Management to site')
+        need(page.locator('.gold-site[data-site=b-workshop][aria-pressed=true]').count()==1 and bounds()==base,'Management to site')
+        page.locator('[data-governor-quick]:visible').first.click(timeout=5000)
+        page.locator('#native-city-page-governor .court-appointments').wait_for(timeout=5000)
+        shot('governor')
+        need(bounds()==base and position()==view,'Governor has not moved the terrain')
+        report['governorBlocked']=page.locator('#native-city-page-governor .governor-blocked-row small').all_text_contents()[:4]
+        page.locator('.city-management-drawer > summary').click()
+        choose('b-government')
+        confirm('b-government','government-2-0','upgrade-started')
     need(all(p['hit']==p['id'] for p in sites),'Silhouette hit test '+str([p['id'] for p in sites if p['hit']!=p['id']]))
     need(not any(result[k] for k in ('errors','networkAttempts','localDependencies','failedRequests')),'Clean offline run')
     report['status']='PASS'

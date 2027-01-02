@@ -326,3 +326,102 @@ html[lang=vi] body.native-ui.hud-ready #scene[data-native-view=city] .city-tcr01
 #scene#scene [data-golden="1"] .gold-jump span {font:500 11px/1 system-ui;text-wrap:balance}
 #scene#scene [data-golden="1"] .gold-jump:has(b) {background:#1b352e;border-style:dashed;color:#bec7b7}
 #scene#scene [data-golden="1"] .gold-jump:is(:hover,:focus-visible) {background:#39554a;border-color:#edcc8a}
+
+/* R5. Only the reviewed Inner I runtime owns this material, art and interaction layer. */
+#scene#scene[data-native-view=city] .city-tcr01[data-golden="1"] {
+  --court-pane:linear-gradient(115deg,#193a3bfa,#10262cfb 55%,#142e30fa);
+  --silk:#f7e7c4;--brass:#e6bd72;--line:#cda6704d;--ink:#132b2e;
+  .court-front {position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;user-select:none}
+  .art07-toolbar,.city174-dock.city-control-studio {
+    background:linear-gradient(90deg,#11282d,#214443 26%,#132d31 77%,#10292c)!important;
+    box-shadow:inset 0 1px var(--line),inset 0 -1px var(--line)!important
+  }
+  .art06-zone-tabs{background:none!important;box-shadow:none!important;border:none!important;gap:2px!important}
+  .art06-zone-tabs button,.city175-management>summary,.city174-metrics>div,
+  .city174-map-tools button:not(.city-tool-primary),.city174-governor button.governor-quick {
+    border:0!important;border-image:none!important;border-radius:0!important;background:none!important;
+    box-shadow:none!important;color:var(--silk)!important;text-shadow:0 1px 2px #06161c!important
+  }
+  .art06-zone-tabs button {font-size:12px!important;min-height:36px!important;padding:0 10px!important}
+  .art06-zone-tabs button[aria-pressed=true],.city175-management[open]>summary {
+    background:linear-gradient(transparent,#97662d57)!important;color:#ffe0a7!important;
+    box-shadow:inset 0 -2px #d6af65!important
+  }
+  .city175-management>summary {font-size:14px!important;border-left:1px solid var(--line)!important;font-weight:600!important}
+  .art06-zone-tabs button:hover,.city175-management>summary:hover,.city174-map-tools button:hover {color:#ffdf93!important;background:#ffffff12!important}
+  .city174-metrics>div {border-left:1px solid var(--line)!important;padding:0 7px!important}
+  .city174-metrics>div b{font-size:13px!important}
+  .city174-heading img{width:52px!important;height:42px!important;object-fit:contain!important}
+  .city174-heading small{letter-spacing:1.2px!important;color:#e0b878!important}
+  .city-r3-shortcuts .city-r3-shortcut img{width:46px!important;height:28px!important;object-fit:contain!important;scale:1.28}
+  .city-queue-toggle,.city-dock-toggle,.court-survey {
+    border-radius:4px!important;border:1px solid #dabe8977!important;color:#ffeabc!important;
+    background:#112a2ee8!important;box-shadow:0 2px 7px #11202444!important;text-shadow:none!important;
+    font:600 12px/1.1 system-ui!important;min-height:29px!important
+  }
+  .court-survey{position:absolute;right:9px;top:43px;z-index:10;cursor:pointer;padding:6px 9px;pointer-events:auto}
+  .court-survey:is(:hover,[aria-pressed=true]){color:#292112!important;background:#e8c687!important}
+  .gold-site[data-unlocked=true]:not(:hover,:focus-visible,[aria-pressed=true],[data-build-eligible=true]) .gold-lot b{
+    color:transparent;width:8px;height:8px;border:1px solid #fff0bd;border-radius:1px;rotate:45deg;
+    background:#745c36a8;box-shadow:0 0 0 2px #13342b59
+  }
+  &[data-reveal-sites=true] .gold-site[data-unlocked=true] .gold-lot b,
+  &[data-city-labels=all] .gold-site[data-unlocked=true] .gold-lot b {
+    color:#ffecc0!important;background:#1d5149!important;rotate:0deg!important;
+    width:23px!important;height:23px!important;border-radius:50%!important;opacity:1!important
+  }
+  .gold-site[aria-pressed=true] .gold-name {box-shadow:0 2px 7px #04140fab;border-color:#ffe0a4}
+  .gold-site[data-building-state=building] .gold-job{background:#773e1ee8;color:#ffefbc;font-variant-numeric:tabular-nums}
+  .city174-context.art07-expanded,.city175-management[open]>.city-drawer-content {
+    border:1px solid #c8a4659c!important;border-radius:5px!important;
+    box-shadow:0 10px 30px #0413148f,inset 0 2px #e6bd7233!important
+  }
+  .city175-management[open]>.city-drawer-content[data-office=atlas]{width:min(584px,calc(100vw - 32px))!important}
+  .city175-management[open]>.city-drawer-content[data-office=governor]{width:min(762px,calc(100vw - 32px))!important}
+  .native-city-tabs {display:flex!important;flex-wrap:wrap!important;background:none!important;gap:0!important;padding:0 0 5px!important}
+  .native-city-tabs .native-deck-tab {padding:6px 9px!important;font-size:12px!important;min-height:32px!important;flex:1 0 auto!important}
+  .gold-atlas{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px;overflow:visible;padding:3px}
+  .gold-census{grid-column:1/-1;background:none;padding:9px 5px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .gold-census strong{color:#ffe3ae;font-size:19px}
+  .court-districts{display:grid;gap:3px;align-content:start;padding-right:6px;border-right:1px solid var(--line)}
+  .court-filter{appearance:none;cursor:pointer;padding:9px;color:#e6dbbf;background:none;border:0;font:600 13px/1.3 system-ui;display:flex;align-items:center;justify-content:space-between;gap:5px}
+  .court-filter small{font-size:11px;font-weight:400;color:#d2c59d}
+  .court-filter:is(:hover,:focus-visible){background:#f5e4ad14}
+  .court-filter[aria-pressed=true]{background:linear-gradient(90deg,#b789354a,#bd8c380a);color:#ffdfa3;box-shadow:inset 2px 0 #d5a55b}
+  .court-places{overflow:auto;max-height:324px}
+  .gold-ward[hidden],.court-appointment[hidden]{display:none!important}
+  .gold-ward:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+  .gold-jump{height:96px;grid-template-rows:67px 1fr;background:radial-gradient(ellipse at 50% 37%,#76b59842,transparent 78%);border:1px solid #d1ab662b}
+  .gold-jump:has(b){background:#183135}
+  .gold-jump span{font-size:12px;line-height:1.1}
+  .gold-jump img,.gold-jump b{height:65px;line-height:64px}
+  .gold-jump i{right:5px;top:5px}
+  .city174-context .art07-command-head{background:linear-gradient(90deg,#26494a,transparent)!important}
+  .city174-context .city-decision-head{display:grid!important;grid-template-columns:90px minmax(0,1fr)!important;align-items:center!important}
+  .city174-context .city-decision-head img{width:86px!important;height:65px!important;object-fit:contain!important;scale:1.23}
+  .city174-context .city-decision-head h3{color:#ffe6b9!important;font-size:19px!important}
+  .city174-context .city-confirm-summary {flex-wrap:wrap!important;gap:3px!important}
+  .city174-context .city-confirm-summary [data-ready=false]{color:#ffd298!important;white-space:normal!important;text-align:left!important;overflow:visible!important;line-height:1.35!important}
+  .city174-context .city-confirm-footer {background:#10292d!important}
+  .city174-context .city-plot-picker .city-plot-type {background:linear-gradient(100deg,#2d4e4a,#1b383a)!important;border:0!important;box-shadow:none!important}
+  .city174-context .city-plot-picker .city-plot-type:hover{background:#416157!important}
+  .city174-context .city-demolition-blocked{background:#603d235e!important;color:#ffd19c!important}
+  #native-city-page-governor {
+    .city175-governor-layout{display:grid!important;grid-template-columns:minmax(250px,.92fr) minmax(0,1.45fr)!important;align-items:start!important;gap:8px!important}
+    .city175-candidates{padding:0 6px!important;background:none!important;max-height:310px;overflow:auto}
+    .governor-active {grid-template-columns:100px minmax(0,1fr)!important;gap:7px!important;border:0!important;background:radial-gradient(ellipse at 32% 40%,#83632c63,transparent 70%)!important}
+    .governor-active-art{width:100px!important;height:152px!important;background:none!important;border:none!important}
+    .governor-active-facts strong{font-size:18px!important;white-space:normal!important}
+    .governor-active-facts .governor-benefit {display:flex!important;flex-wrap:wrap;gap:5px}
+    .governor-active-facts .governor-benefit span {padding:2px!important;background:transparent!important;border:none!important}
+    .court-appointments {display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#162f33;z-index:3;margin-bottom:6px}
+    .court-appointments .court-filter {flex:1;justify-content:center}
+    .court-appointments .court-filter[aria-pressed=true]{box-shadow:inset 0 -2px #ddb46a;background:linear-gradient(transparent,#92633454)}
+    .governor-candidate-grid {max-height:none!important;overflow:visible!important;grid-template-columns:1fr!important}
+    .governor-candidate-card {grid-template-columns:58px minmax(0,1fr) 89px!important;grid-template-rows:auto!important;background:linear-gradient(90deg,#264844,transparent)!important;border:0!important;gap:4px!important}
+    .governor-appoint{grid-column:3!important;grid-row:1!important;align-self:center!important;background:#d5ae6a!important;color:#201d16!important;text-shadow:none!important}
+    .governor-candidate-info small {white-space:normal!important}
+    .governor-blocked-row {align-items:center!important}
+    .city175-administration{border:none!important;border-top:1px solid var(--line)!important;background:none!important}
+  }
+}
