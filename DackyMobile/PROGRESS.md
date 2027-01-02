@@ -6,60 +6,68 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "eb9c9b96e1ee1f4614010bd954ed00a04812c9ce",
-  "scope": "Dacky R3.1 • combat theo hiệp, HUD 13 màn, Nội thành I/II và Ngoại thành • chờ duyệt mỹ thuật",
-  "nextAction": "Dừng chờ chủ dự án duyệt. Bản HTML #148 có SHA256 cc76a3c3ecf03c506c7008f8624b593b2e9506a2d41ecc91cf7d50176836a310. Chromium 1280×720, 48 ảnh, 95 vị trí, bản lưu ngày 197, đổi tướng khi đang đánh và xác nhận hiệp sau. Nguồn Blender và các lớp từ #147. Không tự khóa, phát hành hoặc merge.",
+  "baseHead": "81c64e7cecebe3ffb076bb2d2bbd9c10c2de5683",
+  "scope": "Dacky • Nội thành I • mẫu mỹ thuật Blender và tương tác bản đồ, chờ chủ dự án duyệt",
+  "nextAction": "Dừng ở Nội thành I. Chờ duyệt ảnh Chrome mới chơi, ngày 197 và kín 30 ô. Không áp dụng sang Nội thành II hoặc Ngoại thành, không phát hành, không merge main.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53154607389",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53154607389/artifacts/18407369906",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53154607389/artifacts/18408026341",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53153396149/artifacts/18407920310",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53154607312"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53238505748/artifacts/18440259484",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53238505748/artifacts/18440913387",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53237947093/artifacts/18441063918",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53238505708",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53154607389"
   ],
   "blockers": [
-    "CI #621 dừng tại phép so với eed6bee. Cả 63 khác biệt trong assets và src/combat có từ trước R3. Chưa đổi chuẩn kiểm tra.",
-    "Save v4 Triều Ca cấp 12 có 25 công trình Nội thành I, 0 ở Nội thành II và 4 ở Ngoại thành. Kiến trúc Nội thành vẫn dùng ảnh R6. Chưa duyệt mỹ thuật."
+    "Chưa có phê duyệt mỹ thuật. Mẫu chỉ bật qua DACKY_IMPERIAL_PREVIEW=1.",
+    "CI chung dừng khi so với mốc eed6bee. 63 chênh lệch cũ trong assets và src/combat. Không thay đổi chuẩn kiểm tra."
   ],
   "watched": [
     {
       "path": ".github/workflows/dacky-single-html.yml",
-      "blob": "8d2786fadd5366cf6f50d68b7e4363266a411e79"
+      "blob": "99309e2d3cd1ca81f6b977616af11eec1da02df5"
     },
     {
-      "path": "DackyMobile/city-presentation.css",
-      "blob": "5b12445c289adce66b7a65a8214b9516690cf113"
+      "path": "DackyMobile/art-masters/imperial-masterplan/golden-layout.json",
+      "blob": "66a614d84bea0dc7e302f90338921a33acfeebf7"
     },
     {
-      "path": "DackyMobile/commercial-ui.css",
-      "blob": "6011c1a6d29cac9e3d52ad1561c2adab1b1cc6bb"
+      "path": "DackyMobile/scripts/render-golden-scene.py",
+      "blob": "fe16839eb42672deaab86572c9add8cbb187babc"
     },
     {
-      "path": "DackyMobile/qa/player-00-01-offline.py",
-      "blob": "2b81e537e390beb7ef1142d5f1d77240e2106d6f"
+      "path": "DackyMobile/scripts/render-outer-city-3d.py",
+      "blob": "842369ba167b180ba9846b8022576a18c07817da"
+    },
+    {
+      "path": "DackyMobile/scripts/golden-hit.py",
+      "blob": "43434244efefa1683a4bd3a43521776fbe32f6b3"
     },
     {
       "path": "DackyMobile/scripts/build.mjs",
-      "blob": "8e84a3113c41edd778cd8dba6a543b55734f258d"
+      "blob": "5f76cd44ff9e9b0d188a2201f97429ab139b5222"
     },
     {
-      "path": "DackyMobile/src/battle-canvas.js",
-      "blob": "6b248aebf0cfedf79c23e89ae67f0220b518b00b"
+      "path": "DackyMobile/qa/golden-states.mjs",
+      "blob": "12e4631d56a6d5ad18bcc5792d2cd05947ae26ea"
     },
     {
-      "path": "DackyMobile/src/battle-command-ui.js",
-      "blob": "5bfcfbdf6504056dfd76a36a91cd2b22e117642f"
-    },
-    {
-      "path": "DackyMobile/src/main.js",
-      "blob": "a796128f4db188070159b82b5c54c0e497e157ce"
+      "path": "DackyMobile/qa/player-00-01-offline.py",
+      "blob": "bbeffeafa2e8c00402c7079d39b30891ee1e8687"
     },
     {
       "path": "DackyMobile/src/ui.js",
-      "blob": "c1ec6cc259f929818adf00191b0bdda7fb2c29bb"
+      "blob": "e68404cc2c641e70fa25cc4e07733fbe4a137f70"
     },
     {
-      "path": "DackyMobile/scripts/render-inner-city-3d.py",
-      "blob": "c8eaf37b6ff35355733179842716a9d2fdf8e05b"
+      "path": "DackyMobile/src/main.js",
+      "blob": "a00b700f28a5bd7da1a4aaa2eb31c646aed86d4a"
+    },
+    {
+      "path": "DackyMobile/src/native-runtime.js",
+      "blob": "0f25f8f7b18dd73569dc6e237ce5937739b63b27"
+    },
+    {
+      "path": "DackyMobile/city-presentation.css",
+      "blob": "96656107c9a0e6458520e2f3b996ca1a33dcfe73"
     }
   ]
 }
