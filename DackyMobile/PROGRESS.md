@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "81c64e7cecebe3ffb076bb2d2bbd9c10c2de5683",
-  "scope": "Dacky • Nội thành I • mẫu mỹ thuật Blender và tương tác bản đồ, chờ chủ dự án duyệt",
-  "nextAction": "Dừng ở Nội thành I. Chờ duyệt ảnh Chrome mới chơi, ngày 197 và kín 30 ô. Không áp dụng sang Nội thành II hoặc Ngoại thành, không phát hành, không merge main.",
+  "baseHead": "4baa4ba2d9fdb611696ed7908387b65d4317da5b",
+  "scope": "Dacky • R5 • Nội thành I • Blender, bố cục 30 vị trí và quản thành trong game",
+  "nextAction": "Dừng chờ chủ dự án duyệt ảnh mới chơi, ngày 197 và kín 30 vị trí. Chưa áp dụng sang khu khác. Tạm dừng combat. Không phát hành hay merge main.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53238505748/artifacts/18440259484",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53238505748/artifacts/18440913387",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53237947093/artifacts/18441063918",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53238505708",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53154607389"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53255001873/artifacts/18447763363",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53255976027/artifacts/18448941163",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53255976132",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53176616471/artifacts/18417205163",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/53154607389/artifacts/18408026341"
   ],
   "blockers": [
     "Chưa có phê duyệt mỹ thuật. Mẫu chỉ bật qua DACKY_IMPERIAL_PREVIEW=1.",
@@ -22,52 +22,52 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
   ],
   "watched": [
     {
-      "path": ".github/workflows/dacky-single-html.yml",
-      "blob": "99309e2d3cd1ca81f6b977616af11eec1da02df5"
+      "path": "DackyMobile/scripts/render-imperial-r5.py",
+      "blob": "39114b24675496c91ddd2115b3ecaedd77c1abaf"
     },
     {
-      "path": "DackyMobile/art-masters/imperial-masterplan/golden-layout.json",
-      "blob": "66a614d84bea0dc7e302f90338921a33acfeebf7"
+      "path": "DackyMobile/art-masters/imperial-masterplan/imperial-r5.json",
+      "blob": "ce04891e11146b9ebc1033838c427d188c6d5097"
+    },
+    {
+      "path": ".github/workflows/dacky-single-html.yml",
+      "blob": "1f83b6b3eeee8f68e18f4a80873fe50a458a2eb7"
+    },
+    {
+      "path": "DackyMobile/scripts/build.mjs",
+      "blob": "e1b7c46529f830c6e9997bbade84befb33884c9f"
+    },
+    {
+      "path": "DackyMobile/src/ui.js",
+      "blob": "8ae4511869fcb1b7a973d05bdeec33af7d482b71"
+    },
+    {
+      "path": "DackyMobile/src/native-runtime.js",
+      "blob": "dbfeaa730ec85533b05c6dd020fadd1a4edcc574"
+    },
+    {
+      "path": "DackyMobile/src/main.js",
+      "blob": "f393cbce661470d48639a8dcd626c8842ccc99f5"
+    },
+    {
+      "path": "DackyMobile/city-presentation.css",
+      "blob": "0699d9dc3034444d45d4e1e92d2e362feff654db"
+    },
+    {
+      "path": "DackyMobile/qa/player-00-01-offline.py",
+      "blob": "269469484796be60b387d43c1a08ad9b2a2e2dae"
     },
     {
       "path": "DackyMobile/scripts/render-golden-scene.py",
       "blob": "fe16839eb42672deaab86572c9add8cbb187babc"
     },
     {
-      "path": "DackyMobile/scripts/render-outer-city-3d.py",
-      "blob": "842369ba167b180ba9846b8022576a18c07817da"
-    },
-    {
       "path": "DackyMobile/scripts/golden-hit.py",
       "blob": "43434244efefa1683a4bd3a43521776fbe32f6b3"
     },
     {
-      "path": "DackyMobile/scripts/build.mjs",
-      "blob": "5f76cd44ff9e9b0d188a2201f97429ab139b5222"
-    },
-    {
       "path": "DackyMobile/qa/golden-states.mjs",
       "blob": "12e4631d56a6d5ad18bcc5792d2cd05947ae26ea"
-    },
-    {
-      "path": "DackyMobile/qa/player-00-01-offline.py",
-      "blob": "bbeffeafa2e8c00402c7079d39b30891ee1e8687"
-    },
-    {
-      "path": "DackyMobile/src/ui.js",
-      "blob": "e68404cc2c641e70fa25cc4e07733fbe4a137f70"
-    },
-    {
-      "path": "DackyMobile/src/main.js",
-      "blob": "a00b700f28a5bd7da1a4aaa2eb31c646aed86d4a"
-    },
-    {
-      "path": "DackyMobile/src/native-runtime.js",
-      "blob": "0f25f8f7b18dd73569dc6e237ce5937739b63b27"
-    },
-    {
-      "path": "DackyMobile/city-presentation.css",
-      "blob": "96656107c9a0e6458520e2f3b996ca1a33dcfe73"
     }
   ]
 }
